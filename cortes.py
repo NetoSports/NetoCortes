@@ -129,6 +129,9 @@ def main():
     if cmd == "narrar" and len(a) >= 2:
         from motor import narrar
         return narrar.narrar(a[1])
+    if cmd == "desempenho":
+        from motor import desempenho
+        return desempenho.main(a[1:])
     if cmd == "futebol":
         import subprocess as _sp
         py_fut = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".programas", "futebol-venv", "Scripts", "python.exe")

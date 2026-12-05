@@ -163,7 +163,8 @@ function rota() {
   if (r[0] === "custos") { marcar("custos"); return telaCustos(); }
   if (r[0] === "biblioteca") { marcar("biblioteca"); return telaBiblioteca(); }
   if (r[0] === "acervo") { marcar("acervo"); return telaAcervo(); }
-  marcar("inicio"); telaInicio();
+  if (r[0] === "producao") { marcar("producao"); return telaInicio(); }
+  marcar("inicio"); telaPainel();
 }
 window.addEventListener("hashchange", rota);
 
@@ -1124,7 +1125,98 @@ async function telaZero() {
       aoTerminar: () => {} })));
 }
 
-// ------------------------------------------------------------ início
+
+// ------------------------------------------------------------ painel (desempenho dos canais) — primeira tela
+const fmtN = (x) => x == null ? "—" : Number(x).toLocaleString("pt-BR");
+const curto = (x) => x == null ? "—" : x >= 1e6 ? (x / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mi" : x >= 1e4 ? Math.floor(x / 1e3).toLocaleString("pt-BR") + " mil" : fmtN(x);
+const dataBR = (d) => d ? `${d.slice(6, 8)}/${d.slice(4, 6)}` : "—";
+const delta = (v, base) => v == null ? h("span", { class: "base" }, base) : h("span", { class: `base ${v > 0 ? "sobe" : ""}` }, `${v > 0 ? "+" : ""}${fmtN(v)} em 7 dias`);
+async function telaPainel(espera = false) {
+  const comYT = estado.canais.filter(c => c.youtube);
+  if (!comYT.length) { tela.innerHTML = ""; tela.append(h("div", { class: "vazio" }, h("h2", {}, "Nenhum canal com YouTube configurado"), h("p", {}, "Em Canais, preencha o @ do YouTube do canal."), h("a", { class: "btn", href: "#/canais" }, "Abrir Canais"))); return; }
+  const cid = comYT.some(c => c.id === estado.canal) ? estado.canal : comYT[0].id;
+  const [r, bib] = await Promise.all([api("GET", `/api/desempenho?canal=${cid}`), api("GET", "/api/biblioteca").catch(() => [])]);
+  tela.innerHTML = "";
+  const atualizar = async () => { await tarefa(api("POST", "/api/desempenho/atualizar", { canal: cid }), "Atualizando os números do YouTube. Leva um minuto."); };
+  tela.append(h("div", { class: "cabeca" },
+    h("div", {}, h("p", { class: "saudacao-sub" }, `${new Date().getHours() < 12 ? "Bom dia" : new Date().getHours() < 18 ? "Boa tarde" : "Boa noite"} · desempenho no YouTube`),
+      h("h1", { class: "saudacao", style: "margin-bottom:0" }, r.nome || nomeCanal(cid), " ", h("span", { class: "apagado", style: "font-weight:500;font-size:20px" }, r.handle || ""))),
+    h("div", { class: "acoes-cabeca" },
+      comYT.length > 1 ? h("div", { class: "filtros" }, comYT.map(c => h("button", { type: "button", "aria-selected": c.id === cid ? "true" : "false", onclick: () => { estado.canal = c.id; localStorage.setItem("canal", c.id); $("#canal-global").value = c.id; pintarCanal(); telaPainel(); } }, c.nome))) : null,
+      h("span", { class: "etiqueta" }, r.atualizando ? "atualizando…" : r.atualizado ? `atualizado ${r.atualizado.slice(8, 10)}/${r.atualizado.slice(5, 7)} ${r.atualizado.slice(11)}` : "sem dados"),
+      h("button", { class: "btn", onclick: atualizar }, ic("relogio", "p"), "Atualizar"),
+      h("a", { class: "btn gravar", href: "#/producao" }, ic("mais", "p"), "Novo vídeo"))));
+  if (r.vazio) { tela.append(h("div", { class: "vazio" }, h("h2", {}, "Buscando os números do canal"), h("p", {}, "A primeira leitura leva um minuto. A tela atualiza sozinha."))); if (!espera) setTimeout(() => location.hash === "" || location.hash === "#/" ? telaPainel(true) : null, 60000); return; }
+
+  // KPIs
+  const pra = (bib || []).filter(i => i.canal === cid && !i.apagado && situacao(i) === "pra-postar");
+  tela.append(h("div", { class: "kpis" },
+    h("div", { class: "kpi" }, h("span", { class: "rot" }, "Inscritos", ic("tv")), h("span", { class: "v" }, fmtN(r.inscritos)), delta(r.inscritos_7d, "crescimento aparece com 7 dias de fotos")),
+    h("div", { class: "kpi" }, h("span", { class: "rot" }, "Visualizações", ic("play")), h("span", { class: "v" }, curto(r.views_total)), delta(r.views_7d, `${fmtN(r.views_total)} somando os vídeos`)),
+    h("div", { class: "kpi" }, h("span", { class: "rot" }, "Média por Short", ic("filme")), h("span", { class: "v" }, curto(r.media_short)), h("span", { class: "base" }, `vídeo longo: ${curto(r.media_longo)} · ${r.n_shorts} Shorts, ${r.n_videos - r.n_shorts} longos`)),
+    h("a", { class: `kpi ${pra.length ? "" : ""}`, href: "#/biblioteca" }, h("span", { class: "rot" }, "Pra postar", ic("enviado")), h("span", { class: "v" }, pra.length), h("span", { class: "base" }, "prontos na Biblioteca"))));
+
+  // gráfico: views por vídeo (ordem de publicação), o melhor aceso
+  const vids = r.videos.slice().sort((a, b) => (a.data || "").localeCompare(b.data || "")).slice(-24);
+  const maxV = Math.max(1, ...vids.map(v => v.views || 0));
+  const melhor = r.videos.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0];
+  const W = 640, H = 220, gap = 6, bw = (W - gap * (vids.length - 1)) / Math.max(1, vids.length);
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H + 24}`); svg.setAttribute("class", "grafico-barras"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Visualizações por vídeo");
+  vids.forEach((v, k) => {
+    const hh = Math.max(3, (v.views || 0) / maxV * H), x = k * (bw + gap), y = H - hh;
+    const g = document.createElementNS(svg.namespaceURI, "g"); g.setAttribute("class", `barra-v ${v.id === melhor.id ? "melhor" : ""} ${v.tipo}`);
+    const rect = document.createElementNS(svg.namespaceURI, "rect");
+    Object.entries({ x, y, width: bw, height: hh, rx: Math.min(8, bw / 2) }).forEach(([a, b]) => rect.setAttribute(a, b));
+    const t = document.createElementNS(svg.namespaceURI, "title"); t.textContent = `${v.titulo}\n${fmtN(v.views)} views · ${v.tipo === "short" ? "Short" : "longo"} · ${dataBR(v.data)}`;
+    g.append(t, rect);
+    if (k % Math.ceil(vids.length / 8) === 0) { const tx = document.createElementNS(svg.namespaceURI, "text"); tx.setAttribute("x", x + bw / 2); tx.setAttribute("y", H + 18); tx.setAttribute("text-anchor", "middle"); tx.textContent = dataBR(v.data); g.append(tx); }
+    g.addEventListener("click", () => window.open(v.url, "_blank"));
+    svg.append(g);
+  });
+  const grade = h("div", { class: "inicio-grade" });
+  const esq = h("div", { class: "coluna" }), dir = h("div", { class: "coluna" });
+  esq.append(h("div", { class: "painel" }, h("div", { class: "bloco-titulo" }, h("h2", {}, "Visualizações por vídeo"),
+    h("span", { class: "legenda-g" }, h("i", { class: "q short" }), "Short", h("i", { class: "q longo" }), "longo", h("i", { class: "q melhor" }), "melhor")), svg));
+  // tabela de vídeos recentes
+  const linhas = r.videos.slice(0, 12);
+  esq.append(h("div", { class: "painel" }, h("div", { class: "bloco-titulo" }, h("h2", {}, "Vídeos recentes"), h("a", { href: `https://www.youtube.com/${r.handle}`, target: "_blank", rel: "noopener" }, "Abrir o canal")),
+    h("div", { class: "tabela-rolagem" }, h("table", { class: "tabela plana" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Vídeo"), h("th", {}, "Data"), h("th", { class: "num" }, "Views"), h("th", { class: "num" }, "7 dias"), h("th", { class: "num" }, "Curtidas"), h("th", { class: "num" }, "Coment."))),
+      h("tbody", {}, linhas.map(v => h("tr", {},
+        h("td", {}, h("a", { class: "video-linha", href: v.url, target: "_blank", rel: "noopener" }, h("img", { src: v.miniatura, alt: "", loading: "lazy" }),
+          h("span", {}, h("b", {}, v.titulo), h("small", {}, v.tipo === "short" ? "Short" : `longo · ${Math.round((v.duracao || 0) / 60)} min`)))),
+        h("td", {}, dataBR(v.data)), h("td", { class: "num" }, h("b", {}, fmtN(v.views))), h("td", { class: "num" }, v.views_7d == null ? "—" : `+${fmtN(v.views_7d)}`),
+        h("td", { class: "num" }, fmtN(v.curtidas)), h("td", { class: "num" }, fmtN(v.comentarios)))))))));
+  // destaque: melhor vídeo
+  dir.append(h("div", { class: "cartao-escuro" }, h("span", { class: "apagado", style: "font-size:13px" }, "Melhor vídeo do canal"),
+    h("a", { class: "melhor-video", href: melhor.url, target: "_blank", rel: "noopener" }, h("img", { src: melhor.miniatura, alt: "" }),
+      h("div", {}, h("b", {}, melhor.titulo), h("div", { class: "v-grande" }, curto(melhor.views), h("small", {}, " views")),
+        h("div", { class: "det" }, `${melhor.tipo === "short" ? "Short" : "Vídeo longo"} · ${dataBR(melhor.data)} · ${fmtN(melhor.curtidas)} curtidas`)))));
+  // shorts x longos
+  const vs = r.videos.filter(v => v.tipo === "short").reduce((a, v) => a + (v.views || 0), 0), vl = r.views_total - vs;
+  dir.append(h("div", { class: "painel" }, h("div", { class: "bloco-titulo" }, h("h2", {}, "Shorts x longos"), h("span", { class: "apagado", style: "font-size:12.5px" }, "parte das views")),
+    h("div", { class: "barra-dividida" }, h("i", { class: "short", style: `width:${100 * vs / Math.max(1, r.views_total)}%` }), h("i", { class: "longo", style: `width:${100 * vl / Math.max(1, r.views_total)}%` })),
+    h("div", { class: "dividida-leg" }, h("span", {}, h("b", {}, `${Math.round(100 * vs / Math.max(1, r.views_total))}%`), ` Shorts · ${r.n_shorts} vídeos`), h("span", {}, h("b", {}, `${Math.round(100 * vl / Math.max(1, r.views_total))}%`), ` longos · ${r.n_videos - r.n_shorts}`))));
+  // por mês
+  if (r.por_mes.length) {
+    const mx = Math.max(1, ...r.por_mes.map(m => m.views));
+    dir.append(h("div", { class: "painel" }, h("div", { class: "bloco-titulo" }, h("h2", {}, "Por mês de publicação")),
+      h("div", { class: "barras-canal" }, r.por_mes.map(m => h("div", { class: "barra-canal" }, h("span", {}, m.mes),
+        h("span", { class: "trilho-b", title: `${fmtN(m.views)} views em ${m.videos} vídeos` }, h("i", { class: "post", style: `width:${100 * m.views / mx}%` })),
+        h("span", { class: "num", style: "text-align:right;color:var(--apagado)" }, curto(m.views)))))));
+  }
+  // vidIQ
+  const vq = r.vidiq;
+  dir.append(h("div", { class: "painel" }, h("div", { class: "bloco-titulo" }, h("h2", {}, "vidIQ"), vq ? h("span", { class: "etiqueta ok" }, "conectado") : h("span", { class: "etiqueta" }, "sem dados")),
+    vq ? h("div", { class: "prontidao" },
+      h("div", { class: "pr ok" }, ic("check"), h("div", {}, h("b", {}, `${fmtN(vq.views_canal)} views no canal`), h("span", {}, `contagem do YouTube Studio em ${vq.quando.slice(8, 10)}/${vq.quando.slice(5, 7)}`))),
+      h("div", { class: "pr falta" }, ic("alerta"), h("div", {}, h("b", {}, "Retenção, tráfego e receita"), h("span", {}, vq.nota || "Peça ao Diretor: \"atualiza o desempenho com o vidIQ\".")))) : h("p", { class: "apagado" }, "Peça ao Diretor: \"atualiza o desempenho com o vidIQ\".")));
+  grade.append(esq, dir); tela.append(grade);
+  if (r.atualizando) setTimeout(() => { if (location.hash === "" || location.hash === "#/") telaPainel(true); }, 70000);
+}
+
+// ------------------------------------------------------------ início (produção)
 function tipoDoTexto(t) {
   t = (t || "").trim();
   if (!t) return null;

@@ -367,6 +367,15 @@ class Estudio(BaseHTTPRequestHandler):
                                    "rea": os.path.isfile(os.path.join(P, "rea", "report.html")),
                                    "imagens": [n for n in ("gancho.jpg", "storyboard.jpg") if os.path.isfile(os.path.join(P, n))],
                                    "custos": custo_de(P)})
+            if partes[:2] == ["api", "desempenho"]:
+                from motor import desempenho
+                cid = q.get("canal", ["classico-433"])[0]
+                r = desempenho.resumo(cid)
+                if (r.get("vazio") or r.get("velho")) and not any(j.tipo == "desempenho" and j.estado in ("rodando", "na fila") for j in JOBS.values()):
+                    if os.path.isfile(os.path.join(util.CANAIS, cid, "canal.json")) and (util.le_json(os.path.join(util.CANAIS, cid, "canal.json"), {}) or {}).get("youtube"):
+                        nova_tarefa("desempenho", ["desempenho", "atualizar", cid], None, "Atualizando números do YouTube")
+                        r["atualizando"] = True
+                return self._json(r)
             if partes[:2] == ["api", "custos"]:
                 return self._json(todos_custos())
             if partes[:2] == ["api", "biblioteca"]:
@@ -412,6 +421,12 @@ class Estudio(BaseHTTPRequestHandler):
         partes = [urllib.parse.unquote(p) for p in u.path.strip("/").split("/") if p]
         q = urllib.parse.parse_qs(u.query)
         try:
+            if partes[:3] == ["api", "desempenho", "atualizar"]:
+                cid = d.get("canal") or "classico-433"
+                if not util.nome_valido(cid):
+                    return self._erro("canal inválido")
+                job = nova_tarefa("desempenho", ["desempenho", "atualizar", cid], None, "Atualizando números do YouTube")
+                return self._json({"tarefa": job.id})
             if partes[:2] == ["api", "material"]:
                 return self._material(q.get("pasta", [""])[0], q.get("nome", ["arquivo"])[0])
             if partes[:2] == ["api", "upload"] and len(partes) == 3:
@@ -654,10 +669,25 @@ def recarregar_historico():
 
 def main():
     os.makedirs(util.PROJETOS, exist_ok=True)
+    url = f"http://localhost:{PORTA}"
+
+    class Servidor(ThreadingHTTPServer):
+        allow_reuse_address = False  # no Windows o reuso deixa DOIS estúdios na mesma porta (um com código velho)
+
+        def server_bind(self):
+            import socket
+            if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            super().server_bind()
+    try:
+        srv = Servidor(("127.0.0.1", PORTA), Estudio)
+    except OSError:
+        print(f"O estúdio já está aberto em {url}.", flush=True)
+        if "--sem-navegador" not in sys.argv:
+            webbrowser.open(url)
+        return
     recarregar_historico()
     threading.Thread(target=trabalhador, daemon=True).start()
-    srv = ThreadingHTTPServer(("127.0.0.1", PORTA), Estudio)
-    url = f"http://localhost:{PORTA}"
     print(f"Neto Cortes no ar: {url}  (deixe esta janela aberta; Ctrl+C fecha)", flush=True)
     if "--sem-navegador" not in sys.argv:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
