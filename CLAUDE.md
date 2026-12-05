@@ -48,6 +48,7 @@ link ou arquivo → transcrição → momentos (som + chat + frases) → escolha
 | Número, valor de mercado, transferência, rodada, tabela, campo desenhado, rastreamento de jogador | skill `dados-futebol` (`py cortes.py futebol jogador|rodada|tabela|campo|atualizar`) |
 | Boato de transferência ("fulano vai pro X?") antes de virar roteiro | skill `transfer-rumor-check` |
 | Estudar plano contínuo (one take: câmera que persegue, um momento nascendo do outro) | skill `onetake` — **SÓ ESTUDO**: licença não comercial, nada dela vai pra canal, loja ou post |
+| Biblioteca (por canal, postado/arquivado, pendências) | `motor/biblioteca.py`; estado em `<pasta do vídeo>/estado.json`; material enviado pelo navegador cai em `filmes/_entrada/<pasta>/` (mova pro `material/` do filme) |
 | Montar qualquer vídeo do zero (economiza tokens) | `kit/LEIA-ME.md`: `py cortes.py filme novo/preparar/quadros/tudo` + `filme.json` |
 | Vídeo novo sem live: explicativo, curiosidade, notícia, reel animado | `video-do-zero` (escolhe entre `lemo-opuscar`, `reel-por-codigo`, `hypit` e o Neto Studio; estilos no índice `terceiros/acervo/indice.json`: leia só a ficha do estilo escolhido) |
 | Clonar o formato de um vídeo viral em série (UGC, podcast, entrevista, ranking) | `hypit` (instalado localmente; leia as notas em `video-do-zero` antes) |

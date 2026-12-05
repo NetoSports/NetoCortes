@@ -86,7 +86,7 @@ def registrar_custo(d, projeto, inicio, mensagem):
         print(f"(não consegui anotar o custo: {e})", flush=True)
 
 
-def conversar(mensagem, projeto=None, nova=False):
+def conversar(mensagem, projeto=None, nova=False, modelo=None):
     exe = achar_claude()
     if not exe:
         util.falha("Não achei o Claude Code. Instale (irm https://claude.ai/install.ps1 | iex) e rode `claude` uma vez pra entrar.")
@@ -103,6 +103,8 @@ def conversar(mensagem, projeto=None, nova=False):
         contexto = "[Estúdio no navegador]\n"
     args = [exe, "-p", contexto + mensagem, "--output-format", "stream-json", "--verbose",
             "--permission-mode", "acceptEdits", "--allowedTools", *FERRAMENTAS]
+    if modelo in ("opus", "sonnet", "haiku"):
+        args += ["--model", modelo]
     if sess.get(chave) and not nova:
         args += ["--resume", sess[chave]]
     inicio = time.time()

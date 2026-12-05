@@ -412,6 +412,8 @@ class Estudio(BaseHTTPRequestHandler):
         partes = [urllib.parse.unquote(p) for p in u.path.strip("/").split("/") if p]
         q = urllib.parse.parse_qs(u.query)
         try:
+            if partes[:2] == ["api", "material"]:
+                return self._material(q.get("pasta", [""])[0], q.get("nome", ["arquivo"])[0])
             if partes[:2] == ["api", "upload"] and len(partes) == 3:
                 return self._upload(partes[2], q.get("nome", ["live.mp4"])[0])
             if partes[:2] == ["api", "guias"]:
@@ -468,6 +470,8 @@ class Estudio(BaseHTTPRequestHandler):
                 if not msg:
                     return self._erro("Escreva o comando.")
                 args = ["diretor", msg] + ([f"--projeto={d['projeto']}"] if d.get("projeto") else []) + (["--nova"] if d.get("nova") else [])
+                if d.get("modelo") in ("opus", "sonnet", "haiku"):
+                    args.append(f"--modelo={d['modelo']}")
                 job = nova_tarefa("diretor", args, d.get("projeto"), "Diretor: " + msg[:60])
                 return self._json({"tarefa": job.id})
             if partes[:2] == ["api", "tendencias"]:
@@ -522,6 +526,9 @@ class Estudio(BaseHTTPRequestHandler):
                 d["origem"] = d.get("origem") if d.get("origem") != "automatico" else "editado"
                 util.grava_json(os.path.join(P, "publicacao", f"{partes[4]}.json"), d)
                 return self._json({"ok": True})
+            if partes[:3] == ["api", "biblioteca", "estado"]:
+                from motor import biblioteca
+                return self._json(biblioteca.gravar_estado(d.get("id", ""), d))
             if partes[:2] == ["api", "canais"] and len(partes) == 3:
                 cid = partes[2]
                 if not util.nome_valido(cid):
@@ -532,6 +539,27 @@ class Estudio(BaseHTTPRequestHandler):
             return self._erro("não achei", 404)
         except util.Falha as e:
             return self._erro(str(e))
+
+    def _material(self, pasta, arq):
+        """Material do usuário (fotos, escudos, vídeos de referência) pra um vídeo do zero: filmes/_entrada/<pasta>/."""
+        if not re.fullmatch(r"[a-z0-9-]{3,60}", pasta or ""):
+            return self._erro("pasta inválida")
+        arq = re.sub(r"[^\w.-]+", "-", os.path.basename(arq)).strip("-") or "arquivo"
+        if not re.search(r"\.(jpe?g|png|webp|gif|svg|mp4|mov|webm|mp3|wav|m4a|pdf|txt|md)$", arq, re.I):
+            return self._erro("tipo de arquivo não aceito")
+        dst = os.path.join(RAIZ, "filmes", "_entrada", pasta, arq)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        falta = int(self.headers.get("Content-Length") or 0)
+        if falta > 2 << 30:
+            return self._erro("arquivo grande demais (máx. 2 GB)")
+        with open(dst, "wb") as f:
+            while falta > 0:
+                pedaco = self.rfile.read(min(4 << 20, falta))
+                if not pedaco:
+                    break
+                f.write(pedaco)
+                falta -= len(pedaco)
+        return self._json({"ok": True, "caminho": os.path.relpath(dst, RAIZ).replace("\\", "/"), "mb": round(os.path.getsize(dst) / 1e6, 1)})
 
     def _upload(self, nome, arq):
         P = util.pasta_projeto(nome)

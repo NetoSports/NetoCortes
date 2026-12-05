@@ -146,7 +146,7 @@ def main():
         return
     if cmd == "diretor" and len(a) >= 2:
         from motor import diretor
-        return diretor.conversar(a[1], opcao("projeto"), nova="--nova" in sys.argv)
+        return diretor.conversar(a[1], opcao("projeto"), nova="--nova" in sys.argv, modelo=opcao("modelo"))
     print(__doc__)
 
 

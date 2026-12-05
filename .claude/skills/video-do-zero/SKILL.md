@@ -134,6 +134,23 @@ Passo a passo (de dentro da pasta do filme, com `PYTHONUTF8=1`):
 
 ## 5. Entrega
 
+**`publicacao.md` no formato da Biblioteca** (ela separa por rede e põe um botão de copiar em cada campo):
+```
+## YouTube Shorts
+**Título:** ...
+**Descrição:** ...
+**Tags:** ...
+## TikTok
+**Legenda:** ...
+## Reels
+**Legenda:** ...
+## YouTube
+**Título:** ...
+**Descrição:** ... (com capítulos, se tiver)
+```
+Um `## <rede>` por rede, um `**Rótulo:**` por campo; observações gerais no topo, antes do primeiro `##`.
+Data limite de postagem (jogo, rodada): diga ao usuário; ele marca na Biblioteca ("Postar até").
+
 O MP4 (e o segundo formato), a capa, o `.srt` e os textos (skill `publicar`, salvando em
 `filmes/<pasta>/publicacao.json` no mesmo formato dos cortes). Diga a duração, a nota de movimento e o caminho.
 Tudo que for entregue aparece sozinho na aba **Biblioteca** do estúdio (vídeo, `.srt`, capas em `capas/`, `publicacao.md`/`.json`,

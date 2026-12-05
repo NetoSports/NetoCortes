@@ -49,6 +49,11 @@ const copiar = (t) => navigator.clipboard.writeText(t).then(() => aviso("Copiado
 
 // ------------------------------------------------------------ ícones (traço 1.75, desenhados aqui, estilo Lucide)
 const ICONES = {
+  "seta-baixo": '<path d="M6 9l6 6 6-6"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+  arquivo: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  enviado: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+  caixa: '<path d="M3 7h18v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M1 3h22v4H1zM10 11h4"/>',
   casa: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   tesoura: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
   brilho: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
@@ -91,11 +96,9 @@ function confirmar(titulo, texto, botao = "Começar") {
     document.body.append(dlg); dlg.addEventListener("close", () => { dlg.remove(); ok(false); }); dlg.showModal();
   });
 }
-function menuMovel(abrir) {
-  const t = $("#trilho"), b = $("#abrir-menu"); t.classList.toggle("aberto", abrir); if (b) b.setAttribute("aria-expanded", abrir ? "true" : "false");
-  const veu = $(".veu"); if (veu) veu.remove();
-  if (abrir) document.body.append(h("div", { class: "veu", onclick: () => menuMovel(false) }));
-}
+function menuMovel() { $$("details.mais, details.fila-pop").forEach(d => { d.open = false; }); }
+document.addEventListener("click", (e) => { $$("details.mais[open], details.fila-pop[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
+
 
 
 // ------------------------------------------------------------ tarefas (fila)
@@ -125,6 +128,8 @@ async function atualizarFila() {
       if (t.tipo === "tendencias" && location.hash.startsWith("#/tendencias")) telaTendencias(true);
     }
   }
+  const n = estado.tarefas.filter(t => ["rodando", "na fila"].includes(t.estado)).length, b = $("#fila-conta");
+  if (b) { b.hidden = !n; b.textContent = n; }
 }
 async function verTarefa(id) {
   const t = await api("GET", `/api/tarefas/${id}`);
@@ -142,8 +147,9 @@ setInterval(atualizarFila, 1500);
 function rota() {
   const r = location.hash.replace(/^#\/?/, "").split("/");
   menuMovel(false);
-  $$(".trilho nav a").forEach(a => a.removeAttribute("aria-current"));
-  const marcar = (n) => { const a = $(`.trilho nav a[data-rota="${n}"]`); if (a) a.setAttribute("aria-current", "page"); };
+  $$(".topo [data-rota]").forEach(a => a.removeAttribute("aria-current"));
+  $("#mais")?.classList.remove("atual");
+  const marcar = (n) => { const a = $(`.topo [data-rota="${n}"]`); if (a) { a.setAttribute("aria-current", "page"); if (a.closest("#mais")) $("#mais").classList.add("atual"); } };
   estado.projeto = null; estado.chave = null;
   window.scrollTo(0, 0);
   if (r[0] === "p" && r[1]) { marcar("projetos"); estado.projeto = decodeURIComponent(r[1]); return carregarProjeto(); }
@@ -401,20 +407,25 @@ function painelDiretor(opc = {}) {
   estado.chave = chave; estado.aoTerminar = opc.aoTerminar || (() => carregarProjeto(true));
   const atalhos = opc.atalhos || ATALHOS;
   const conv = h("div", { class: "conversa", id: "conversa", "aria-live": "polite" });
+  const padraoModelo = opc.modelo || (String(chave || "").startsWith("_zero") || String(chave || "").startsWith("_ref") ? "opus" : "sonnet");
+  const selModelo = h("select", { "aria-label": "Modelo do Claude", title: "Opus: roteiro e formato novo. Sonnet: repetir formato e cortes. Haiku: tarefas pequenas.",
+    onchange: (e) => localStorage.setItem("modelo:" + chave, e.target.value) },
+    [["opus", "Opus"], ["sonnet", "Sonnet"], ["haiku", "Haiku"]].map(([v, r]) => h("option", { value: v }, r)));
+  selModelo.value = localStorage.getItem("modelo:" + chave) || padraoModelo;
   const txt = h("textarea", { id: "cmd", placeholder: opc.placeholder || "Dê o comando. Ex.: escolhe os 5 cortes mais engraçados e monta só vertical", rows: 3 });
   const enviar = async (msg) => {
     msg = (msg || txt.value).trim(); if (!msg) return;
     txt.value = "";
     try {
-      const r = await api("POST", "/api/diretor", { mensagem: msg, projeto: chave });
+      const r = await api("POST", "/api/diretor", { mensagem: msg, projeto: chave, modelo: selModelo.value });
       estado.conversa[r.tarefa] = msg; acompanharDiretor(r.tarefa); atualizarFila();
     } catch (e) { aviso(e.message, 6000); }
   };
   estado.enviarDiretor = enviar;
   txt.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) enviar(); });
   const painel = h("aside", { class: "painel diretor", "aria-label": "Diretor" },
-    h("h2", {}, "Diretor"),
-    h("p", { class: "apagado", style: "font-size:13.5px;margin-top:4px" }, opc.descricao || "O Claude trabalha nesta live: escolhe cortes, escreve ganchos e textos, monta."),
+    h("div", { class: "cab-dir" }, h("h2", {}, "Diretor"), h("label", { class: "modelo", style: "margin:0" }, selModelo)),
+    h("p", { class: "apagado", style: "font-size:13px;margin-top:4px" }, opc.descricao || "O Claude trabalha nesta live: escolhe cortes, escreve ganchos e textos, monta."),
     conv,
     h("div", { class: "atalhos" }, atalhos.map(([rot, msg]) => h("button", { type: "button", onclick: () => enviar(typeof msg === "function" ? msg() : msg) }, rot))),
     txt,
@@ -876,56 +887,150 @@ async function telaAcervo() {
   tela.append(filtroAcervo(itens, mostrar), grade);
 }
 
+// ------------------------------------------------------------ canal global (topo)
+estado.canal = localStorage.getItem("canal") || "todos";
+estado.canais = [];
+const SIGLA = { "classico-433": "433", "neto-sports": "NS", "10-e-faixa": "10" };
+const COR_UI = { "classico-433": "#C8FF1F", "neto-sports": "#9D8CFF", "10-e-faixa": "#F5D800" };
+function corCanal(id) { if (COR_UI[id]) return COR_UI[id]; const c = estado.canais.find(x => x.id === id); return (c && ((c.paleta || {}).destaque || c.destaque)) || "#C9C6D6"; }
+function nomeCanal(id) { const c = estado.canais.find(x => x.id === id); return c ? c.nome : id; }
+async function carregarCanais() {
+  try { estado.canais = (await api("GET", "/api/canais")).filter(c => c.id !== "padrao"); } catch { estado.canais = []; }
+  const s = $("#canal-global"); if (!s) return;
+  s.innerHTML = ""; s.append(h("option", { value: "todos" }, "Todos os canais"), ...estado.canais.map(c => h("option", { value: c.id }, c.nome)));
+  if (estado.canal !== "todos" && !estado.canais.some(c => c.id === estado.canal)) estado.canal = "todos";
+  s.value = estado.canal; pintarCanal();
+  s.onchange = () => { estado.canal = s.value; localStorage.setItem("canal", estado.canal); pintarCanal(); rota(); };
+}
+function pintarCanal() { const p = $("#canal-ponto"); if (p) p.style.background = estado.canal === "todos" ? "" : corCanal(estado.canal); }
+const doCanal = (i) => estado.canal === "todos" || i.canal === estado.canal;
+const postadoEm = (i) => Object.values((i.estado || {}).postado || {}).filter(Boolean);
+function situacao(i) {
+  if (i.apagado) return "apagado";
+  if ((i.estado || {}).arquivado) return "arquivado";
+  return postadoEm(i).length ? "postado" : "pra-postar";
+}
+
 // ------------------------------------------------------------ biblioteca de vídeos
+const PLAT_POST = [["youtube", "YouTube"], ["tiktok", "TikTok"], ["reels", "Instagram"], ["facebook", "Facebook"]];
 async function telaBiblioteca() {
-  const itens = await api("GET", "/api/biblioteca");
+  const todos = await api("GET", "/api/biblioteca");
   tela.innerHTML = "";
   tela.append(h("div", { class: "cabeca" }, h("div", {}, h("h1", {}, "Biblioteca"),
-    h("p", { class: "sub" }, "Todos os vídeos prontos, com legenda, capas e textos pra postar. Clique num vídeo pra baixar tudo."))));
-  if (!itens.length) { tela.append(h("div", { class: "vazio" }, h("h2", {}, "Nenhum vídeo pronto ainda"), h("p", {}, "Os cortes montados e os vídeos feitos do zero aparecem aqui."), h("a", { class: "btn gravar", href: "#/" }, ic("mais"), "Fazer um vídeo"))); return; }
-  let filtro = "todos";
-  const grade = h("div", { class: "grade-videos" });
-  const F = [["todos", "Todos"], ["vertical", "Verticais"], ["horizontal", "Horizontais"], ["Corte de live", "Cortes de live"], ["Vídeo do zero", "Do zero"]];
-  const chips = h("div", { class: "filtros", role: "tablist" });
-  const desenhar = () => {
-    chips.innerHTML = ""; F.forEach(([id, rot]) => chips.append(h("button", { type: "button", role: "tab", "aria-selected": id === filtro ? "true" : "false", onclick: () => { filtro = id; desenhar(); } }, rot)));
-    grade.innerHTML = "";
-    itens.filter(i => filtro === "todos" || i.formato === filtro || i.origem === filtro).forEach(i => grade.append(
-      h("button", { class: `cartao-video ${i.formato}`, type: "button", onclick: () => detalheVideo(i) },
-        h("div", { class: "cartao-midia" }, h("video", { src: urlR(i.video) + "#t=1", preload: "metadata", muted: true })),
-        h("div", { class: "cartao-corpo" }, h("b", {}, i.titulo),
-          h("span", { class: "apagado" }, `${i.origem} · ${i.formato} · ${brl(i.tamanho_mb, 0)} MB`),
-          h("span", { class: "chips-mini" }, i.arquivos.some(a => /srt/.test(a.url)) ? h("span", { class: "etiqueta" }, ic("legenda", "p"), "legenda") : null,
-            i.capas.length ? h("span", { class: "etiqueta" }, ic("imagem", "p"), `${i.capas.length} capas`) : null,
-            (i.textos || i.texto_md) ? h("span", { class: "etiqueta" }, ic("lapis", "p"), "textos") : null)))));
+    h("p", { class: "sub" }, "Os vídeos prontos de cada canal, com legenda, capas e os textos de cada rede. Marque o que já foi postado."))));
+  if (!todos.length) { tela.append(h("div", { class: "vazio" }, h("h2", {}, "Nenhum vídeo pronto ainda"), h("p", {}, "Os cortes montados e os vídeos feitos do zero aparecem aqui."), h("a", { class: "btn gravar", href: "#/" }, ic("mais"), "Fazer um vídeo"))); return; }
+  let sit = "pra-postar", fmt = "todos", termo = "";
+  const abasCanal = h("div", { class: "canais-abas", role: "tablist", "aria-label": "Canal" });
+  const desenharCanais = () => {
+    abasCanal.innerHTML = "";
+    [{ id: "todos", nome: "Todos os canais" }, ...estado.canais].forEach(c => {
+      const lista = todos.filter(i => (c.id === "todos" || i.canal === c.id) && !i.apagado);
+      const pend = lista.filter(i => situacao(i) === "pra-postar").length;
+      abasCanal.append(h("button", { type: "button", role: "tab", class: "canal-aba", "aria-selected": estado.canal === c.id ? "true" : "false",
+        onclick: () => { estado.canal = c.id; localStorage.setItem("canal", c.id); const s = $("#canal-global"); if (s) s.value = c.id; pintarCanal(); desenharCanais(); desenhar(); } },
+        h("span", { class: "sigla", style: c.id === "todos" ? "" : `box-shadow: inset 0 -3px 0 ${corCanal(c.id)}` }, c.id === "todos" ? "★" : (SIGLA[c.id] || c.nome.slice(0, 2))),
+        h("span", {}, h("b", {}, c.nome), h("small", {}, `${lista.length} vídeos · ${pend} pra postar`))));
+    });
   };
-  desenhar();
-  tela.append(h("div", { class: "barra-filtro" }, chips), grade);
+  const SIT = [["pra-postar", "Pra postar"], ["postado", "Postados"], ["arquivado", "Arquivados"], ["apagado", "Histórico apagado"], ["todos", "Tudo"]];
+  const FMT = [["todos", "Todos"], ["vertical", "Vertical"], ["horizontal", "Horizontal"]];
+  const chipsSit = h("div", { class: "filtros", role: "tablist", "aria-label": "Situação" });
+  const chipsFmt = h("div", { class: "filtros", role: "tablist", "aria-label": "Formato" });
+  const busca = h("input", { type: "text", placeholder: "Buscar vídeo", "aria-label": "Buscar vídeo", oninput: (e) => { termo = e.target.value.trim().toLowerCase(); desenhar(); } });
+  const corpo = h("div", {});
+  const desenhar = () => {
+    const base = todos.filter(doCanal);
+    chipsSit.innerHTML = ""; SIT.forEach(([id, rot]) => {
+      const n = id === "todos" ? base.filter(i => !i.apagado).length : base.filter(i => situacao(i) === id).length;
+      if (id === "apagado" && !n) return;
+      chipsSit.append(h("button", { type: "button", role: "tab", "aria-selected": id === sit ? "true" : "false", onclick: () => { sit = id; desenhar(); } }, rot, h("span", { class: "conta" }, n)));
+    });
+    chipsFmt.innerHTML = ""; FMT.forEach(([id, rot]) => chipsFmt.append(h("button", { type: "button", role: "tab", "aria-selected": id === fmt ? "true" : "false", onclick: () => { fmt = id; desenhar(); } }, rot)));
+    const lista = base.filter(i => (sit === "todos" ? !i.apagado : situacao(i) === sit) && (fmt === "todos" || i.formato === fmt) && (!termo || i.titulo.toLowerCase().includes(termo)));
+    corpo.innerHTML = "";
+    if (!lista.length) { corpo.append(h("div", { class: "vazio" }, h("p", {}, sit === "pra-postar" ? "Nada esperando pra postar aqui." : "Nenhum vídeo com esse filtro."))); return; }
+    const grupos = estado.canal === "todos" ? estado.canais.map(c => [c.id, c.nome]).concat([["?", "Outros"]]) : [[estado.canal, nomeCanal(estado.canal)]];
+    for (const [cid, cnome] of grupos) {
+      const doGrupo = lista.filter(i => cid === "?" ? !estado.canais.some(c => c.id === i.canal) : i.canal === cid);
+      if (!doGrupo.length) continue;
+      const sec = h("section", { class: "grupo-videos" }, h("div", { class: "bloco-titulo" }, h("h2", {}, h("span", { class: "ponto-canal", style: `background:${corCanal(cid)}` }), cnome, h("span", { class: "etiqueta" }, doGrupo.length))));
+      const grade = h("div", { class: "grade-videos" });
+      doGrupo.forEach(i => grade.append(cartaoVideo(i)));
+      sec.append(grade); corpo.append(sec);
+    }
+  };
+  desenharCanais(); desenhar();
+  tela.append(abasCanal, h("div", { class: "barra-ferramentas" }, chipsSit, chipsFmt, h("div", { class: "busca" }, ic("busca"), busca)), corpo);
+}
+function cartaoVideo(i) {
+  const s = situacao(i), pend = i.pendencias || [];
+  const selo = s === "postado" ? h("span", { class: "etiqueta ok selo-estado" }, ic("check", "p"), "postado")
+    : s === "arquivado" ? h("span", { class: "etiqueta selo-estado" }, "arquivado") : s === "apagado" ? h("span", { class: "etiqueta erro selo-estado" }, "apagado")
+    : (i.estado || {}).validade ? h("span", { class: "etiqueta sinal selo-estado" }, "até " + i.estado.validade.slice(5).replace("-", "/").replace(" ", " · ")) : null;
+  return h("button", { class: `cartao-video ${i.formato} ${i.apagado ? "apagado-reg" : ""}`, type: "button", onclick: () => i.apagado ? aviso("Esse vídeo foi apagado do disco; ficou só o registro.") : detalheVideo(i) },
+    h("div", { class: "cartao-midia" }, i.video ? h("video", { src: urlR(i.video) + "#t=1", preload: "metadata", muted: true }) : h("div", { class: "sem-previa" }, ic("filme", "g")),
+      h("span", { class: "selo-canal" }, h("span", { class: "ponto-canal", style: `background:${corCanal(i.canal)}` }), SIGLA[i.canal] || i.canal_nome || i.canal), selo),
+    h("div", { class: "cartao-corpo" }, h("b", {}, i.titulo),
+      h("span", { class: "apagado" }, `${i.origem === "Corte de live" ? "Corte" : "Do zero"} · ${i.formato}${i.tamanho_mb ? ` · ${brl(i.tamanho_mb, 0)} MB` : ""}`),
+      h("span", { class: "chips-mini" }, pend.length ? pend.map(p => h("span", { class: "etiqueta sinal" }, ic("alerta", "p"), p))
+        : (!i.apagado ? h("span", { class: "etiqueta ok" }, ic("check", "p"), "completo") : null))));
 }
 function detalheVideo(i) {
-  const baixar = (u, rot) => h("a", { class: "btn", href: urlR(u) + "?baixar=1" }, ic("baixar"), rot);
-  const textos = [];
-  if (i.textos) for (const [id, rot, campos] of PLATS) {
-    const t = i.textos[id]; if (!t) continue;
-    textos.push(h("div", { class: "plat" }, h("h3", {}, rot), campos.filter(k => t[k]).map(k => h("div", { class: "campo" },
-      h("label", { style: "display:flex;justify-content:space-between;align-items:center" }, { titulo: "Título", descricao: "Descrição", legenda: "Legenda", tags: "Tags" }[k],
-        h("button", { class: "btn mini leve", type: "button", onclick: () => copiar(t[k]) }, ic("copiar", "p"), "Copiar")),
-      h("div", { class: "texto-pronto" }, t[k])))));
-  }
-  if (!textos.length && i.texto_md) textos.push(h("div", { class: "plat" }, h("h3", { style: "display:flex;justify-content:space-between" }, "Textos pra postar",
-    h("button", { class: "btn mini leve", type: "button", onclick: () => copiar(i.texto_md) }, ic("copiar", "p"), "Copiar tudo")), h("div", { class: "texto-pronto" }, i.texto_md)));
-  const dlg = h("dialog", { class: "detalhe" },
+  const baixar = (u, rot) => h("a", { class: "btn mini", href: urlR(u) + "?baixar=1" }, ic(/srt/.test(u) ? "legenda" : /\.md$/.test(u) ? "arquivo" : "baixar", "p"), rot);
+  const est = Object.assign({ postado: {} }, i.estado || {});
+  const salvar = async (mudanca) => {
+    try { const e = await api("PUT", "/api/biblioteca/estado", { id: i.id, ...mudanca }); i.estado = e; Object.assign(est, e); desenharEstado(); aviso("Salvo."); }
+    catch (e) { aviso(e.message, 5000, true); }
+  };
+  const boxEstado = h("div", { class: "estado-post" });
+  const desenharEstado = () => {
+    boxEstado.innerHTML = "";
+    const hoje = new Date().toISOString().slice(0, 10);
+    const validade = h("input", { type: "datetime-local", value: (est.validade || "").replace(" ", "T"), style: "max-width:240px", onchange: (e) => salvar({ validade: e.target.value.replace("T", " ") }) });
+    boxEstado.append(h("div", { class: "bloco-titulo", style: "margin:0" }, h("h3", {}, "Onde já foi postado"),
+      h("button", { class: "btn mini leve", type: "button", onclick: () => salvar({ arquivado: !est.arquivado }) }, ic("caixa", "p"), est.arquivado ? "Desarquivar" : "Arquivar")),
+      h("div", { class: "plats-post" }, PLAT_POST.map(([id, rot]) => {
+        const d = (est.postado || {})[id];
+        return h("button", { type: "button", class: "plat-post", "aria-pressed": d ? "true" : "false",
+          onclick: () => salvar({ postado: { ...(est.postado || {}), [id]: d ? null : hoje } }) }, d ? ic("check", "p") : null, rot, d ? h("small", {}, d.slice(5).split("-").reverse().join("/")) : null);
+      })),
+      h("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap" }, h("label", { style: "margin:0" }, "Postar até (opcional)"), validade));
+  };
+  desenharEstado();
+  // textos por rede: abas
+  const secoes = i.secoes || [];
+  const abas = h("div", { class: "abas", role: "tablist" });
+  const conteudo = h("div", {});
+  const grupos = [];
+  const porPlat = {};
+  secoes.forEach(s => { const k = s.plataforma || "geral"; (porPlat[k] = porPlat[k] || []).push(s); });
+  const NOMES = { geral: "Geral", "youtube-shorts": "YouTube Shorts", youtube: "YouTube", tiktok: "TikTok", reels: "Reels", instagram: "Instagram", facebook: "Facebook", kwai: "Kwai" };
+  Object.keys(porPlat).sort((a, b) => (a === "geral") - (b === "geral")).forEach(k => grupos.push([k, NOMES[k] || k]));
+  let atual = grupos[0]?.[0];
+  const mostrar = () => {
+    abas.innerHTML = ""; grupos.forEach(([k, rot]) => abas.append(h("button", { type: "button", role: "tab", "aria-selected": k === atual ? "true" : "false", onclick: () => { atual = k; mostrar(); } }, rot)));
+    conteudo.innerHTML = "";
+    (porPlat[atual] || []).forEach(s => conteudo.append(h("div", { class: "secao-texto" },
+      (s.campos.length > 1 || s.campos[0].rot !== s.titulo) && s.titulo !== NOMES[atual] ? h("h3", {}, s.titulo) : null,
+      s.campos.map(c => h("div", { class: "campo-texto" }, h("div", { class: "cab" }, h("span", {}, c.rot),
+        h("button", { class: "btn mini leve", type: "button", onclick: () => copiar(c.texto) }, ic("copiar", "p"), "Copiar")), h("div", { class: "texto-pronto" }, c.texto))))));
+  };
+  if (grupos.length) mostrar();
+  const dlg = h("dialog", { class: `detalhe ${i.formato}` },
     h("div", { class: "detalhe-grade" },
       h("div", { class: `detalhe-video ${i.formato}` }, h("video", { src: urlR(i.video), controls: true, autoplay: true })),
       h("div", { class: "detalhe-info" },
         h("div", { style: "display:flex;justify-content:space-between;gap:12px;align-items:flex-start" },
-          h("div", {}, h("h2", {}, i.titulo), h("p", { class: "apagado" }, `${i.origem} · ${i.formato} · ${brl(i.tamanho_mb, 0)} MB`)),
+          h("div", {}, h("div", { style: "display:flex;gap:8px;align-items:center;margin-bottom:6px" }, h("span", { class: "etiqueta escura" }, h("span", { class: "ponto-canal", style: `background:${corCanal(i.canal)}` }), i.canal_nome || nomeCanal(i.canal)), h("span", { class: "etiqueta" }, i.origem)),
+            h("h2", {}, i.titulo), h("p", { class: "apagado" }, `${i.formato} · ${brl(i.tamanho_mb, 0)} MB`)),
           h("button", { class: "btn leve", "aria-label": "Fechar", onclick: () => dlg.close() }, "Fechar")),
-        h("div", { class: "detalhe-acoes" }, i.arquivos.map(a => baixar(a.url, a.rot)), h("a", { class: "btn leve", href: i.href, onclick: () => dlg.close() }, "Abrir o projeto")),
-        i.capas.length ? h("div", {}, h("h3", { style: "margin:18px 0 8px" }, "Capas e thumbnails"),
+        (i.pendencias || []).length ? h("div", { class: "chips-mini", style: "margin-top:10px" }, i.pendencias.map(p => h("span", { class: "etiqueta sinal" }, ic("alerta", "p"), p))) : null,
+        h("div", { class: "detalhe-acoes" }, i.arquivos.map(a => baixar(a.url, a.rot)), i.origem === "Corte de live" ? h("a", { class: "btn mini leve", href: i.href, onclick: () => dlg.close() }, "Abrir a live") : null),
+        boxEstado,
+        i.capas.length ? h("div", {}, h("h3", { style: "margin:18px 0 8px" }, "Capas"),
           h("div", { class: "detalhe-capas" }, i.capas.map(c => h("a", { href: urlR(c) + "?baixar=1", title: "Baixar " + c.split("/").pop() }, h("img", { src: urlR(c), alt: c.split("/").pop() }))))) : null,
-        textos.length ? h("div", {}, h("h3", { style: "margin:18px 0 8px" }, "Pra postar"), ...textos) : null)));
-  document.body.append(dlg); dlg.addEventListener("close", () => dlg.remove()); dlg.showModal();
+        grupos.length ? h("div", { class: "textos-abas" }, h("h3", { style: "margin:0 0 10px" }, "Textos pra postar"), abas, conteudo) : h("p", { class: "apagado", style: "margin-top:16px" }, "Sem textos pra postar ainda."))));
+  document.body.append(dlg); dlg.addEventListener("close", () => { dlg.remove(); if (location.hash.startsWith("#/biblioteca")) telaBiblioteca(); }); dlg.showModal();
 }
 
 // ------------------------------------------------------------ criar do zero (3 passos)
@@ -942,9 +1047,30 @@ async function telaZero() {
   const passo1 = h("section", { class: "etapa-form" }, h("h2", {}, h("span", { class: "num" }, "1"), "Sobre o que é"),
     h("div", { class: "campo" }, h("label", { for: "z-tema" }, "Assunto do vídeo"), tema),
     h("div", { class: "linha-campos" },
-      h("div", {}, h("label", { for: "z-canal" }, "Canal"), sel("z-canal", canais.map(c => [c.id, c.nome]), canais[0]?.id)),
+      h("div", {}, h("label", { for: "z-canal" }, "Canal"), sel("z-canal", canais.filter(c => c.id !== "padrao").map(c => [c.id, c.nome]), estado.canal !== "todos" ? estado.canal : canais.find(c => c.id !== "padrao")?.id)),
       h("div", {}, h("label", { for: "z-fmt" }, "Formato"), sel("z-fmt", [["vertical", "Vertical 1080x1920"], ["horizontal", "Horizontal 1920x1080"], ["os-dois", "Os dois"]], "vertical")),
       h("div", {}, h("label", { for: "z-dur" }, "Duração"), sel("z-dur", [["30 a 45 segundos", "30 a 45 s"], ["45 a 60 segundos", "45 a 60 s"], ["60 a 90 segundos", "60 a 90 s"], ["2 a 3 minutos", "2 a 3 min"], ["8 a 10 minutos", "8 a 10 min"]], "60 a 90 segundos"))));
+  // material do usuário (fotos, escudos, vídeos): sobe pra filmes/_entrada/<pasta>/
+  const pastaMat = "z-" + new Date().toISOString().slice(0, 16).replace(/\D/g, "");
+  const enviados = [];
+  const listaEnv = h("div", { class: "arquivos-enviados" });
+  const escolher = h("input", { type: "file", multiple: true, hidden: true, accept: "image/*,video/*,audio/*,.pdf,.txt,.md", onchange: (e) => subir(e.target.files) });
+  const soltar = h("div", { class: "soltar", role: "button", tabindex: "0", onclick: () => escolher.click(), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") escolher.click(); } },
+    ic("upload"), h("div", {}, h("b", {}, "Fotos, escudos ou vídeos pro vídeo"), " · arraste aqui ou clique"), escolher);
+  soltar.addEventListener("dragover", (e) => { e.preventDefault(); soltar.classList.add("sobre"); });
+  soltar.addEventListener("dragleave", () => soltar.classList.remove("sobre"));
+  soltar.addEventListener("drop", (e) => { e.preventDefault(); soltar.classList.remove("sobre"); subir(e.dataTransfer.files); });
+  async function subir(arquivos) {
+    for (const f of arquivos) {
+      const chip = h("span", { class: "etiqueta" }, ic("relogio", "p"), f.name); listaEnv.append(chip);
+      try {
+        const r = await fetch(`/api/material?pasta=${pastaMat}&nome=${encodeURIComponent(f.name)}`, { method: "POST", body: f });
+        const d = await r.json(); if (!r.ok) throw new Error(d.erro || "falhou");
+        enviados.push(d.caminho); chip.replaceChildren(ic("check", "p"), f.name);
+      } catch (e) { chip.className = "etiqueta erro"; chip.replaceChildren(ic("alerta", "p"), `${f.name}: ${e.message}`); }
+    }
+  }
+  passo1.append(h("div", { class: "campo", style: "margin:14px 0 0" }, h("label", {}, "Material (opcional)"), soltar, listaEnv));
   // passo 2
   const area2 = h("div", {});
   const seg2 = h("div", { class: "segmentado", role: "tablist" });
@@ -983,6 +1109,7 @@ async function telaZero() {
       modo === "estilo" ? `Estilo escolhido: "${estilo.nome}" (${estilo.fonte}). Leia a ficha do estilo em ${estilo.caminho} antes do roteiro e siga ela${estilo.motor ? ` (motor: ${estilo.motor}${estilo.slug ? `, estilo ${estilo.slug}` : ""})` : ""}.` : "",
       modo === "referencia" ? `Siga o formato da referência ${refSel} (referencias/${refSel}/receita.md; se não houver receita, faça a engenharia reversa antes).` : "",
       modo === "diretor" ? "Escolha o estilo e o motor que combinam com o tema (o acervo está em terceiros/acervo/indice.json) e explique a escolha." : "",
+      enviados.length ? `Material que eu enviei (use, com crédito quando for de terceiros): ${enviados.join(", ")}. Mova pra pasta material/ do filme.` : "",
       rot.checked ? "Me mostre o roteiro antes de gravar a voz e pare até eu aprovar." : "Siga direto até o vídeo pronto."];
     estado.enviarDiretor?.(partes.filter(Boolean).join(" "));
     aviso("Pedido enviado ao Diretor. Acompanhe ao lado.");
@@ -1026,49 +1153,85 @@ async function telaInicio() {
   const CAM = [["cortar", "tesoura", "Cortar uma live"], ["zero", "brilho", "Criar do zero"], ["modelar", "alvo", "Modelar um vídeo viral"]];
   const chips = h("div", { class: "caminhos", role: "group", "aria-label": "O que fazer" }, CAM.map(([id, icone, rot]) =>
     h("button", { type: "button", class: "caminho", "data-c": id, onclick: () => seguir(id, entrada.value) }, ic(icone), rot)));
-  const marcar = () => { const t = tipoDoTexto(entrada.value); $$(".caminho", chips).forEach(b => b.classList.toggle("sugerido", b.dataset.c === t)); };
-  entrada.addEventListener("input", marcar);
+  const marcarC = () => { const t = tipoDoTexto(entrada.value); $$(".caminho", chips).forEach(b => b.classList.toggle("sugerido", b.dataset.c === t)); };
+  entrada.addEventListener("input", marcarC);
   const form = h("form", { class: "comando", onsubmit: (e) => { e.preventDefault(); const t = tipoDoTexto(entrada.value); if (!t) return entrada.focus(); seguir(t, entrada.value); } },
     ic("link"), entrada, h("button", { class: "btn gravar grande", type: "submit" }, "Começar"));
-  tela.append(h("h1", { class: "saudacao" }, `${ola}. O que vamos produzir hoje?`),
-    h("p", { class: "apagado", style: "margin-bottom:18px" }, "Um link de live vira cortes. Um link de Reels ou TikTok vira uma receita pra modelar. Uma ideia vira um vídeo do zero."),
-    form, chips);
-  setTimeout(() => entrada.focus(), 50);
-
+  const canalTxt = estado.canal === "todos" ? "todos os canais" : nomeCanal(estado.canal);
+  tela.append(h("p", { class: "saudacao-sub" }, `${ola} · ${canalTxt}`), h("h1", { class: "saudacao" }, "O que vamos produzir hoje?"), form, chips);
+  const kpis = h("div", { class: "kpis" });
   const grade = h("div", { class: "inicio-grade" });
-  const esq = h("section", {}, h("div", { class: "bloco-titulo" }, h("h2", {}, "Continue de onde parou")));
-  const dir = h("aside", {});
-  grade.append(esq, dir); tela.append(grade);
+  const esq = h("div", { class: "coluna" }), dir = h("div", { class: "coluna" });
+  grade.append(esq, dir); tela.append(kpis, grade);
 
-  const [lives, filmes, refs, sis, custos] = await Promise.all([api("GET", "/api/projetos"), api("GET", "/api/filmes"), api("GET", "/api/referencias"),
+  const [bib, lives, filmes, sis, custos] = await Promise.all([api("GET", "/api/biblioteca"), api("GET", "/api/projetos"), api("GET", "/api/filmes"),
     api("GET", "/api/sistema"), api("GET", "/api/custos")].map(p => p.catch(() => null)));
+  const vids = (bib || []).filter(i => !i.apagado && doCanal(i));
+  const pra = vids.filter(i => situacao(i) === "pra-postar");
+  const semana = Date.now() / 1000 - 7 * 86400;
+  const post7 = vids.filter(i => postadoEm(i).some(d => new Date(d).getTime() / 1000 > semana)).length;
+  const pend = vids.filter(i => (i.pendencias || []).length && situacao(i) === "pra-postar").length;
+  const kpi = (rot, icone, v, base, href, atencao) => h("a", { class: `kpi ${atencao ? "atencao" : ""}`, href }, h("span", { class: "rot" }, rot, ic(icone)), h("span", { class: "v" }, v), h("span", { class: "base" }, base));
+  kpis.append(kpi("Pra postar", "enviado", pra.length, "vídeos prontos", "#/biblioteca"),
+    kpi("Postados", "check", post7, "nos últimos 7 dias", "#/biblioteca"),
+    kpi("Com pendência", "alerta", pend, "créditos, capa ou texto", "#/biblioteca", pend > 0),
+    kpi("Custo registrado", "moeda", custos ? `R$ ${brl(custos.brl_total, 0)}` : "—", custos ? `US$ ${brl(custos.usd_total, 0)} em API` : "", "#/custos"));
+
+  // fila de postagem
+  const listaPost = h("div", { class: "painel" }, h("div", { class: "bloco-titulo" }, h("h2", {}, "Fila de postagem"), h("a", { href: "#/biblioteca" }, "Biblioteca")));
+  if (!pra.length) listaPost.append(h("p", { class: "apagado" }, "Nada esperando pra postar."));
+  else {
+    const ordem = pra.slice().sort((a, b) => ((a.estado || {}).validade || "9999").localeCompare((b.estado || {}).validade || "9999") || b.mudou - a.mudou);
+    listaPost.append(h("div", { class: "lista" }, ordem.slice(0, 7).map(i => h("a", { class: "linha-item", href: "#/biblioteca", onclick: (e) => { e.preventDefault(); detalheVideo(i); } },
+      h("div", { class: "tipo", style: `box-shadow: inset 0 -3px 0 ${corCanal(i.canal)}` }, h("b", { style: "font-size:12px" }, SIGLA[i.canal] || "·")),
+      h("div", { style: "min-width:0" }, h("div", { class: "nome", style: "text-transform:capitalize" }, i.titulo), h("div", { class: "det" }, `${i.canal_nome || nomeCanal(i.canal)} · ${i.formato}${(i.pendencias || []).length ? " · " + i.pendencias.join(", ") : ""}`)),
+      (i.estado || {}).validade ? h("span", { class: "etiqueta sinal" }, "até " + i.estado.validade.slice(5, 10).split("-").reverse().join("/")) : h("span", { class: "etiqueta" }, i.formato)))));
+  }
+  esq.append(listaPost);
+
+  // continuar de onde parou
   const itens = [];
   for (const l of lives || []) itens.push({ t: l.mudou, ico: "tesoura", nome: l.nome, det: ETAPAS[l.etapa] || l.etapa, href: `#/p/${encodeURIComponent(l.nome)}`, tag: "Live" });
-  for (const f of filmes || []) itens.push({ t: f.mudou, ico: "brilho", nome: f.nome.replace(/^\d{4}-\d{2}-\d{2}-/, ""), det: f.videos.length ? `${f.videos.length} vídeo${f.videos.length > 1 ? "s" : ""} pronto${f.videos.length > 1 ? "s" : ""}` : "em produção", href: "#/zero", tag: "Do zero" });
-  for (const r of refs || []) itens.push({ t: 0, ico: "alvo", nome: r.nome, det: r.receita ? "receita pronta" : r.analisada ? "analisada" : "na fila", href: `#/referencias/${r.nome}`, tag: "Referência" });
+  for (const f of filmes || []) if (!/^_/.test(f.nome)) itens.push({ t: f.mudou, ico: "brilho", nome: f.nome.replace(/^\d{4}-\d{2}-\d{2}-/, ""), det: f.videos.length ? `${f.videos.length} vídeo${f.videos.length > 1 ? "s" : ""}` : "em produção", href: "#/zero", tag: "Do zero" });
   itens.sort((a, b) => b.t - a.t);
-  if (!itens.length) esq.append(h("div", { class: "vazio" }, h("h2", {}, "Nada por aqui ainda"), h("p", {}, "Cole um link aí em cima pra começar o primeiro vídeo.")));
-  else esq.append(h("div", { class: "lista" }, itens.slice(0, 7).map(i => h("a", { class: "linha-item", href: i.href },
-    h("div", { class: "tipo" }, ic(i.ico)), h("div", { style: "min-width:0" }, h("div", { class: "nome" }, i.nome), h("div", { class: "det" }, i.det)),
-    h("span", { class: "etiqueta" }, i.tag)))));
+  esq.append(h("div", { class: "painel" }, h("div", { class: "bloco-titulo" }, h("h2", {}, "Continue de onde parou")),
+    itens.length ? h("div", { class: "lista" }, itens.slice(0, 6).map(i => h("a", { class: "linha-item", href: i.href },
+      h("div", { class: "tipo" }, ic(i.ico)), h("div", { style: "min-width:0" }, h("div", { class: "nome" }, i.nome), h("div", { class: "det" }, i.det)), h("span", { class: "etiqueta" }, i.tag))))
+      : h("p", { class: "apagado" }, "Cole um link aí em cima pra começar.")));
 
+  // destaque escuro: o próximo a postar
+  const prox = pra.slice().sort((a, b) => ((a.estado || {}).validade || "9999").localeCompare((b.estado || {}).validade || "9999") || b.mudou - a.mudou)[0];
+  if (prox) dir.append(h("div", { class: "cartao-escuro" }, h("span", { class: "apagado", style: "font-size:13px" }, "Próximo a postar"),
+    h("div", { class: `video-mini ${prox.formato}` }, h("video", { src: urlR(prox.video) + "#t=1", preload: "metadata", muted: true }),
+      h("div", {}, h("h2", { style: "text-transform:capitalize;font-size:17px" }, prox.titulo), h("div", { class: "det", style: "font-size:13px" }, `${prox.canal_nome || nomeCanal(prox.canal)} · ${prox.formato}`),
+        (prox.estado || {}).validade ? h("div", { style: "color:#C8FF1F;font-size:13px;font-weight:600;margin-top:4px" }, "Vale até " + prox.estado.validade.slice(5).replace("-", "/").replace(" ", " às ")) : null)),
+    h("button", { class: "btn gravar", type: "button", onclick: () => detalheVideo(prox) }, ic("enviado", "p"), "Abrir pra postar")));
+
+  // vídeos por canal
+  if (estado.canais.length && bib) {
+    const box = h("div", { class: "painel" }, h("div", { class: "bloco-titulo" }, h("h2", {}, "Por canal"), h("span", { class: "apagado", style: "font-size:12.5px" }, "postados · pra postar")));
+    const barras = h("div", { class: "barras-canal" });
+    const maxN = Math.max(1, ...estado.canais.map(c => bib.filter(i => i.canal === c.id && !i.apagado && !(i.estado || {}).arquivado).length));
+    estado.canais.forEach(c => {
+      const l = bib.filter(i => i.canal === c.id && !i.apagado && !(i.estado || {}).arquivado), p = l.filter(i => situacao(i) === "postado").length, f = l.length - p;
+      barras.append(h("div", { class: "barra-canal" }, h("span", { style: "display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap" }, h("span", { class: "ponto-canal", style: `background:${corCanal(c.id)}` }), SIGLA[c.id] ? c.nome.replace(/^O CLÁSSICO /, "") : c.nome),
+        h("span", { class: "trilho-b", title: `${p} postados, ${f} pra postar` }, h("i", { class: "post", style: `width:${100 * p / maxN}%` }), h("i", { class: "pend", style: `width:${100 * f / maxN}%` })),
+        h("span", { class: "num", style: "text-align:right;color:var(--apagado)" }, `${p}·${f}`)));
+    });
+    box.append(barras); dir.append(box);
+  }
   if (sis) {
     const itensSis = [
       [sis.claude_instalado, "Diretor (Claude Code)", sis.claude_instalado ? (sis.diretor_confiavel === false ? "Falta confiar na pasta: rode claude em F:\\NetoCortes e aceite." : "Instalado e conectado.") : "Instale o Claude Code e entre com /login.", sis.diretor_confiavel !== false],
       [sis.elevenlabs, "Voz (ElevenLabs)", sis.elevenlabs ? "Chave configurada." : "Coloque a chave no .env pra narrar."],
-      [sis.ffmpeg && sis.faster_whisper, "Montagem e transcrição", sis.ffmpeg && sis.faster_whisper ? "FFmpeg e Whisper prontos." : "Falta FFmpeg ou faster-whisper (veja Sistema)."],
-      [sis.yt_dlp, "Download de vídeos", sis.yt_dlp ? "yt-dlp pronto." : "Falta o yt-dlp (veja Sistema)."],
+      [sis.ffmpeg && sis.faster_whisper, "Montagem e transcrição", sis.ffmpeg && sis.faster_whisper ? "FFmpeg e Whisper prontos." : "Falta FFmpeg ou faster-whisper."],
+      [sis.yt_dlp, "Download de vídeos", sis.yt_dlp ? "yt-dlp pronto." : "Falta o yt-dlp."],
     ];
+    const faltando = itensSis.filter(([ok, , , extra]) => !(ok && extra !== false));
     dir.append(h("div", { class: "painel" }, h("div", { class: "bloco-titulo" }, h("h2", {}, "Estúdio"), h("a", { href: "#/sistema" }, "Detalhes")),
-      h("div", { class: "prontidao" }, itensSis.map(([ok, tit, txt, extra]) => {
-        const tudo = ok && extra !== false;
-        return h("div", { class: `pr ${tudo ? "ok" : "falta"}` }, ic(tudo ? "check" : "alerta"), h("div", {}, h("b", {}, tit), h("span", {}, txt)));
-      }))));
+      faltando.length ? h("div", { class: "prontidao" }, faltando.map(([, tit, txt]) => h("div", { class: "pr falta" }, ic("alerta"), h("div", {}, h("b", {}, tit), h("span", {}, txt)))))
+        : h("div", { class: "prontidao" }, h("div", { class: "pr ok" }, ic("check"), h("div", {}, h("b", {}, "Tudo pronto"), h("span", {}, "Diretor, voz, montagem e download funcionando."))))));
   }
-  if (custos) dir.append(h("div", { class: "painel", style: "margin-top:16px" }, h("div", { class: "bloco-titulo" }, h("h2", {}, "Custos"), h("a", { href: "#/custos" }, "Ver tudo")),
-    h("div", { class: "resumo-mes" }, h("div", {}, h("div", { class: "apagado" }, "Registrado até agora"), h("div", { class: "v" }, `R$ ${brl(custos.brl_total)}`)),
-      h("div", {}, h("div", { class: "apagado" }, "Em dólar"), h("div", { class: "v" }, `US$ ${brl(custos.usd_total)}`))),
-    h("p", { class: "apagado", style: "font-size:12.5px;margin-top:8px" }, "Estimativa. No plano do Claude, tokens não são cobrados à parte.")));
 }
 
 // ------------------------------------------------------------ custo estimado
@@ -1108,7 +1271,6 @@ async function telaCustos() {
 }
 
 preencherIcones();
-const botaoMenu = $("#abrir-menu"); if (botaoMenu) botaoMenu.addEventListener("click", () => menuMovel(!$("#trilho").classList.contains("aberto")));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") menuMovel(false); });
-rota();
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") menuMovel(); });
+carregarCanais().then(rota);
 atualizarFila();

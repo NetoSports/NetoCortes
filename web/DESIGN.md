@@ -1,3 +1,10 @@
+> **Atualizado em 05/12/2026:** tema claro na paleta Neto Sports (Abyss Indigo `#161A35` texto/escuro, Silver Lilac
+> `#C9C6D6` apoio, Lime Laser `#C8FF1F` só na ação principal e na aba ativa), fonte Inter, navegação em pílulas no
+> topo, cartões brancos com raio 18 px, um cartão escuro de destaque por tela (referência de organização: PlanIQ,
+> Behance). Cor de cada canal na interface: 433 lima, Neto Sports lilás `#9D8CFF`, 10 e Faixa amarelo `#F5D800`.
+> Skills de apoio: `dashboard-design`, `make-interfaces-feel-better`, `impeccable`. O texto abaixo é da versão escura
+> anterior e vale só como histórico de decisões.
+
 # Neto Cortes · design
 
 Modo: **Operate** (ferramenta de trabalho). Quem usa: dono de canal, sem formação técnica, em sessões longas à noite,
