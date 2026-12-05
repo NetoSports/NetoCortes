@@ -1,0 +1,25 @@
+[
+  {
+    "quando": "2026-11-30T15:42:54",
+    "tipo": "claude",
+    "descricao": "Bellingham refeito na paleta 433 (sessão do Claude Code)",
+    "modelo": "claude-opus-5-5",
+    "tokens": {
+      "input": 46,
+      "output": 20351,
+      "cache_read": 8100258,
+      "cache_write": 35496
+    },
+    "usd": 2.2047,
+    "origem": "sessao",
+    "chamadas": 20
+  },
+  {
+    "quando": "2026-11-30T19:54:28",
+    "tipo": "elevenlabs",
+    "descricao": "narração (11 frases, velocidade 1.1)",
+    "modelo": "eleven_multilingual_v2",
+    "caracteres": 780,
+    "usd": 0.1418
+  }
+]

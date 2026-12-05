@@ -1,0 +1,17 @@
+[
+  {
+    "quando": "2026-11-27T12:55:18",
+    "tipo": "claude",
+    "descricao": "engenharia reversa + pesquisa de skills de capa (chat do Claude Code)",
+    "modelo": "claude-opus-5-5",
+    "tokens": {
+      "input": 44,
+      "output": 16618,
+      "cache_read": 11108998,
+      "cache_write": 36742
+    },
+    "usd": 2.738,
+    "origem": "sessao",
+    "chamadas": 19
+  }
+]

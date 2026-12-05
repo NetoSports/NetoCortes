@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>A trivela do Bellingham</title>
+<style>
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-600-normal.woff2) format("woff2"); font-weight: 600; unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF, U+25A0-25FF; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-ext-600-normal.woff2) format("woff2"); font-weight: 600; unicode-range: U+0100-024F; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-700-normal.woff2) format("woff2"); font-weight: 700; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-ext-700-normal.woff2) format("woff2"); font-weight: 700; unicode-range: U+0100-024F; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-800-italic.woff2) format("woff2"); font-weight: 800; font-style: italic; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-ext-800-italic.woff2) format("woff2"); font-weight: 800; font-style: italic; unicode-range: U+0100-024F; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-900-italic.woff2) format("woff2"); font-weight: 900; font-style: italic; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-ext-900-italic.woff2) format("woff2"); font-weight: 900; font-style: italic; unicode-range: U+0100-024F; }
+  @font-face { font-family: "IN"; src: url(fontes/inter-latin-900-normal.woff2) format("woff2"); font-weight: 900; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "IN"; src: url(fontes/inter-latin-ext-900-normal.woff2) format("woff2"); font-weight: 900; unicode-range: U+0100-024F; }
+  @font-face { font-family: "BA"; src: url(fontes/barlow-latin-500-normal.woff2) format("woff2"); font-weight: 500; unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "BA"; src: url(fontes/barlow-latin-ext-500-normal.woff2) format("woff2"); font-weight: 500; unicode-range: U+0100-024F; }
+  @font-face { font-family: "BA"; src: url(fontes/barlow-latin-700-normal.woff2) format("woff2"); font-weight: 700; unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "BA"; src: url(fontes/barlow-latin-ext-700-normal.woff2) format("woff2"); font-weight: 700; unicode-range: U+0100-024F; }
+  html, body { margin: 0; background: #1E2227; overflow: hidden; }
+  canvas { display: block; }
+</style>
+<script src="tema.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+"use strict";
+// A trivela do Bellingham · 433 ANÁLISE · telestrator vertical · cada quadro é função pura de t
+const W = window.innerWidth || 1080, H = window.innerHeight || 1920;
+const S = W / 1080;
+const cv = document.getElementById("c"); cv.width = W; cv.height = H;
+const g = cv.getContext("2d");
+const OFF = document.createElement("canvas"); OFF.width = W; OFF.height = H; const o = OFF.getContext("2d");
+
+// marca 433 (desde 30/11/2026): AM = destaque lima (o Bellingham, a trivela) · CI/VM = titânio (o resto) · fundo slate com textura
+const COR = T433.COR, TIT = COR.titanio, SLE = COR.slateEsc, BR = COR.branco;
+const AM = COR.lima, CI = COR.titanio, VM = COR.titanio, GIZ = COR.branco, QUADRO = COR.slate, CARD = "rgba(20,23,27,.92)";
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, x) => a + (b - a) * x;
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = (x, s = 1.7) => x <= 0 ? 0 : 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
+function rnd(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function keys(t, ks) { // [[t, v...]] -> interpolação suave
+  if (t <= ks[0][0]) return ks[0].slice(1);
+  for (let i = 1; i < ks.length; i++) if (t <= ks[i][0]) {
+    const x = eio(seg(t, ks[i - 1][0], ks[i][0])); return ks[i].slice(1).map((v, k) => lerp(ks[i - 1][k + 1], v, x));
+  }
+  return ks[ks.length - 1].slice(1);
+}
+function lin(t, ks) { // interpolação linear (tempo do lance)
+  if (t <= ks[0][0]) return ks[0][1];
+  for (let i = 1; i < ks.length; i++) if (t <= ks[i][0]) return lerp(ks[i - 1][1], ks[i][1], seg(t, ks[i - 1][0], ks[i][0]));
+  return ks[ks.length - 1][1];
+}
+
+let T, A, L, LEG, FOTO, TORCIDA;
+const LIMPO = location.search.includes("limpo"); // quadro sem legenda/etiquetas (pra capa)
+
+function carrega(src) { return new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error(src)); i.src = src; }); }
+function texturas() {
+  TORCIDA = document.createElement("canvas"); TORCIDA.width = 1080; TORCIDA.height = 520;
+  const x = TORCIDA.getContext("2d"), r = rnd(5);
+  const gr = x.createLinearGradient(0, 0, 0, 520); gr.addColorStop(0, "#14171B"); gr.addColorStop(1, "#1E2227");
+  x.fillStyle = gr; x.fillRect(0, 0, 1080, 520);
+  for (let i = 0; i < 5200; i++) {
+    const y = 40 + Math.pow(r(), .8) * 400, s = 1 + (y / 520) * 3.2;
+    const c = r(); x.fillStyle = c < .12 ? `rgba(255,255,255,${.25 + r() * .3})` : c < .3 ? `rgba(220,220,235,${.12 + r() * .15})` : `rgba(90,110,130,${.1 + r() * .2})`;
+    x.fillRect(r() * 1080, y, s, s * 1.3);
+  }
+  for (let i = 0; i < 6; i++) { const gx = x.createRadialGradient(180 * i + 90, 0, 10, 180 * i + 90, 0, 300); gx.addColorStop(0, "rgba(217,212,204,.08)"); gx.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = gx; x.fillRect(0, 0, 1080, 520); }
+}
+(async () => {
+  // voz nova (Will, 30/11): o filme é desenhado no tempo da voz antiga (timeline-daniel.json) e warp.json leva
+  // cada instante da voz nova pro instante da mesma palavra na antiga. Assim todos os tempos fixos continuam valendo.
+  T = await fetch("timeline-daniel.json").then(r => r.json()); A = T.ancoras; L = A.linhas; LEG = T.legendas;
+  WARP = await fetch("warp.json").then(r => r.json());
+  window.DUR = WARP.dur_novo;
+  FOTO = await carrega("recortes/bellingham.png");
+  if (REAL) { FOTO2 = await carrega("gol-real/bellingham-foto.webp"); ESC_RMA = await carrega("gol-real/escudo-real.png"); ESC_PSV = await carrega("gol-real/escudo-psv.png"); }
+  texturas();
+  for (const f of ['600 40px "BC"', '700 40px "BC"', 'italic 800 40px "BC"', 'italic 900 40px "BC"', '900 40px "IN"', '500 30px "BA"', '700 30px "BA"'])
+    await document.fonts.load(f, "AÇÃš ćšíéáõ0123");
+  window.READY = true;
+})();
+
+// ================================================================== campo em perspectiva
+const CAM = { cx: 540, hY: 200, f: 900, H: 13.7, Dc: 34.2 };
+function P(X, D, Y = 0) { const z = CAM.Dc - D; return { x: CAM.cx + CAM.f * X / z, y: CAM.hY + CAM.f * (CAM.H - Y) / z, k: CAM.f / z }; }
+function linhaCampo(c, pts, w = 3) { c.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1], p[2] || 0); i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); }); c.lineWidth = w; c.stroke(); }
+function campo(c) {
+  const a = P(-30, -3.2, 1.0), b = P(30, -3.2, 0);
+  c.fillStyle = "#14171B"; c.fillRect(-700, -600, 2480, a.y + 600);
+  c.drawImage(TORCIDA, -700, a.y - 560, 2480, 560);
+  // placas atrás do gol (sem marca)
+  c.fillStyle = "#191C20"; c.fillRect(-700, a.y, 2480, b.y - a.y);
+  c.fillStyle = "rgba(181,175,166,.3)"; c.fillRect(-700, a.y + 2, 2480, 3);
+  // grama em faixas
+  for (let i = 0; i * 5.5 - 3.2 < 33.6; i++) {
+    const d0 = i * 5.5 - 3.2, d1 = d0 + 5.5;
+    const p0 = P(0, d0), p1 = P(0, Math.min(d1, 33.6));
+    c.fillStyle = i % 2 ? "#262B32" : "#2D333B"; c.fillRect(-700, p0.y, 2480, Math.min(p1.y, 4000) - p0.y + 1);
+  }
+  const vin = c.createRadialGradient(540, 1150, 250, 540, 1050, 1250); vin.addColorStop(0, "rgba(0,0,0,0)"); vin.addColorStop(1, "rgba(0,0,0,.5)");
+  c.fillStyle = vin; c.fillRect(-700, 500, 2480, 2400);
+  c.strokeStyle = "rgba(217,212,204,.78)"; c.lineCap = "round"; c.lineJoin = "round";
+  linhaCampo(c, [[-40, 0], [40, 0]]);
+  linhaCampo(c, [[-9.16, 0], [-9.16, 5.5], [9.16, 5.5], [9.16, 0]]);
+  linhaCampo(c, [[-20.16, 0], [-20.16, 16.5], [20.16, 16.5], [20.16, 0]]);
+  const arco = []; for (let a2 = -53; a2 <= 53; a2 += 4) { const r = a2 * Math.PI / 180; arco.push([9.15 * Math.sin(r), 11 + 9.15 * Math.cos(r)]); }
+  linhaCampo(c, arco);
+  const ps = P(0, 11); c.fillStyle = "rgba(217,212,204,.85)"; c.beginPath(); c.ellipse(ps.x, ps.y, 5, 2.5, 0, 0, 7); c.fill();
+}
+function gol(c) {
+  c.strokeStyle = "rgba(181,175,166,.4)"; c.lineWidth = 1;
+  for (let x = -3.66; x <= 3.67; x += .5) linhaCampo(c, [[x, 0, 2.44], [x, -1.8, 2.0], [x, -1.8, 0]], 1);
+  for (let y = 0; y <= 2.44; y += .4) linhaCampo(c, [[-3.66, -1.8, y * .82], [3.66, -1.8, y * .82]], 1);
+  c.strokeStyle = "#f4f1e8"; linhaCampo(c, [[-3.66, 0, 0], [-3.66, 0, 2.44], [3.66, 0, 2.44], [3.66, 0, 0]], 5);
+}
+
+// ================================================================== o lance (tempo do lance p, em segundos)
+function bez(a, b, c, x) { return (1 - x) * (1 - x) * a + 2 * (1 - x) * x * b + x * x * c; }
+function bola(p) {
+  if (p < .35) return { X: lerp(9.0, 8.5, p / .35), D: lerp(17.2, 16.6, p / .35), Y: 0 };
+  if (p < .95) { const x = (p - .35) / .6; return { X: lerp(8.5, 1.3, x), D: lerp(16.6, .35, x), Y: Math.sin(x * Math.PI * .9) * 1.4 + x * .4 }; }
+  if (p < 1.55) { const x = (p - .95) / .6; return { X: lerp(1.3, -5.6, eo(x)), D: lerp(.35, 8.7, eo(x)), Y: .8 + Math.sin(x * Math.PI) * 1.6 - x * .8 }; }
+  if (p < 1.75) return { X: -5.6, D: 8.7, Y: 0 };
+  if (p < 2.1) { const x = (p - 1.75) / .35; return { X: lerp(-5.6, -1.1, x), D: lerp(8.7, .6, x), Y: x * .7 }; }
+  if (p < 3.0) { const x = (p - 2.1) / .9; return { X: lerp(-1.1, 3.05, x), D: lerp(.6, 22.4, x), Y: .7 * (1 - x) + Math.sin(x * Math.PI) * 4.2 }; }
+  if (p < 3.6) { const x = (p - 3.0) / .6; return { X: 3.05, D: lerp(22.4, 22.5, x), Y: x < .12 ? 0 : Math.sin(((x - .12) / .88) * Math.PI * .78) * 1.5 + .05 }; }
+  if (p < 4.5) { const x = (p - 3.6) / .9; return { X: bez(3.05, -1.2, 3.25, x), D: bez(22.5, 10, -.05, x), Y: bez(.85, 3.1, 1.35, x) }; }
+  const x = clamp((p - 4.5) / .3); return { X: lerp(3.25, 3.0, x), D: lerp(-.05, -1.6, eo(x)), Y: lerp(1.35, .9, x) };
+}
+const JOG = { // posições aproximadas (reconstituição): [X, D] em função de p
+  kovar: p => p < .7 ? [lerp(0, .4, p / .7), .8] : p < 1.1 ? [lerp(.4, 1.5, seg(p, .7, .95)), .6] : p < 2.1 ? [lerp(1.5, -1.0, seg(p, 1.1, 2.0)), .8] : p < 3.9 ? [-1.0, .9] : [lerp(-1.0, 1.9, eo(seg(p, 3.9, 4.6))), .7],
+  bellingham: p => p < 3.0 ? [lerp(6.0, 3.15, eo(p / 3)), lerp(28.5, 22.75, eo(p / 3))] : [3.15, 22.75],
+  guler: p => p < .35 ? [lerp(9.4, 8.9, p / .35), lerp(17.8, 17.1, p / .35)] : [lerp(8.9, 7.4, seg(p, .35, 3)), lerp(17.1, 14.8, seg(p, .35, 3))],
+  mbappe: p => p < 1.75 ? [lerp(-7.5, -5.9, seg(p, 0, 1.75)), lerp(11.5, 9.3, seg(p, 0, 1.75))] : [lerp(-5.9, -4.2, seg(p, 1.75, 3.5)), lerp(9.3, 7.6, seg(p, 1.75, 3.5))],
+};
+const EXTRAS = [ // [time, X0, D0, dx, dD]
+  ["psv", -5.4, 5.8, 1.0, .6], ["psv", -2.2, 6.6, .8, .8], ["psv", 2.4, 6.2, -.7, .7], ["psv", 5.4, 7.6, -1.0, 1.3],
+  ["psv", -3.4, 13.2, .8, 1.6], ["psv", 4.4, 14.0, -.9, 1.0], ["psv", -0.6, 18.0, .5, 1.4], ["psv", -7.4, 15.5, 1.2, .8],
+  ["rma", -8.2, 13.5, 1.2, -.6], ["rma", -2.0, 25.5, .5, -1.6], ["rma", 7.6, 23.8, -1.0, -1.0], ["rma", 1.2, 12.0, -.4, -1.4],
+];
+function pessoa(c, X, D, cor, nome, destaque) {
+  const pe = P(X, D), k = pe.k, h = 1.82 * k, w = .52 * k;
+  c.fillStyle = "rgba(0,0,0,.45)"; c.beginPath(); c.ellipse(pe.x + w * .3, pe.y, w * .9, w * .3, 0, 0, 7); c.fill();
+  c.fillStyle = cor === "rma" ? "#f3f3ee" : "#d33a3a";
+  c.strokeStyle = "rgba(0,0,0,.6)"; c.lineWidth = Math.max(1.5, k * .06);
+  // pernas, tronco, cabeça (silhueta simples)
+  c.fillStyle = "#11161a"; c.fillRect(pe.x - w * .38, pe.y - h * .46, w * .3, h * .46); c.fillRect(pe.x + w * .08, pe.y - h * .46, w * .3, h * .46);
+  c.fillStyle = cor === "rma" ? "#f5f5f0" : "#e23b3b";
+  c.beginPath(); c.roundRect(pe.x - w / 2, pe.y - h * .86, w, h * .44, w * .25); c.fill(); c.stroke();
+  c.fillStyle = "#6b4a3a"; c.beginPath(); c.arc(pe.x, pe.y - h * .93, w * .27, 0, 7); c.fill();
+  // marcador de time (anel fino no chão): amarelo = Real, ciano = PSV
+  c.strokeStyle = cor === "rma" ? "rgba(244,242,238,.8)" : "rgba(181,175,166,.75)"; c.lineWidth = Math.max(2, k * .07);
+  c.beginPath(); c.ellipse(pe.x, pe.y, w * .85, w * .3, 0, 0, 7); c.stroke();
+  if (nome && destaque > 0) {
+    c.save(); c.globalAlpha = destaque; c.font = 'italic 800 ' + Math.round(26 + k * .16) + 'px "BC"'; c.textAlign = "center";
+    const tw = c.measureText(nome).width + 22, y = pe.y - h - 22;
+    c.fillStyle = CARD; c.fillRect(pe.x - tw / 2, y - 30, tw, 40); c.fillStyle = nome === "BELLINGHAM" ? AM : TIT; c.fillRect(pe.x - tw / 2, y + 8, tw, 4);
+    c.fillStyle = "#fff"; c.fillText(nome, pe.x, y); c.restore();
+  }
+}
+function desenhaBola(c, p, rastro) {
+  if (rastro > 0) {
+    const n = 14;
+    for (let i = n; i >= 1; i--) {
+      const q = bola(p - i * rastro / n), q2 = bola(p - (i - 1) * rastro / n), a = P(q.X, q.D, q.Y), b = P(q2.X, q2.D, q2.Y);
+      c.strokeStyle = `rgba(200,255,31,${.55 * (1 - i / n)})`; c.lineWidth = Math.max(2, b.k * .2) * (1 - i / n * .7); c.lineCap = "round";
+      c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+    }
+  }
+  const q = bola(p), s = P(q.X, q.D, 0), b = P(q.X, q.D, q.Y + .11), r = Math.max(5, b.k * .13);
+  c.fillStyle = "rgba(0,0,0,.4)"; c.beginPath(); c.ellipse(s.x, s.y, r * 1.1, r * .4, 0, 0, 7); c.fill();
+  c.fillStyle = "#fff"; c.shadowColor = "rgba(255,255,255,.7)"; c.shadowBlur = 10; c.beginPath(); c.arc(b.x, b.y, r, 0, 7); c.fill(); c.shadowBlur = 0;
+  c.strokeStyle = "#222"; c.lineWidth = 1; c.beginPath(); c.arc(b.x, b.y, r, 0, 7); c.stroke();
+}
+function cenaCampo(c, p, nomes) {
+  campo(c);
+  const gente = [];
+  EXTRAS.forEach((e, i) => { const x = clamp(p / 4.5); gente.push([e[1] + e[3] * x + Math.sin(p * 1.7 + i) * .15, e[2] + e[4] * x, e[0], null]); });
+  const kv = JOG.kovar(p); gente.push([kv[0], kv[1], "psv", "KOVAR", "kovar"]);
+  const bl = JOG.bellingham(p); gente.push([bl[0], bl[1], "rma", "BELLINGHAM", "bellingham"]);
+  const gu = JOG.guler(p); gente.push([gu[0], gu[1], "rma", "GÜLER", "guler"]);
+  const mb = JOG.mbappe(p); gente.push([mb[0], mb[1], "rma", "MBAPPÉ", "mbappe"]);
+  gente.sort((a, b) => a[1] - b[1]);
+  const q = bola(p);
+  gol(c);
+  let bolaFeita = false;
+  for (const j of gente) {
+    if (!bolaFeita && q.D < j[1]) { /* bola mais longe que o jogador: desenha antes */ }
+  }
+  // ordem: de trás (perto do gol) pra frente; a bola entra na ordem pela profundidade
+  const itens = gente.map(j => ({ d: j[1], f: () => pessoa(c, j[0], j[1], j[2], j[3], (nomes && nomes[j[4]]) || 0) }));
+  itens.push({ d: q.D + .01, f: () => desenhaBola(c, p, RASTRO) });
+  itens.sort((a, b) => a.d - b.d).forEach(i => i.f());
+}
+let RASTRO = 0;
+
+// ================================================================== desenho de análise (marcador, anel, etiqueta)
+function marcador(c, pts, prog, cor, w = 10, tracejado = false, ponta = true) {
+  if (prog <= 0) return;
+  const r = rnd(pts.length * 13), P2 = pts.map((p, i) => [p[0] + (i && i < pts.length - 1 ? (r() - .5) * 4 : 0), p[1] + (i && i < pts.length - 1 ? (r() - .5) * 4 : 0)]);
+  let tot = 0; const ds = [0]; for (let i = 1; i < P2.length; i++) { tot += Math.hypot(P2[i][0] - P2[i - 1][0], P2[i][1] - P2[i - 1][1]); ds.push(tot); }
+  const alvo = tot * clamp(prog), parc = [P2[0]];
+  for (let i = 1; i < P2.length; i++) { if (ds[i] <= alvo) parc.push(P2[i]); else { const x = (alvo - ds[i - 1]) / (ds[i] - ds[i - 1]); parc.push([lerp(P2[i - 1][0], P2[i][0], x), lerp(P2[i - 1][1], P2[i][1], x)]); break; } }
+  const traca = (lw, st, blur) => { c.beginPath(); parc.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.lineWidth = lw; c.strokeStyle = st; c.shadowBlur = blur; c.shadowColor = cor; c.stroke(); c.shadowBlur = 0; };
+  c.save(); c.lineCap = "round"; c.lineJoin = "round"; c.setLineDash(tracejado ? [w * 2.2, w * 1.6] : []);
+  traca(w + 6, "rgba(0,0,0,.55)", 0); traca(w, cor, 18); traca(w * .28, "rgba(255,255,255,.85)", 0);
+  c.setLineDash([]);
+  if (ponta && prog > .9) {
+    const a = parc[parc.length - 2] || parc[0], b = parc[parc.length - 1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), s = back(seg(prog, .9, 1)) * w * 2.6;
+    c.translate(b[0], b[1]); c.rotate(ang);
+    c.beginPath(); c.moveTo(s * .9, 0); c.lineTo(-s * .6, s * .65); c.lineTo(-s * .6, -s * .65); c.closePath();
+    c.fillStyle = "rgba(0,0,0,.55)"; c.fill(); c.scale(.8, .8); c.fillStyle = cor; c.fill();
+  }
+  c.restore();
+}
+function anel(c, x, y, r, prog, cor, t) {
+  if (prog <= 0) return;
+  c.save(); c.lineCap = "round";
+  c.strokeStyle = "rgba(0,0,0,.5)"; c.lineWidth = 12; c.beginPath(); c.ellipse(x, y, r, r * .36, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(prog)); c.stroke();
+  c.strokeStyle = cor; c.lineWidth = 7; c.shadowColor = cor; c.shadowBlur = 16; c.beginPath(); c.ellipse(x, y, r, r * .36, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(prog)); c.stroke();
+  c.shadowBlur = 0; c.setLineDash([14, 12]); c.lineDashOffset = -t * 60; c.lineWidth = 3; c.globalAlpha = .8 * clamp(prog * 2 - 1);
+  c.beginPath(); c.ellipse(x, y, r * 1.32, r * .36 * 1.32, 0, 0, 7); c.stroke();
+  c.restore();
+}
+function feixe(c, x, y, h, a, cor) { if (a <= 0) return; const gr = c.createLinearGradient(0, y - h, 0, y); gr.addColorStop(0, "rgba(200,255,31,0)"); gr.addColorStop(1, cor); c.save(); c.globalAlpha = a * .28; c.fillStyle = gr; c.fillRect(x - 26, y - h, 52, h); c.restore(); }
+function etiqueta(c, x, y, txt, sub, cor, prog) {
+  if (prog <= 0) return;
+  c.save(); c.font = '900 46px "IN"'; const w1 = c.measureText(txt).width; c.font = '700 24px "BC"'; const w2 = sub ? c.measureText(sub).width + sub.length * 2 : 0;
+  const w = Math.max(w1, w2) + 52, h = sub ? 104 : 72, rev = eo(clamp(prog / .6));
+  c.beginPath(); c.rect(x, y, w * rev, h); c.clip();
+  c.fillStyle = CARD; c.fillRect(x, y, w, h); c.fillStyle = cor; c.fillRect(x, y, 10, h);
+  c.fillStyle = "#fff"; c.font = '900 46px "IN"'; c.textBaseline = "top"; c.fillText(txt, x + 30, y + 13);
+  if (sub) { c.fillStyle = TIT; c.font = '700 24px "BC"'; c.letterSpacing = "2px"; c.fillText(sub, x + 30, y + 67); }
+  c.restore();
+}
+function mancha(c, cx, cy, rx, ry, prog) {
+  if (prog <= 0) return;
+  c.save(); c.globalAlpha = .36 * clamp(prog); c.fillStyle = VM; c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, 7); c.fill();
+  c.globalAlpha = clamp(prog); c.setLineDash([10, 8]); c.strokeStyle = VM; c.lineWidth = 4; c.stroke(); c.restore();
+}
+
+// ================================================================== estado do campo por tempo
+function estadoCampo(t) {
+  // devolve {p, modo, congela (t0 ou null), volta (0..1 ou 0), lento, vista:[z,fx,fy]}
+  const s = { p: 0, modo: "AO VIVO", congela: null, volta: 0, lento: false };
+  if (t < 3.72) { // gancho
+    if (t < A.h_isso) { s.p = 3.6; s.congela = -0.4; s.modo = "ANÁLISE"; }
+    else { s.p = 3.6 + eo(seg(t, A.h_isso, A.h_isso + .75)) * 1.2; s.modo = "AO VIVO"; }
+    s.vista = keys(t, [[0, 1.3, 720, 1160], [A.h_isso, 1.34, 720, 1150], [A.h_isso + .7, 1.0, 540, 960]]);
+    return s;
+  }
+  if (t < 40.62) {
+    const f1 = A.f1_area, f2 = A.f2_toque, f3 = 32.66;
+    if (t < 25.82) s.p = lin(t, [[20.45, 0], [21.9, .35], [22.55, .95], [23.7, 1.55], [24.62, 1.75], [25.02, 2.1], [25.82, 2.75]]);
+    else if (t < 26.42) { s.volta = seg(t, 25.82, 26.42); s.p = lerp(2.75, 2.1, eio(s.volta)); s.modo = "ANÁLISE"; }
+    else if (t < f1) { s.p = lerp(2.1, 3.0, seg(t, 26.42, f1)); s.lento = true; s.modo = "ANÁLISE"; }
+    else if (t < A.f2_primeira) { s.p = 3.0; s.congela = f1; s.modo = "ANÁLISE"; }
+    else if (t < f2) { s.p = lerp(3.0, 3.1, seg(t, A.f2_primeira, f2)); s.lento = true; s.modo = "ANÁLISE"; }
+    else if (t < A.f2_levantar) { s.p = 3.1; s.congela = f2; s.modo = "ANÁLISE"; }
+    else if (t < f3) { s.p = lerp(3.1, 3.6, seg(t, A.f2_levantar, f3)); s.lento = true; s.modo = "ANÁLISE"; }
+    else if (t < 36.78) { s.p = 3.6; s.congela = f3; s.modo = "ANÁLISE"; }
+    else if (t < A.g_trave) { s.p = lerp(3.6, 4.5, seg(t, 36.78, A.g_trave)); s.lento = true; s.modo = "REPLAY"; }
+    else { s.p = lerp(4.5, 4.85, eo(seg(t, A.g_trave, A.g_trave + .6))); s.modo = "AO VIVO"; }
+    s.vista = keys(t, [[20.3, 1.0, 540, 960], [25.82, 1.0, 540, 960], [26.42, 1.0, 540, 960], [f1, 1.28, 700, 1130], [f2, 1.32, 720, 1150],
+      [A.f2_levantar, 1.32, 720, 1150], [32.6, 1.36, 720, 1130], [33.1, 1.0, 540, 960], [36.78, 1.0, 540, 960], [A.g_trave, 1.6, 620, 660], [40.6, 1.65, 620, 650]]);
+    return s;
+  }
+  // replay final
+  s.modo = "REPLAY"; s.lento = true;
+  s.p = lerp(2.95, 4.85, eio(seg(t, 54.62, 58.9)));
+  s.vista = keys(t, [[54.6, 1.3, 720, 1150], [56.3, 1.0, 540, 960], [58.4, 1.55, 620, 660]]);
+  return s;
+}
+
+function desenhaCampo(t, s) {
+  // 1) cena no buffer
+  o.setTransform(S, 0, 0, S, 0, 0); o.fillStyle = "#1E2227"; o.fillRect(0, 0, 1080, 1920);
+  const [z, fx, fy] = s.vista; let zp = z;
+  const k = s.congela !== null ? 1 + .035 * (1 - eo(seg(t, s.congela, s.congela + .35))) + .012 * seg(t, s.congela, s.congela + 3) : 1;
+  zp *= k;
+  o.save(); o.translate(540, 960); o.scale(zp, zp); o.translate(-fx, -fy);
+  if (s.volta > 0) o.translate((rnd(Math.floor(t * 30))() - .5) * 26, 0);
+  const em = t < 40.62 ? t : 0;
+  const nomes = {};
+  if (t >= 20.3 && t < 26) { nomes.guler = seg(t, 21.3, 21.6) * (1 - seg(t, 23.4, 23.7)); nomes.kovar = seg(t, 21.6, 21.9) * (1 - seg(t, 25.4, 25.7)); nomes.mbappe = seg(t, 24.0, 24.3) * (1 - seg(t, 25.6, 25.9)); }
+  RASTRO = (s.p > .35 && s.p < 1.0) || (s.p > 1.75 && s.p < 3.0) || (s.p > 3.6 && s.p < 4.7) ? .22 : 0;
+  if (s.congela !== null && s.p < 3.6) RASTRO = 0;
+  cenaCampo(o, s.p, nomes);
+  analiseNoCampo(o, t, s);
+  o.restore();
+  // 2) para a tela, com o tratamento do congelado
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  if (s.congela !== null) g.filter = "saturate(.58) brightness(.94) contrast(1.06)";
+  g.drawImage(OFF, 0, 0); g.filter = "none";
+  if (s.congela !== null) { g.fillStyle = "rgba(30,34,39,.16)"; g.fillRect(0, 0, W, H); }
+  g.restore();
+  g.setTransform(S, 0, 0, S, 0, 0);
+  // holofote (fora do foco escurece)
+  const foco = focoDe(t, s);
+  if (foco) { g.save(); g.globalAlpha = foco.a; g.fillStyle = "rgba(0,0,0,.58)"; g.beginPath(); g.rect(0, 0, 1080, 1920); g.moveTo(foco.x + foco.rx, foco.y); g.ellipse(foco.x, foco.y, foco.rx, foco.ry, 0, 0, Math.PI * 2); g.fill("evenodd"); g.restore(); }
+  // camadas de tela (etiquetas fixas)
+  if (!LIMPO) etiquetasTela(t, s);
+  if (s.volta > 0) rebobina(t, s.volta);
+  if (s.congela !== null) { const fl = 1 - seg(t, s.congela, s.congela + .1); if (fl > 0) { g.fillStyle = `rgba(255,255,255,${.55 * fl})`; g.fillRect(0, 0, 1080, 1920); } }
+  relogio(t, s);
+  // aviso de reconstituição
+  g.save(); g.font = '700 25px "BC"'; g.letterSpacing = "3px"; g.fillStyle = "rgba(244,241,232,.72)"; g.textAlign = "left";
+  g.fillText("RECONSTITUIÇÃO · POSIÇÕES APROXIMADAS", 50, 252); g.restore();
+}
+function telaDe(X, D, Y, s) { const q = P(X, D, Y), [z, fx, fy] = s.vista; return { x: 540 + (q.x - fx) * z, y: 960 + (q.y - fy) * z, k: q.k * z }; }
+function focoDe(t, s) {
+  const bl = JOG.bellingham(s.p);
+  if (t < A.h_isso) { const q = telaDe(bl[0], bl[1], .9, s); return { x: q.x, y: q.y - 40, rx: 300, ry: 330, a: eo(seg(t, -.3, 0)) }; }
+  if (t >= A.f1_area && t < A.f2_levantar) { const q = telaDe(bl[0], bl[1], .9, s); return { x: q.x - 30, y: q.y - 80, rx: 360, ry: 420, a: eo(seg(t, A.f1_area + .1, A.f1_area + .4)) }; }
+  return null;
+}
+function analiseNoCampo(c, t, s) {
+  // tudo aqui está em coordenadas do campo (acompanha zoom e punch)
+  const bl = JOG.bellingham(s.p), pe = P(bl[0], bl[1]);
+  // gancho: anel + feixe
+  if (t < A.h_isso + .3) { const a = 1 - seg(t, A.h_isso, A.h_isso + .3); c.globalAlpha = a; feixe(c, pe.x, pe.y, pe.k * 2.4, eo(seg(t, -.3, .05)), AM); anel(c, pe.x, pe.y, pe.k * .8, eo(seg(t, -.4, .15)), AM, t); c.globalAlpha = 1; }
+  // congelada 1: anel + caminho da sobra
+  if (t >= A.f1_area && t < 32.66) {
+    anel(c, pe.x, pe.y, pe.k * .8, eo(seg(t, A.f1_area + .15, A.f1_area + .55)), AM, t);
+    if (t < A.f2_primeira + .2) {
+      const pts = []; for (let i = 0; i <= 16; i++) { const q = bola(2.1 + .9 * i / 16), r = P(q.X, q.D, q.Y); pts.push([r.x, r.y]); }
+      c.globalAlpha = 1 - seg(t, A.f2_primeira, A.f2_primeira + .2);
+      marcador(c, pts, eo(seg(t, A.f1_area + .55, A.f1_area + 1.25)), CI, 8, false); c.globalAlpha = 1;
+    }
+  }
+  // congelada 2: arco tracejado da bola subindo
+  if (t >= A.f2_toque && t < 32.66) {
+    const pts = []; for (let i = 0; i <= 12; i++) { const q = bola(3.1 + .5 * i / 12), r = P(q.X + .25 * i / 12, q.D, q.Y); pts.push([r.x, r.y]); }
+    marcador(c, pts, eo(seg(t, A.f2_toque + .2, A.f2_toque + .75)) * (1 - seg(t, A.f2_levantar, A.f2_levantar + .3)), AM, 8, true);
+  }
+  // congelada 3: trivela, caminho e régua
+  if (t >= 32.66 && t < 37.3) {
+    const fora = 1 - seg(t, 36.78, 37.3);
+    c.globalAlpha = fora;
+    anel(c, pe.x, pe.y, pe.k * .8, eo(seg(t, 32.75, 33.2)), AM, t);
+    // canto livre (espaço que o goleiro não cobre)
+    const cz = P(3.0, 0, .9); mancha(c, cz.x, cz.y, 34, 26, eo(seg(t, A.f3_direito + .4, A.f3_direito + .8)));
+    const pts = []; for (let i = 0; i <= 24; i++) { const q = bola(3.6 + .9 * i / 24), r = P(q.X, q.D, q.Y); pts.push([r.x, r.y]); }
+    marcador(c, pts, eo(seg(t, A.f3_direito, A.f3_direito + .8)), AM, 9, true);
+    // régua no chão até a linha do gol
+    const pr = eo(seg(t, A.f3_23 - .15, A.f3_23 + .45));
+    if (pr > 0) {
+      c.save(); c.strokeStyle = GIZ; c.lineWidth = 4; c.setLineDash([16, 10]);
+      const a = P(bl[0] + .9, bl[1]), b = P(3.4, 0), e = { x: lerp(a.x, b.x, pr), y: lerp(a.y, b.y, pr) };
+      c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(e.x, e.y); c.stroke(); c.setLineDash([]);
+      for (let m = 0; m <= 22; m += 2) { if (m / 22.5 > pr) break; const q = P(lerp(bl[0] + .9, 3.4, m / 22.5), lerp(bl[1], 0, m / 22.5)); c.beginPath(); c.moveTo(q.x - 9, q.y); c.lineTo(q.x + 9, q.y); c.stroke(); }
+      c.restore();
+    }
+    c.globalAlpha = 1;
+  }
+}
+function etiquetasTela(t, s) {
+  if (t < A.h_isso + .2) { const a = 1 - seg(t, A.h_isso, A.h_isso + .2); g.globalAlpha = a; etiqueta(g, 60, 290, "ENTROU NO INTERVALO", "JUDE BELLINGHAM · 60'", AM, seg(t, -.3, .35)); g.globalAlpha = 1; }
+  if (t >= 20.3 && t < 25.9) {
+    etiqueta(g, 60, 300, "MINUTO 60", "REAL MADRID 1 × 1 PSV", AM, seg(t, A.l_60, A.l_60 + .6) * (1 - seg(t, 23.0, 23.2)));
+  }
+  if (t >= A.f1_area && t < A.f2_primeira + .1) etiqueta(g, 60, 290, "SOBRA NA ENTRADA DA ÁREA", "DEFESA DO KOVAR NO CHUTE DO MBAPPÉ", CI, seg(t, A.f1_area + .9, A.f1_area + 1.5));
+  if (t >= A.f2_toque && t < A.f2_levantar + .1) etiqueta(g, 60, 290, "1 TOQUE PRA LEVANTAR", "NÃO BATE DE PRIMEIRA", AM, seg(t, A.f2_toque + .5, A.f2_toque + 1.0));
+  if (t >= 32.66 && t < 36.9) {
+    etiqueta(g, 60, 290, "TRIVELA", "FORA DO PÉ DIREITO", AM, seg(t, A.f3_trivela, A.f3_trivela + .5));
+    const pr = back(seg(t, A.f3_23 + .25, A.f3_23 + .6));
+    if (pr > 0) { g.save(); g.translate(860, 860); g.scale(pr, pr); g.rotate(-.05); g.fillStyle = "#14171B"; g.fillRect(-150, -66, 300, 120); g.fillStyle = AM; g.fillRect(-150, 44, 300, 10);
+      g.font = 'italic 900 104px "BC"'; g.textAlign = "center"; g.fillStyle = AM; g.fillText("≈ 23 M", 0, 30); g.restore(); }
+  }
+  if (t >= A.g_trave && t < 40.65) {
+    const pr = back(seg(t, A.g_trave + .25, A.g_trave + .6));
+    if (pr > 0) { g.save(); g.translate(540, 1180); g.scale(pr, pr); g.fillStyle = "#14171B"; g.fillRect(-400, -80, 800, 150); g.fillStyle = AM; g.fillRect(-400, 62, 800, 10);
+      g.font = 'italic 900 120px "BC"'; g.textAlign = "center"; g.fillStyle = "#fff"; g.fillText("GOOOL", -90, 38); g.fillStyle = AM; g.fillText("60'", 255, 38); g.restore(); }
+  }
+}
+function rebobina(t, x) {
+  g.save(); g.fillStyle = "rgba(255,255,255,.55)";
+  for (let i = 0; i < 4; i++) { const y = ((i * 517 + x * 2400) % 1920); g.fillRect(0, y, 1080, 6 + i * 3); }
+  g.font = 'italic 900 150px "BC"'; g.textAlign = "center"; g.fillStyle = "rgba(255,255,255,.92)"; g.fillText("◀◀", 540, 900);
+  g.font = '700 46px "BC"'; g.letterSpacing = "10px"; g.fillText("VOLTANDO", 540, 980); g.restore();
+}
+function relogio(t, s) {
+  if (s.modo === "AO VIVO" && s.congela === null) return;
+  const txt = s.volta > 0 ? "◀◀  60'" : s.congela !== null ? "❚❚  60'  CONGELADO" : "▶ ½  60'  CÂMERA LENTA";
+  g.save(); g.font = '700 30px "BC"'; g.letterSpacing = "2px"; const w = g.measureText(txt).width + 36;
+  g.fillStyle = CARD; g.fillRect(50, 168, w, 50); g.fillStyle = "#fff"; g.textBaseline = "middle"; g.fillText(txt, 68, 194); g.restore();
+}
+
+// ================================================================== embalagem (selo, placar, wipe)
+function placarDe(t) {
+  if (t >= A.d_5) return [5, 1, "FIM"];
+  if (t >= 40.62 && t < 54.55) return [2, 1, "60'"];
+  if (t >= A.g_trave && t < 40.62) return [2, 1, "60'"];
+  if (t >= 54.55) return [5, 1, "FIM"];
+  if (t >= 20.3) return [1, 1, "60'"];
+  if (t >= A.e_emp) return [1, 1, "50'"];
+  if (t >= 16.6) return [0, 1, "50'"];
+  if (t >= 3.72) return [0, 1, "32'"];
+  return [1, 1, "60'"];
+}
+function placar(t) {
+  const [a, b, m] = placarDe(t);
+  g.save(); g.textBaseline = "middle";
+  g.fillStyle = "#14171B"; g.fillRect(50, 60, 470, 92);
+  g.fillStyle = "#fff"; g.font = '700 44px "BC"'; g.textAlign = "left"; g.fillText("REAL MADRID", 72, 106);
+  g.fillStyle = TIT; g.fillRect(300, 60, 116, 92);
+  // virada do placar com flash
+  const viradas = [A.e_emp, A.g_trave, A.d_5];
+  let fl = 0; for (const v of viradas) fl = Math.max(fl, 1 - seg(t, v, v + .5) - (t < v ? 1 : 0));
+  g.fillStyle = "#14171B"; g.font = 'italic 900 62px "BC"'; g.textAlign = "center"; g.fillText(`${a}–${b}`, 358, 108);
+  if (fl > 0) { g.fillStyle = `rgba(200,255,31,${fl * .85})`; g.fillRect(300, 60, 116, 92); }
+  g.fillStyle = BR; g.font = '700 44px "BC"'; g.fillText("PSV", 462, 106);
+  g.fillStyle = CARD; g.fillRect(50, 152, 0, 0);
+  g.restore();
+  // minuto
+  g.save(); g.fillStyle = "rgba(20,23,27,.92)"; g.fillRect(520, 60, 104, 92); g.fillStyle = TIT; g.font = 'italic 800 46px "BC"'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(m, 572, 108); g.restore();
+}
+function selo(t, modo) {
+  g.save(); g.textBaseline = "middle";
+  g.fillStyle = SLE; g.fillRect(740, 60, 290, 58); g.fillStyle = AM; g.fillRect(740, 60, 12, 58);
+  g.fillStyle = BR; g.font = 'italic 900 46px "BC"'; g.textAlign = "left"; g.fillText("433 ANÁLISE", 766, 91);
+  g.fillStyle = "rgba(20,23,27,.9)"; g.fillRect(740, 118, 290, 40);
+  if (modo === "AO VIVO") { g.fillStyle = BR; g.globalAlpha = .55 + .45 * Math.abs(Math.sin(t * 4)); g.beginPath(); g.arc(764, 138, 8, 0, 7); g.fill(); g.globalAlpha = 1; }
+  else { g.fillStyle = TIT; g.fillRect(756, 131, 14, 14); }
+  g.fillStyle = TIT; g.font = '700 30px "BC"'; g.letterSpacing = "4px"; g.fillText(modo, 784, 139);
+  g.restore();
+}
+function wipe(t, tc) {
+  const x = seg(t, tc - .17, tc + .17); if (x <= 0 || x >= 1) return;
+  const cx = lerp(-700, 1780, eio(x));
+  g.save(); g.translate(cx, 960); g.rotate(-.32);
+  g.fillStyle = "#14171B"; g.fillRect(-330, -1400, 660, 2800); g.fillStyle = TIT; g.fillRect(-290, -1400, 580, 2800); g.fillStyle = AM; g.fillRect(-300, -1400, 14, 2800);
+  g.fillStyle = "#14171B"; g.font = 'italic 900 120px "BC"'; g.textAlign = "center"; g.rotate(Math.PI / 2); g.fillText("433", 0, 40);
+  g.restore();
+}
+const CORTES = [3.72, 9.42, 16.6, 20.3, 40.62, 43.47, 54.55];
+
+// ================================================================== quadros (páginas de giz)
+function quadro(t, tipo = "cetim") { T433.fundo(g, t, tipo); }
+function texto(txt, x, y, font, cor, prog, al = "left") {
+  if (prog <= 0) return; g.save(); g.font = font; g.textAlign = al; g.textBaseline = "alphabetic";
+  const w = g.measureText(txt).width, x0 = al === "center" ? x - w / 2 : al === "right" ? x - w : x;
+  g.beginPath(); g.rect(x0 - 10, y - 400, (w + 20) * eo(clamp(prog)), 520); g.clip(); g.fillStyle = cor; g.fillText(txt, x, y); g.restore();
+}
+function foto(x, y, h, prog, t0) {
+  if (prog <= 0) return; const w = FOTO.width * h / FOTO.height;
+  g.save(); g.globalAlpha = clamp(prog * 1.5); const dx = (1 - eo(prog)) * 120;
+  g.filter = "saturate(.85) contrast(1.05)"; g.drawImage(FOTO, x + dx, y, w, h); g.filter = "none";
+  g.restore();
+}
+function cenaJogo(t) { // 02
+  quadro(t, "campo");
+  texto("LIGA DOS CAMPEÕES", 90, 330, '700 40px "BC"', TIT, seg(t, 3.8, 4.3));
+  texto("5ª RODADA · TERÇA, 24/11 · BERNABÉU", 90, 384, '600 34px "BC"', TIT, seg(t, A.m_terca, A.m_terca + .6));
+  texto("REAL MADRID", 90, 640, 'italic 900 150px "BC"', "#fff", seg(t, 4.2, 4.8));
+  const s = back(seg(t, A.m_psv - .1, A.m_psv + .25));
+  if (s > 0) { g.save(); g.translate(300, 900); g.scale(s, s); g.font = 'italic 900 300px "BC"'; g.textAlign = "center"; g.fillStyle = AM; g.fillText("0 × 1", 0, 100); g.restore(); }
+  texto("PSV", 90, 1200, 'italic 900 150px "BC"', CI, seg(t, A.m_psv + .1, A.m_psv + .5));
+  const pr = seg(t, A.m_pen, A.m_pen + .5);
+  if (pr > 0) { g.fillStyle = CARD; g.fillRect(90, 1270, 640 * eo(pr), 96); g.fillStyle = CI; g.fillRect(90, 1270, 10, 96);
+    texto("32'  PERIŠIĆ (PÊN.)", 124, 1338, 'italic 800 60px "BC"', "#fff", pr); }
+  if (REAL) escudos(t);
+}
+function cenaTroca(t) { // 03
+  quadro(t);
+  if (REAL) fotoReal(1120, seg(t, A.s_bell - .2, A.s_bell + .5)); else foto(560, 380, 1250, seg(t, A.s_bell - .2, A.s_bell + .5), A.s_bell);
+  if (!REAL && t > A.s_bell) { g.save(); g.translate(1040, 1600); g.rotate(-Math.PI / 2); g.font = '600 22px "BC"'; g.letterSpacing = "2px"; g.fillStyle = "rgba(244,241,232,.55)"; g.fillText("FOTO DE 2024 · MOHAESP88 / CC BY 3.0", 0, 0); g.restore(); }
+  texto("INTERVALO", 90, 330, '700 40px "BC"', TIT, seg(t, 9.5, 10.0));
+  texto("3 TROCAS", 90, 470, 'italic 900 140px "BC"', "#fff", seg(t, 9.75, 10.25));
+  texto("DO MOURINHO", 90, 590, 'italic 900 110px "BC"', "#fff", seg(t, A.s_mexe, A.s_mexe + .5));
+  const linha = (y, a, b, cor, t0, grande) => {
+    const pr = seg(t, t0, t0 + .5); if (pr <= 0) return;
+    g.fillStyle = CARD; g.fillRect(90, y, 560 * eo(pr), grande ? 170 : 74); g.fillStyle = cor; g.fillRect(90, y, 10, grande ? 170 : 74);
+    if (grande) { texto("▲ " + a, 124, y + 76, 'italic 900 64px "BC"', AM, pr); texto("▼ " + b, 124, y + 148, 'italic 800 50px "BC"', TIT, seg(t, A.s_tch, A.s_tch + .4)); }
+    else texto(a + "  ⇄  " + b, 124, y + 52, '700 40px "BC"', TIT, pr);
+  };
+  linha(700, "KONATÉ", "RÜDIGER", "rgba(244,241,232,.5)", A.s_mexe + .6, false);
+  linha(790, "HUIJSEN", "MILITÃO", "rgba(244,241,232,.5)", A.s_mexe + .9, false);
+  linha(900, "BELLINGHAM", "TCHOUAMÉNI", AM, A.s_bell - .1, true);
+}
+function cenaEmpate(t) { // 04
+  quadro(t);
+  texto("2º TEMPO", 90, 330, '700 40px "BC"', TIT, seg(t, 16.7, 17.2));
+  const s = back(seg(t, 16.8, 17.15));
+  if (s > 0) { g.save(); g.translate(330, 780); g.scale(s, s); g.font = 'italic 900 420px "BC"'; g.textAlign = "center"; g.fillStyle = AM; g.fillText("50'", 0, 120); g.restore(); }
+  texto("VALVERDE", 90, 1080, 'italic 900 170px "BC"', "#fff", seg(t, A.e_valv, A.e_valv + .5));
+  texto("EMPATA: 1 × 1", 90, 1190, 'italic 800 80px "BC"', TIT, seg(t, A.e_emp, A.e_emp + .4));
+}
+function cenaCitacao(t) { // 09
+  quadro(t);
+  if (REAL) fotoReal(1000, seg(t, 40.65, 41.3)); else foto(520, 860, 1080, seg(t, 40.65, 41.3), 40.65);
+  if (!REAL) { g.save(); g.translate(1040, 1700); g.rotate(-Math.PI / 2); g.font = '600 22px "BC"'; g.letterSpacing = "2px"; g.fillStyle = "rgba(244,241,232,.55)"; g.fillText("FOTO DE 2024 · MOHAESP88 / CC BY 3.0", 0, 0); g.restore(); }
+  texto("DEPOIS DO JOGO", 90, 330, '700 40px "BC"', TIT, seg(t, 40.7, 41.2));
+  const ws = ["“NÃO SEI", "COMO EU", "FIZ ISSO.”"];
+  const pal = LEG.flatMap(b => b.palavras).filter(p => p.t0 >= A.c_nao - .05 && p.t0 < 43.6);
+  ws.forEach((w, i) => { const t0 = pal[Math.min(pal.length - 1, i * 2)]?.t0 ?? (A.c_nao + i * .4); texto(w, 90, 500 + i * 140, '900 116px "IN"', i === 2 ? AM : "#fff", seg(t, t0 - .05, t0 + .3)); });
+  texto("— JUDE BELLINGHAM, À REAL MADRID TV", 90, 860, '600 34px "BC"', TIT, seg(t, 42.6, 43.1));
+}
+function cenaDados(t) { // 10
+  quadro(t, "campo");
+  texto("DEPOIS DA TRIVELA", 90, 330, '700 40px "BC"', TIT, seg(t, 43.5, 44.0));
+  texto("ATROPELO", 90, 480, 'italic 900 160px "BC"', "#fff", seg(t, A.d_atrop - .1, A.d_atrop + .4));
+  const linhas = [
+    ["50'", "VALVERDE", "1 × 1", 43.7, "rgba(244,241,232,.55)"],
+    ["60'", "BELLINGHAM", "2 × 1 · A TRIVELA", 43.9, AM],
+    ["64'", "MBAPPÉ", "3 × 1", A.d_mbappe, "#fff"],
+    ["84'", "MBAPPÉ", "75º GOL NA CHAMPIONS", A.d_75 - .2, "#fff"],
+    ["87'", "VINÍCIUS JR.", "PASSE DO BELLINGHAM", A.d_vini, "#fff"],
+  ];
+  linhas.forEach(([m, n, nota, t0, cor], i) => {
+    const y = 540 + i * 150, pr = seg(t, t0, t0 + .45); if (pr <= 0) return;
+    g.fillStyle = "rgba(244,241,232,.12)"; g.fillRect(90, y + 140, 900 * eo(pr), 2);
+    texto(m, 90, y + 110, 'italic 900 110px "BC"', i === 1 ? AM : TIT, pr);
+    texto(n, 300, y + 72, 'italic 900 70px "BC"', cor, seg(t, t0 + .1, t0 + .5));
+    texto(nota, 300, y + 124, '600 38px "BC"', TIT, seg(t, t0 + .25, t0 + .7));
+  });
+  // marcador vermelho no gol do Bellingham e na assistência
+  const cBell = eo(seg(t, A.d_bell - .1, A.d_bell + .5));
+  if (cBell > 0) {
+    const pts = []; for (let i = 0; i <= 40; i++) { const a = -Math.PI * .6 + Math.PI * 2.05 * i / 40; pts.push([590 + Math.cos(a) * 300, 1238 + Math.sin(a) * 66]); }
+    marcador(g, pts, cBell, AM, 7, false, false);
+    const p2 = []; for (let i = 0; i <= 40; i++) { const a = -Math.PI * .6 + Math.PI * 2.05 * i / 40; p2.push([560 + Math.cos(a) * 280, 782 + Math.sin(a) * 66]); }
+    marcador(g, p2, eo(seg(t, A.d_bell + .2, A.d_bell + .7)), AM, 7, false, false);
+  }
+  const s = back(seg(t, A.d_5 - .05, A.d_5 + .3));
+  if (s > 0) { g.save(); g.translate(540, 1640); g.scale(s, s); g.fillStyle = "#14171B"; g.fillRect(-330, -120, 660, 190); g.fillStyle = AM; g.fillRect(-330, 60, 660, 10); g.fillStyle = BR;
+    g.font = 'italic 900 200px "BC"'; g.textAlign = "center"; g.fillText("5 × 1", 0, 55); g.restore(); }
+  texto("5 VITÓRIAS EM 5 JOGOS NA FASE DE LIGA", 540, 1785, '700 38px "BC"', "rgba(244,241,232,.8)", seg(t, A.d_5 + .5, A.d_5 + 1.1), "center");
+}
+function cenaFinal(t, s) { // 11 (por cima do replay)
+  const a = seg(t, A.x_foi - .1, A.x_foi + .3);
+  if (a > 0) {
+    g.save(); g.fillStyle = `rgba(30,34,39,${.86 * a})`; g.fillRect(0, 1180, 1080, 420); g.restore();
+    texto("FOI O GOL MAIS", 540, 1300, '900 84px "IN"', "#fff", seg(t, A.x_foi, A.x_foi + .4), "center");
+    texto("BONITO DA RODADA?", 540, 1400, '900 84px "IN"', AM, seg(t, A.x_foi + .5, A.x_foi + .9), "center");
+    const c = back(seg(t, A.x_comenta - .05, A.x_comenta + .3));
+    if (c > 0) { g.save(); g.translate(540, 1510); g.scale(c, c); g.fillStyle = TIT; g.fillRect(-250, -46, 500, 80); g.fillStyle = "#14171B"; g.font = 'italic 900 62px "BC"'; g.textAlign = "center"; g.fillText("COMENTA ↓", 0, 16); g.restore(); }
+  }
+  const k = back(seg(t, A.x_433 - .05, A.x_433 + .3));
+  if (k > 0) { g.save(); g.translate(540, 1620); g.scale(k, k); g.fillStyle = "#14171B"; g.fillRect(-260, -38, 520, 64); g.fillStyle = AM; g.fillRect(-260, 20, 520, 6); g.fillStyle = BR; g.font = '700 40px "BA"'; g.textAlign = "center"; g.fillText("SEGUE @oclassico.433", 0, 8); g.restore(); }
+}
+
+// ================================================================== legenda (barra preta, borda amarela, palavra a palavra)
+function legenda(t, y = 1470) {
+  const b = LEG.find(x => t >= x.t0 - .02 && t < x.t1); if (!b) return;
+  g.save(); g.font = 'italic 900 70px "BC"'; g.textBaseline = "middle";
+  const ws = b.palavras.map(p => p.txt.toUpperCase()), larg = ws.map(w => g.measureText(w).width), esp = 18;
+  const tot = larg.reduce((a, x) => a + x, 0) + esp * (ws.length - 1), x0 = 540 - tot / 2;
+  const ent = eo(seg(t, b.t0 - .02, b.t0 + .12));
+  g.fillStyle = `rgba(30,34,39,${.84 * ent})`; g.fillRect(x0 - 34, y - 56, tot + 68, 112); g.fillStyle = AM; g.fillRect(x0 - 34, y + 52, (tot + 68) * ent, 5);
+  let x = x0;
+  b.palavras.forEach((p, i) => {
+    const dita = t >= p.t0 - .03, cor = p.cor === "amarelo" ? AM : p.cor === "ciano" ? TIT : BR;
+    g.fillStyle = dita ? cor : "rgba(244,242,238,.38)";
+    const pop = dita ? 1 + .1 * (1 - seg(t, p.t0, p.t0 + .14)) : 1;
+    g.save(); g.translate(x + larg[i] / 2, y); g.scale(pop, pop); g.textAlign = "center"; g.fillText(ws[i], 0, 4); g.restore();
+    x += larg[i] + esp;
+  });
+  g.restore();
+}
+
+// ================================================================== versão 2: imagem real do gol (?real=1)
+const REAL = location.search.includes("real");
+let FOTO2, ESC_RMA, ESC_PSV;
+const CACHE = new Map();
+function quadroReal(cam, n) {
+  n = Math.max(1, Math.min(315, Math.round(n)));
+  const k = cam + n; if (CACHE.has(k)) return CACHE.get(k);
+  const p = carrega(`gol-real/${cam}/${String(n).padStart(4, "0")}.jpg`);
+  CACHE.set(k, p); if (CACHE.size > 160) CACHE.delete(CACHE.keys().next().value);
+  return p;
+}
+const SEQ_GOL = [...Array(13).keys()].map(i => 202 + i).concat([...Array(37).keys()].map(i => 226 + i)); // trivela -> rede
+const seqF = (u) => { const x = clamp(u) * (SEQ_GOL.length - 1), i = Math.floor(x); return SEQ_GOL[i] + (i + 1 < SEQ_GOL.length && SEQ_GOL[i + 1] - SEQ_GOL[i] === 1 ? x - i : 0); };
+function estadoReal(t) {
+  const s = { cam: "a2", f: 202, modo: "AO VIVO", congela: null, volta: 0, lento: false, z: 1.0, fx: 540, fy: 960 };
+  if (t < 3.72) {
+    if (t < A.h_isso) { s.f = 202; s.congela = -0.4; s.modo = "ANÁLISE"; s.z = 1.12; s.fx = 470; s.fy = 1060; }
+    else { s.f = seqF(seg(t, A.h_isso, A.h_isso + .76)); s.z = lerp(1.12, 1.0, eo(seg(t, A.h_isso, A.h_isso + .3))); s.fx = lerp(470, 540, seg(t, A.h_isso, A.h_isso + .3)); s.fy = lerp(1060, 960, seg(t, A.h_isso, A.h_isso + .3)); }
+    return s;
+  }
+  if (t < 40.62) {
+    const f1 = A.f1_area, f2 = A.f2_toque, f3 = 32.66;
+    if (t < 25.82) { s.cam = "a1"; s.f = lerp(25, 190, seg(t, 20.3, 25.82)); }
+    else if (t < 26.42) { s.volta = seg(t, 25.82, 26.42); s.f = lerp(136, 97, eio(s.volta)); s.modo = "ANÁLISE"; s.z = 1.06; }
+    else if (t < f1) { s.f = lerp(97, 124, seg(t, 26.42, f1)); s.lento = true; s.modo = "ANÁLISE"; }
+    else if (t < A.f2_primeira) { s.f = 124; s.congela = f1; s.modo = "ANÁLISE"; }
+    else if (t < f2) { s.f = lerp(124, 139, seg(t, A.f2_primeira, f2)); s.lento = true; s.modo = "ANÁLISE"; }
+    else if (t < A.f2_levantar) { s.f = 139; s.congela = f2; s.modo = "ANÁLISE"; }
+    else if (t < f3) { s.f = lerp(139, 202, seg(t, A.f2_levantar, f3)); s.lento = true; s.modo = "ANÁLISE"; }
+    else if (t < 36.78) { s.f = 202; s.congela = f3; s.modo = "ANÁLISE"; }
+    else if (t < A.g_trave) { s.f = seqF(seg(t, 36.78, A.g_trave) * (48 / 49)); s.lento = true; s.modo = "REPLAY"; }
+    else { s.f = lerp(250, 262, seg(t, A.g_trave, 40.62)); s.modo = "AO VIVO"; }
+    return s;
+  }
+  s.cam = "a1"; s.modo = "REPLAY"; s.lento = true;
+  s.f = t < 58.9 ? lerp(140, 235, seg(t, 54.55, 58.9)) : lerp(235, 270, seg(t, 58.9, 60.1));
+  return s;
+}
+async function desenhaReal(t, s) {
+  const f0 = Math.floor(s.f), fr = s.f - f0;
+  const [i0, i1] = await Promise.all([quadroReal(s.cam, f0), fr > .05 ? quadroReal(s.cam, f0 + 1) : null]);
+  o.setTransform(S, 0, 0, S, 0, 0); o.fillStyle = "#1E2227"; o.fillRect(0, 0, 1080, 1920);
+  const k = s.congela !== null ? 1 + .035 * (1 - eo(seg(t, s.congela, s.congela + .35))) + .012 * seg(t, s.congela, s.congela + 3) : 1;
+  o.save(); o.translate(540, 960); o.scale(s.z * k, s.z * k); o.translate(-s.fx, -s.fy);
+  if (s.volta > 0) o.translate((rnd(Math.floor(t * 30))() - .5) * 26, 0);
+  o.filter = "saturate(.92) contrast(1.04) brightness(.97)";
+  o.drawImage(i0, 0, 0, 1080, 1920);
+  if (i1) { o.globalAlpha = fr; o.drawImage(i1, 0, 0, 1080, 1920); o.globalAlpha = 1; }
+  o.filter = "none";
+  analiseReal(o, t, s);
+  o.restore();
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  if (s.congela !== null) g.filter = "saturate(.58) brightness(.94) contrast(1.06)";
+  g.drawImage(OFF, 0, 0); g.filter = "none";
+  if (s.congela !== null) { g.fillStyle = "rgba(30,34,39,.16)"; g.fillRect(0, 0, W, H); }
+  g.restore(); g.setTransform(S, 0, 0, S, 0, 0);
+  // holofote
+  const foco = t < A.h_isso ? { x: 410, y: 1060, rx: 330, ry: 400, a: eo(seg(t, -.3, 0)) }
+    : (t >= A.f1_area && t < A.f2_levantar) ? { x: 430, y: 1520, rx: 360, ry: 420, a: eo(seg(t, A.f1_area + .1, A.f1_area + .4)) } : null;
+  if (foco) { g.save(); g.globalAlpha = foco.a; g.fillStyle = "rgba(0,0,0,.55)"; g.beginPath(); g.rect(0, 0, 1080, 1920); g.moveTo(foco.x + foco.rx, foco.y); g.ellipse(foco.x, foco.y, foco.rx, foco.ry, 0, 0, Math.PI * 2); g.fill("evenodd"); g.restore(); }
+  if (!LIMPO) etiquetasReal(t, s);
+  if (s.volta > 0) rebobina(t, s.volta);
+  if (s.congela !== null) { const fl = 1 - seg(t, s.congela, s.congela + .1); if (fl > 0) { g.fillStyle = `rgba(255,255,255,${.55 * fl})`; g.fillRect(0, 0, 1080, 1920); } }
+  relogio(t, s);
+  g.save(); g.font = '700 23px "BC"'; g.letterSpacing = "2px"; g.fillStyle = "rgba(244,241,232,.8)"; g.textAlign = "left";
+  g.fillText(s.cam === "a1" ? "IMAGEM: @DR_ERROR (VIA @UMMADRIDISTAA) · ARQUIBANCADA" : "IMAGEM: @NERVALEDITS", 50, 252); g.restore();
+}
+function analiseReal(c, t, s) {
+  // coordenadas do quadro de origem (1080x1920), sob o mesmo zoom/punch da imagem
+  if (t < A.h_isso + .3) { c.globalAlpha = 1 - seg(t, A.h_isso, A.h_isso + .3); feixe(c, 405, 1140, 330, eo(seg(t, -.3, .05)), AM); anel(c, 405, 1145, 105, eo(seg(t, -.4, .15)), AM, t); c.globalAlpha = 1; }
+  if (t >= A.f1_area && t < A.f2_primeira + .2) {
+    c.globalAlpha = 1 - seg(t, A.f2_primeira, A.f2_primeira + .2);
+    anel(c, 385, 1700, 110, eo(seg(t, A.f1_area + .15, A.f1_area + .55)), AM, t);
+    marcador(c, [[760, 640], [700, 900], [600, 1180], [512, 1355]], eo(seg(t, A.f1_area + .55, A.f1_area + 1.2)), CI, 9, false);
+    c.globalAlpha = 1;
+  }
+  if (t >= A.f2_toque && t < A.f2_levantar + .3) {
+    c.globalAlpha = 1 - seg(t, A.f2_levantar, A.f2_levantar + .3);
+    anel(c, 462, 1590, 105, eo(seg(t, A.f2_toque + .1, A.f2_toque + .5)), AM, t);
+    marcador(c, [[322, 1372], [300, 1250], [318, 1110], [372, 1000]], eo(seg(t, A.f2_toque + .3, A.f2_toque + .85)), AM, 9, true);
+    c.globalAlpha = 1;
+  }
+  if (t >= 32.66 && t < 37.0) {
+    c.globalAlpha = 1 - seg(t, 36.78, 37.0);
+    anel(c, 410, 1150, 100, eo(seg(t, 32.75, 33.2)), AM, t);
+    const pts = []; for (let i = 0; i <= 20; i++) { const x = i / 20; pts.push([bez(567, 640, 985, x), bez(886, 360, 40, x)]); }
+    marcador(c, pts, eo(seg(t, A.f3_direito, A.f3_direito + .8)), AM, 10, true);
+    c.globalAlpha = 1;
+  }
+}
+function etiquetasReal(t, s) {
+  if (t < A.h_isso + .2) { g.globalAlpha = 1 - seg(t, A.h_isso, A.h_isso + .2); etiqueta(g, 60, 290, "ENTROU NO INTERVALO", "JUDE BELLINGHAM · 60'", AM, seg(t, -.3, .35)); g.globalAlpha = 1; }
+  if (t >= 20.3 && t < 25.9) etiqueta(g, 60, 300, "MINUTO 60", "REAL MADRID 1 × 1 PSV", AM, seg(t, A.l_60, A.l_60 + .6) * (1 - seg(t, 23.0, 23.2)));
+  if (t >= A.f1_area && t < A.f2_primeira + .1) etiqueta(g, 60, 300, "SOBRA NA ENTRADA DA ÁREA", "DEPOIS DAS DEFESAS DO KOVAR", CI, seg(t, A.f1_area + .9, A.f1_area + 1.5));
+  if (t >= A.f2_toque && t < A.f2_levantar + .1) etiqueta(g, 60, 300, "1 TOQUE PRA LEVANTAR", "NÃO BATE DE PRIMEIRA", AM, seg(t, A.f2_toque + .5, A.f2_toque + 1.0));
+  if (t >= 32.66 && t < 36.9) {
+    etiqueta(g, 60, 300, "TRIVELA", "FORA DO PÉ DIREITO", AM, seg(t, A.f3_trivela, A.f3_trivela + .5));
+    const pr = back(seg(t, A.f3_23 + .05, A.f3_23 + .4));
+    if (pr > 0) { g.save(); g.translate(790, 640); g.scale(pr, pr); g.rotate(-.05); g.fillStyle = "#14171B"; g.fillRect(-150, -66, 300, 120); g.fillStyle = AM; g.fillRect(-150, 44, 300, 10);
+      g.font = 'italic 900 104px "BC"'; g.textAlign = "center"; g.fillStyle = AM; g.fillText("≈ 23 M", 0, 30); g.restore(); }
+  }
+  if (t >= A.g_trave && t < 40.65) {
+    const pr = back(seg(t, A.g_trave + .25, A.g_trave + .6));
+    if (pr > 0) { g.save(); g.translate(540, 1180); g.scale(pr, pr); g.fillStyle = "#14171B"; g.fillRect(-400, -80, 800, 150); g.fillStyle = AM; g.fillRect(-400, 62, 800, 10);
+      g.font = 'italic 900 120px "BC"'; g.textAlign = "center"; g.fillStyle = "#fff"; g.fillText("GOOOL", -90, 38); g.fillStyle = AM; g.fillText("60'", 255, 38); g.restore(); }
+  }
+  if (t >= 54.55) { const a = seg(t, 54.6, 55.0) * (1 - seg(t, A.x_foi - .3, A.x_foi)); if (a > 0) etiqueta(g, 60, 300, "OUTRO ÂNGULO", "DA ARQUIBANCADA", CI, a); }
+}
+function fotoReal(y0, prog) { // foto enviada, ocupando a parte de baixo com degradê pro quadro
+  if (prog <= 0) return; const h = 1080 * FOTO2.height / FOTO2.width * 1.25, w = 1080 * 1.25;
+  g.save(); g.globalAlpha = clamp(prog * 1.4); g.drawImage(FOTO2, -120, y0 + (1 - eo(prog)) * 80, w, h);
+  const gr = g.createLinearGradient(0, y0, 0, y0 + 260); gr.addColorStop(0, QUADRO); gr.addColorStop(1, "rgba(30,34,39,0)"); g.fillStyle = gr; g.fillRect(0, y0 - 2, 1080, 262);
+  g.restore();
+}
+function escudos(t) { // no cartão do jogo
+  const a = seg(t, 4.2, 4.7), b = seg(t, A.m_psv + .1, A.m_psv + .5);
+  if (a > 0) { g.save(); g.globalAlpha = a; g.drawImage(ESC_RMA, 800, 470, 210, 210); g.restore(); }
+  if (b > 0) { g.save(); g.globalAlpha = b; g.drawImage(ESC_PSV, 790, 1040, 230, 230); g.restore(); }
+}
+
+// ================================================================== render
+function cenaDe(t) {
+  if (t < 3.72) return "campo";
+  if (t < 9.42) return "jogo";
+  if (t < 16.6) return "troca";
+  if (t < 20.3) return "empate";
+  if (t < 40.62) return "campo";
+  if (t < 43.47) return "citacao";
+  if (t < 54.55) return "dados";
+  return "campo";
+}
+let WARP = null;
+function tempoAntigo(t) { const p = WARP.novo_para_antigo; if (t <= p[0][0]) return t;
+  for (let i = 1; i < p.length; i++) if (t <= p[i][0]) return lerp(p[i - 1][1], p[i][1], (t - p[i - 1][0]) / (p[i][0] - p[i - 1][0]));
+  return p[p.length - 1][1] + (t - p[p.length - 1][0]); }
+window.render = async function (t) { return renderAntigo(tempoAntigo(t)); };
+async function renderAntigo(t) {
+  g.setTransform(S, 0, 0, S, 0, 0); g.filter = "none"; g.globalAlpha = 1;
+  const c = cenaDe(t);
+  let modo = "ANÁLISE";
+  if (c === "campo" && REAL) { const s = estadoReal(t); await desenhaReal(t, s); modo = s.modo; if (t >= 54.55) cenaFinal(t, s); }
+  else if (c === "campo") { const s = estadoCampo(t); desenhaCampo(t, s); modo = s.modo; if (t >= 54.55) cenaFinal(t, s); }
+  else if (c === "jogo") cenaJogo(t);
+  else if (c === "troca") cenaTroca(t);
+  else if (c === "empate") cenaEmpate(t);
+  else if (c === "citacao") cenaCitacao(t);
+  else cenaDados(t);
+  g.setTransform(S, 0, 0, S, 0, 0);
+  placar(t); selo(t, modo);
+  if (!LIMPO && c !== "citacao" && t < 54.55) legenda(t, c === "dados" ? 1400 : 1470);
+  for (const tc of CORTES) wipe(t, tc);
+  // flash do gol
+  const fg = Math.max(1 - seg(t, A.g_trave, A.g_trave + .18) - (t < A.g_trave ? 1 : 0), 1 - seg(t, A.h_isso + .62, A.h_isso + .8) - (t < A.h_isso + .62 ? 1 : 0));
+  if (fg > 0) { g.fillStyle = `rgba(255,255,255,${.6 * fg})`; g.fillRect(0, 0, 1080, 1920); }
+  // grão leve
+  g.save(); g.globalAlpha = .05; const r = rnd(Math.floor(t * 30)); g.fillStyle = "#fff";
+  for (let i = 0; i < 260; i++) g.fillRect(r() * 1080, r() * 1920, 2, 2); g.restore();
+};
+</script>
+</body>
+</html>

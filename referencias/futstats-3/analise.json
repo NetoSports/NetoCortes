@@ -1,0 +1,84 @@
+{
+  "fonte": {
+    "link": "https://www.instagram.com/reel/DgODnEUN6GZ/",
+    "titulo": "Video by _fut.stats",
+    "autor": "Fut Stats",
+    "views": null,
+    "curtidas": 1081,
+    "comentarios": 38,
+    "publicado": "20261126"
+  },
+  "ficha": {
+    "duracao": 48.94,
+    "largura": 1080,
+    "altura": 1920,
+    "fps": 30.0,
+    "formato": "vertical"
+  },
+  "ritmo": {
+    "planos": 1,
+    "plano_medio_s": 48.94,
+    "plano_mediano_s": 48.94,
+    "cortes_por_minuto": 0.0,
+    "primeiro_corte_s": null,
+    "planos_ate_3s": 1
+  },
+  "fala": {
+    "idioma": "pt",
+    "palavras": 93,
+    "palavras_por_minuto": 130.0,
+    "cobertura": 0.88,
+    "primeira_palavra_s": 0.0,
+    "gancho_falado": "Coríntians, Grêmio, Mirasol e Inter faltam"
+  },
+  "som": {
+    "volume_medio_db": -25.0,
+    "volume_sem_fala_db": -25.9,
+    "provavel_trilha": true
+  },
+  "planos": [
+    {
+      "de": 0.0,
+      "ate": 48.94,
+      "dur": 48.94,
+      "fala": "Coríntians, Grêmio, Mirasol e Inter faltam duas rodadas e duas vagas nos E4 seguem abertas. Pelos nossos cálculos, a chance de cada um escapar. Botafogo 93%, Coríntians 78%, Grêmio 70%, Mirasol 51 % e o Inter só 7%. Coríntians, Grêmio e Mirasol garantem com 4 pontos, Botafogo com 2. Se o Grêmio perder os dois, cai. O Inter, mesmo vencendo os dois, precisa de ajuda. O Grêmio pega o Coríntians fora no domingo e o Mirasol em casa na última rodada que é toda no mesmo horário. Coríntians, Grêmio e Mirasol, quem escapa?"
+    }
+  ],
+  "falas": [
+    [
+      0.0,
+      6.5,
+      "Coríntians, Grêmio, Mirasol e Inter faltam duas rodadas e duas vagas nos E4 seguem abertas."
+    ],
+    [
+      7.26,
+      10.28,
+      "Pelos nossos cálculos, a chance de cada um escapar."
+    ],
+    [
+      10.64,
+      22.2,
+      "Botafogo 93%, Coríntians 78%, Grêmio 70%, Mirasol 51% e o Inter só 7%."
+    ],
+    [
+      23.32,
+      28.3,
+      "Coríntians, Grêmio e Mirasol garantem com 4 pontos, Botafogo com 2."
+    ],
+    [
+      28.3,
+      34.16,
+      "Se o Grêmio perder os dois, cai. O Inter, mesmo vencendo os dois, precisa de ajuda."
+    ],
+    [
+      35.42,
+      41.34,
+      "O Grêmio pega o Coríntians fora no domingo e o Mirasol em casa na última rodada que é toda no"
+    ],
+    [
+      41.34,
+      46.42,
+      "mesmo horário. Coríntians, Grêmio e Mirasol, quem escapa?"
+    ]
+  ]
+}

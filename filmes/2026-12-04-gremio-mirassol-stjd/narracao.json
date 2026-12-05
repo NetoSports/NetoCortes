@@ -1,0 +1,21 @@
+{
+ "voz": "bIHbv24MWmeRgasZH58o",
+ "velocidade": 1.1,
+ "pausa": 0.12,
+ "falas": [
+  {"id": "01", "tela": "Grêmio e Mirassol podem ser punidos pelo que fizeram na última rodada.",
+   "fala": "Grêmio e Mirassol podem ser punidos pelo que fizeram na última rodada."},
+  {"id": "02", "tela": "O Grêmio fez 1 a 0 aos 22 do segundo tempo. E aí o jogo parou.",
+   "fala": "O Grêmio fez um a zero aos vinte e dois do segundo tempo. E aí... o jogo parou."},
+  {"id": "03", "tela": "O Mirassol passou mais de 20 minutos tocando a bola de lado, no próprio campo. E o Grêmio não foi buscar.",
+   "fala": "O Mirassol passou mais de vinte minutos tocando a bola de lado, no próprio campo. E o Grêmio não foi buscar."},
+  {"id": "04", "tela": "No segundo tempo, foram 542 passes do Mirassol contra 116 do Grêmio. E 81% da posse.",
+   "fala": "No segundo tempo, foram quinhentos e quarenta e dois passes do Mirassol contra cento e dezesseis do Grêmio. E oitenta e um por cento da posse."},
+  {"id": "05", "tela": "Por quê? Com 1 a 0, os dois se salvavam. Quem caiu foram Botafogo e Inter.",
+   "fala": "Por quê? Com um a zero, os dois se salvavam. Quem caiu foram Botafogo e Inter."},
+  {"id": "06", "tela": "O Botafogo estuda ir ao STJD. O artigo 243-A prevê de 6 a 12 jogos de suspensão e multa de até 100 mil reais. Se mudou o resultado, o jogo pode até ser anulado.",
+   "fala": "O Botafogo estuda ir ao ésse tê jota dê. O artigo duzentos e quarenta e três A prevê de seis a doze jogos de suspensão e multa de até cem mil reais. Se mudou o resultado, o jogo pode até ser anulado."},
+  {"id": "07", "tela": "Em 2008, o STJD anulou um jogo da Série C por isso. Foi combinado ou não? Comenta.",
+   "fala": "Em dois mil e oito, o ésse tê jota dê anulou um jogo da Série C por isso. Foi combinado ou não? Comenta."}
+ ]
+}

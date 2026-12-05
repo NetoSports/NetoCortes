@@ -1,0 +1,15 @@
+{
+  "nome": "MEU CANAL DE CORTES",
+  "arroba": "@meucanal",
+  "destaque": "#FFD400",
+  "alerta": "#E53935",
+  "formato": "os-dois",
+  "enquadrar": "faixa",
+  "legenda": "destaque",
+  "chamada": "sobreposta",
+  "texto_chamada": "SE INSCREVE",
+  "bipar": true,
+  "hashtags": ["#cortes", "#live"],
+  "nicho": "cortes de lives",
+  "plataformas": ["youtube-shorts", "tiktok", "reels", "youtube"]
+}

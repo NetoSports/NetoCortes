@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>433 DOSSIÊ · Quem é André Jardine</title>
+<style>
+  @font-face { font-family: "BCN"; src: url(fontes/barlow-condensed-latin-800-normal.woff2) format("woff2"); font-weight: 800; unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2713; }
+  @font-face { font-family: "BCN"; src: url(fontes/barlow-condensed-latin-ext-800-normal.woff2) format("woff2"); font-weight: 800; unicode-range: U+0100-024F; }
+  @font-face { font-family: "MONO"; src: url(fontes/courier-prime-latin-400-normal.woff2) format("woff2"); font-weight: 400; }
+  @font-face { font-family: "MONO"; src: url(fontes/courier-prime-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+  html, body { margin: 0; background: #1E2227; overflow: hidden; }
+</style>
+<script src="tema.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+"use strict";
+// 433 DOSSIÊ · documentário horizontal em capítulos. A carreira é uma linha de metrô no rodapé (barra de progresso).
+// Função pura de t (window.render), 1920x1080.
+const W = innerWidth || 1920, H = innerHeight || 1080, S = W / 1920;
+const cv = document.getElementById("c"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+const COR = T433.COR, LIMA = COR.lima, TIT = COR.titanio, SL = COR.slate, SLE = COR.slateEsc, BR = COR.branco, SUAVE = "rgba(181,175,166,.85)";
+const CARD = "rgba(20,23,27,.78)", VERM = "#E2483D";
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), seg = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, x) => a + (b - a) * x;
+const eo = x => 1 - Math.pow(1 - x, 3), back = (x, s = 1.7) => x <= 0 ? 0 : 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
+const LIMPO = location.search.includes("limpo");
+let A, L, LEG, IDS, CUT = {}, P = {}, E = {}, WORDS = [];
+function carrega(s) { return new Promise((ok, er) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => er(new Error(s)); i.src = s; }); }
+function some(img, faixa = .2) { // recorte com a borda de baixo sumindo
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+  x.globalCompositeOperation = "destination-in"; const gr = x.createLinearGradient(0, 0, 0, c.height); gr.addColorStop(0, "#000"); gr.addColorStop(1 - faixa, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)");
+  x.fillStyle = gr; x.fillRect(0, 0, c.width, c.height); return c;
+}
+const FOTOS = ["jardine-sp-frustrado", "jardine-sp-joinha", "jardine-ouro-retrato", "jardine-america-tacas", "jardine-america-medalha", "jardine-toquio", "jardine-gremio", "jardine-san-luis", "jardine-shabab", "bap"];
+const ESC = ["internacional", "gremio", "sao-paulo", "brazil-national-team", "atletico-de-san-luis", "club-america", "shabab-al-ahli", "flamengo", "botafogo", "tigres-uanl", "cruz-azul", "monterrey", "fc-juarez", "argentina-national-team", "spain-national-team"];
+const norm = s => s.toLowerCase().replace(/[^\wà-ÿ]+/g, "");
+(async () => {
+  const T = await fetch("timeline.json").then(r => r.json()); A = T.ancoras; L = A.linhas; LEG = T.legendas; window.DUR = A.dur; const ate = new URLSearchParams(location.search).get("ate"); if (ate) window.DUR = +ate;
+  IDS = Object.keys(L).sort(); CUT[IDS[0]] = 0;
+  for (let i = 1; i < IDS.length; i++) CUT[IDS[i]] = (L[IDS[i - 1]][1] + L[IDS[i]][0]) / 2;
+  CUT.fim = 1e9; LEG.forEach(b => b.palavras.forEach(p => WORDS.push(p)));
+  for (const k of FOTOS) P[k] = some(await carrega(`material/recortes/${k}.png`), k === "jardine-america-tacas" ? .06 : .2);
+  P.flamengo = some(await carrega("material/jardine-flamengo-recorte.png"), .22);
+  for (const k of ESC) E[k] = await carrega(`material/escudo-${k}.png`);
+  await document.fonts.load('800 40px "BCN"', "AÇÃÉ 0123 ✓"); await document.fonts.load('700 30px "MONO"', "A"); await document.fonts.load('400 30px "MONO"', "A");
+  window.READY = true;
+})();
+
+// tempo de uma palavra dentro de uma fala (a n-ésima ocorrência)
+function w(id, pal, n = 1) {
+  const a = L[id][0] - .05, b = L[id][1] + .05, k = norm(pal); let c = 0;
+  for (const p of WORDS) if (p.t0 >= a && p.t0 <= b && norm(p.txt) === k && ++c === n) return p.t0;
+  console.warn("palavra não achada", id, pal); return L[id][0] + .4;
+}
+const nx = id => IDS[IDS.indexOf(id) + 1] || "fim";
+
+// ---------------------------------------------------------------- helpers de desenho
+function txt(s, x, y, font, cor, al = "left", esp = 0, a = 1) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.font = font; g.fillStyle = cor; g.textAlign = al; g.textBaseline = "alphabetic"; g.letterSpacing = esp + "px"; g.fillText(s, x, y); g.restore(); }
+function largura(s, font) { g.save(); g.font = font; const v = g.measureText(s).width; g.restore(); return v; }
+function surge(t, t0, d = .35) { return eo(seg(t, t0, t0 + d)); }
+function escudo(k, x, y, tam, a = 1) { if (a <= 0 || !E[k]) return; g.save(); g.globalAlpha *= clamp(a); const s = .85 + .15 * back(clamp(a)); g.translate(x, y); g.scale(s, s); g.drawImage(E[k], -tam / 2, -tam / 2, tam, tam); g.restore(); }
+function caixa(s, x, y, tam, a, fundo = LIMA, cor = SLE, al = "left", pad = 18) {
+  if (a <= 0) return; g.save(); g.globalAlpha *= a; g.font = `800 ${tam}px "BCN"`; const wd = g.measureText(s).width; const x0 = al === "center" ? x - wd / 2 : al === "right" ? x - wd : x;
+  g.fillStyle = fundo; g.fillRect(x0 - pad, y - tam * .86, (wd + pad * 2) * eo(clamp(a * 1.4)), tam * 1.12); g.fillStyle = cor; g.fillText(s, x0, y); g.restore();
+}
+function cartao(x, y, w0, h, a, borda = TIT) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.fillStyle = CARD; g.fillRect(x, y, w0, h); g.strokeStyle = borda; g.lineWidth = 3; g.strokeRect(x, y, w0, h); g.restore(); }
+function carimbo(s, x, y, p, a = 1, rot = -.08, tam = 84, cor = LIMA) { if (p <= 0) return; const k = 1 + 1.3 * (1 - eo(p)); g.save(); g.globalAlpha *= a * clamp(p * 2); g.translate(x, y); g.rotate(rot); g.scale(k, k);
+  g.font = `800 ${tam}px "BCN"`; const wd = g.measureText(s).width; g.fillStyle = "rgba(20,23,27,.88)"; g.fillRect(-wd / 2 - 28, -tam * .87, wd + 56, tam * 1.3); g.strokeStyle = cor; g.lineWidth = 7; g.strokeRect(-wd / 2 - 28, -tam * .87, wd + 56, tam * 1.3); g.fillStyle = cor; g.textAlign = "center"; g.fillText(s, 0, tam * .13); g.restore(); }
+function kicker(s, a, y = 250, x = 110) { txt(s, x, y, '700 30px "MONO"', LIMA, "left", 6, a); }
+function grande(s, a, y = 370, tam = 120, cor = BR, x = 106) { txt(s, x, y, `800 ${tam}px "BCN"`, cor, "left", 0, a); }
+function sub(s, a, y, cor = TIT, tam = 46, x = 110) { txt(s, x, y, `800 ${tam}px "BCN"`, cor, "left", 1, a); }
+function fonte(s, a) { txt(s, 110, 860, '400 22px "MONO"', SUAVE, "left", 0, a); }
+function conta(n, t, t0, d = .7) { return Math.round(n * eo(seg(t, t0, t0 + d))); }
+function check(x, y, r, p, a = 1) { if (p <= 0) return; g.save(); g.globalAlpha *= a; g.translate(x, y); g.scale(back(p), back(p)); g.fillStyle = LIMA; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+  g.strokeStyle = SLE; g.lineWidth = r * .22; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); g.moveTo(-r * .45, 0); g.lineTo(-r * .1, r * .35); g.lineTo(r * .5, -r * .35); g.stroke(); g.restore(); }
+function pendente(x, y, r, a, t) { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.strokeStyle = TIT; g.lineWidth = 4; g.setLineDash([8, 7]); g.lineDashOffset = -t * 20; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.restore(); }
+function risca(x, y, wd, p, a = 1, cor = VERM) { if (p <= 0) return; g.save(); g.globalAlpha *= a; g.strokeStyle = cor; g.lineWidth = 8; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + wd * eo(p), y - 6 * eo(p)); g.stroke(); g.restore(); }
+// número grande + rótulo embaixo
+function stat(v, rot, x, y, a, cor = BR, tam = 120) { txt(v, x, y, `800 ${tam}px "BCN"`, cor, "center", 0, a); txt(rot, x, y + 44, '700 24px "MONO"', SUAVE, "center", 3, a); }
+// placar: escudo A  n × m  escudo B
+function placar(ea, eb, s, x, y, a, sobre = "", baixo = "") {
+  if (a <= 0) return; cartao(x, y, 760, 260, a);
+  escudo(ea, x + 130, y + 130, 150, a); escudo(eb, x + 630, y + 130, 150, a);
+  txt(s, x + 380, y + 165, '800 120px "BCN"', BR, "center", 0, a);
+  if (sobre) txt(sobre, x, y - 22, '700 24px "MONO"', SUAVE, "left", 3, a);
+  if (baixo) txt(baixo, x + 380, y + 230, '700 22px "MONO"', SUAVE, "center", 3, a);
+}
+function brilho(x, y, r, a) { if (a <= 0) return; g.save(); g.globalAlpha *= a; T433.brilhoLima(g, x, y, r, .22); g.restore(); }
+
+// ---------------------------------------------------------------- fundo (cetim do 433 deitado) + grão
+let GRAO = null;
+function grao() { if (GRAO) return GRAO; GRAO = document.createElement("canvas"); GRAO.width = 960; GRAO.height = 540; const x = GRAO.getContext("2d"), d = x.createImageData(960, 540);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 15; } x.putImageData(d, 0, 0); return GRAO; }
+function fundo(t) {
+  g.save(); g.translate(960, 540); g.rotate(-Math.PI / 2); g.drawImage(T433.cetim(t * .8), -540, -960, 1080, 1920); g.restore();
+  g.save(); g.strokeStyle = "rgba(181,175,166,.05)"; g.lineWidth = 2; for (let x = 0; x <= 1920; x += 120) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 1080); g.stroke(); } for (let y = 0; y <= 1080; y += 120) { g.beginPath(); g.moveTo(0, y); g.lineTo(1920, y); g.stroke(); } g.restore();
+  const v = g.createRadialGradient(960, 520, 300, 960, 540, 1150); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.6)"); g.fillStyle = v; g.fillRect(0, 0, 1920, 1080);
+}
+function graoPor(t) { const k = Math.floor(t * 24) % 4; g.drawImage(grao(), -k * 9, -k * 6, 1960, 1110); }
+
+// ---------------------------------------------------------------- pessoa recortada (direita), com entrada e ken burns
+function pessoa(k, a, t, t0, o = {}) {
+  const img = P[k]; if (!img || a <= 0) return; const h = o.h || 820, wd = img.width * h / img.height;
+  const cx = o.x || 1420, by = o.y || 900, z = 1 + .045 * seg(t, t0, t0 + 10), dx = 60 * (1 - surge(t, t0, .6));
+  g.save(); g.globalAlpha *= a; if (o.filtro) g.filter = o.filtro; g.translate(cx + dx, by); g.scale(z, z); g.drawImage(img, -wd / 2, -h, wd, h); g.restore();
+}
+// marca d'água: escudo grande e apagado atrás da pessoa
+function marca(k, a, t) { if (!E[k] || a <= 0) return; g.save(); g.globalAlpha *= a * .1; const s = 620 + 20 * Math.sin(t * .3); g.drawImage(E[k], 1420 - s / 2, 470 - s / 2, s, s); g.restore(); }
+
+// ---------------------------------------------------------------- imagem real do gol (SporTV via RTI Esporte)
+const MAXQ = { lance: 285, festa: 105 }, CACHE = new Map(); let QUADRO = null;
+function quadroReal(cam, n) { n = Math.max(1, Math.min(MAXQ[cam], Math.round(n))); const k = cam + n; if (CACHE.has(k)) return CACHE.get(k);
+  const p = carrega(`gol-real/${cam}/${String(n).padStart(4, "0")}.jpg`); CACHE.set(k, p); if (CACHE.size > 40) CACHE.delete(CACHE.keys().next().value); return p; }
+function realDe(t) {
+  if (t >= CUT["22"] && t < CUT["23"]) return { cam: "lance", f: 1, escuro: .55 };
+  if (t >= CUT["23"] && t < CUT["24"]) { const tg = w("23", "gol"), tb = w("23", "Brasil");
+    if (t < tg) return { cam: "lance", f: lerp(40, 238, seg(t, CUT["23"], tg)) };
+    if (t < tb - .15) return { cam: "lance", f: lerp(238, 262, seg(t, tg, tb - .15)) };
+    return { cam: "festa", f: lerp(1, 100, seg(t, tb - .15, CUT["24"])) }; }
+  return null;
+}
+async function prepara(t) { const r = realDe(t); QUADRO = r ? { r, img: await quadroReal(r.cam, r.f) } : null; }
+
+// ---------------------------------------------------------------- linha do metrô (rodapé = progresso)
+const EST = [["INTER", "internacional"], ["GRÊMIO", "gremio"], ["SÃO PAULO", "sao-paulo"], ["SELEÇÃO", "brazil-national-team"], ["SAN LUIS", "atletico-de-san-luis"], ["AMÉRICA", "club-america"], ["SHABAB", "shabab-al-ahli"], ["FLAMENGO?", "flamengo"]];
+const EX = i => 190 + i * (1540 / 7), MY = 1018;
+function estacaoDe(n) { // n = número da fala
+  if (n <= 5) return -1; if (n <= 10) return 0; if (n === 11) return 1; if (n <= 17) return 2; if (n <= 24) return 3; if (n === 25) return 4; if (n <= 37) return 5; if (n <= 41) return 6; return 7;
+}
+const CAPS = { "06": [1, "PORTO ALEGRE"], "12": [2, "SÃO PAULO"], "18": [3, "A SELEÇÃO"], "25": [4, "MÉXICO"], "33": [5, "O NÃO AO BOTAFOGO"], "36": [6, "O DESGASTE"], "39": [7, "COMO ELE JOGA"], "42": [8, "FLAMENGO?"] };
+function capDe(id) { let c = null; for (const k of Object.keys(CAPS).sort()) if (+id >= +k) c = [k, ...CAPS[k]]; return c; }
+function metro(t, id) {
+  const n = +id, aparece = n < 5 ? 0 : n === 5 ? seg(t, w("05", "Quem") , w("05", "Quem") + 1.6) : 1; if (aparece <= 0) return;
+  const est = estacaoDe(n), prev = estacaoDe(n - 1), pos = est < 0 ? -.35 : lerp(Math.max(prev, -.35), est, eo(seg(t, CUT[id] + .2, CUT[id] + 1.4)));
+  const x0 = EX(0) - 70, xf = lerp(x0, EX(7), eo(aparece)), xt = pos < 0 ? lerp(x0, EX(0), pos / -.35 * 0 + (pos + .35) / .35) : EX(0) + pos * (1540 / 7);
+  g.save(); g.fillStyle = "rgba(20,23,27,.7)"; g.fillRect(0, 984, 1920, 96); g.restore();
+  g.save(); g.lineCap = "round"; g.strokeStyle = "rgba(181,175,166,.35)"; g.lineWidth = 6; g.setLineDash([2, 12]); g.beginPath(); g.moveTo(x0, MY); g.lineTo(xf, MY); g.stroke();
+  g.setLineDash([]); g.strokeStyle = LIMA; g.beginPath(); g.moveTo(x0, MY); g.lineTo(Math.min(xt, xf), MY); g.stroke(); g.restore();
+  EST.forEach(([nome, esc], i) => { const x = EX(i), vis = eo(seg(aparece, i / 9, i / 9 + .25)); if (vis <= 0) return; const atual = i === est, passou = i < pos - .01;
+    g.save(); g.globalAlpha *= vis; g.fillStyle = atual || passou ? LIMA : SL; g.strokeStyle = atual || passou ? LIMA : TIT; g.lineWidth = 4;
+    if (i === 7) g.setLineDash([5, 5]);
+    g.beginPath(); g.arc(x, MY, atual ? 15 : 10, 0, 7); g.fill(); g.stroke(); g.restore();
+    if (atual) { const pul = (t * .9) % 1; g.save(); g.globalAlpha *= vis * (1 - pul) * .8; g.strokeStyle = LIMA; g.lineWidth = 3; g.beginPath(); g.arc(x, MY, 15 + pul * 26, 0, 7); g.stroke(); g.restore(); }
+    txt(nome, x, 1062, `700 ${atual ? 22 : 19}px "MONO"`, atual ? LIMA : passou ? BR : SUAVE, "center", 2, vis);
+  });
+  if (pos > -.34) { g.save(); g.fillStyle = BR; g.shadowColor = LIMA; g.shadowBlur = 18; g.beginPath(); g.arc(xt, MY, 8, 0, 7); g.fill(); g.restore(); }
+}
+
+// ---------------------------------------------------------------- cabeçalho + cartão de capítulo
+function cabecalho(t, id) {
+  txt("433", 110, 108, '800 52px "BCN"', BR); txt("DOSSIÊ", 186, 108, '800 52px "BCN"', LIMA);
+  const c = capDe(id); txt(c ? `CAP. ${c[1]}/8 · ${c[2]}` : "QUEM É ANDRÉ JARDINE?", 1810, 102, '700 24px "MONO"', SUAVE, "right", 4);
+  g.fillStyle = "rgba(181,175,166,.3)"; g.fillRect(110, 132, 1700, 2);
+}
+function cartaoCapitulo(t, id) {
+  if (!CAPS[id]) return 1; const t0 = CUT[id], a = surge(t, t0, .3) * (1 - seg(t, t0 + 1.25, t0 + 1.55)); const [n, nome] = CAPS[id];
+  if (a > 0) { g.save(); g.globalAlpha = a * .82; g.fillStyle = SLE; g.fillRect(0, 0, 1920, 1080); g.restore();
+    const est = EST[estacaoDe(+id)]; escudo(est[1], 960, 360, 190, a);
+    txt(`CAPÍTULO ${n}`, 960, 560, '700 34px "MONO"', LIMA, "center", 10, a);
+    const s = 1 + .04 * seg(t, t0, t0 + 1.5); g.save(); g.translate(960, 700); g.scale(s, s); txt(nome, 0, 0, '800 150px "BCN"', BR, "center", 0, a); g.restore(); }
+  return seg(t, t0 + 1.1, t0 + 1.5);  // o conteúdo da fala entra depois do cartão
+}
+
+// ---------------------------------------------------------------- legenda (frase curta, palavra-chave em caixa lima)
+function legenda(t) {
+  const b = LEG.find(x => t >= x.t0 - .02 && t < x.t1); if (!b) return;
+  g.save(); g.font = '800 50px "BCN"'; g.textBaseline = "alphabetic";
+  const ws = b.palavras.map(p => p.txt.toUpperCase()), esp = 14, larg = ws.map(x => g.measureText(x).width);
+  const tot = larg.reduce((a, x) => a + x, 0) + esp * (ws.length - 1); let x = 960 - tot / 2; const y = 952;
+  g.fillStyle = "rgba(20,23,27,.55)"; g.fillRect(x - 24, y - 50, tot + 48, 66);
+  b.palavras.forEach((p, i) => { const dita = t >= p.t0 - .03, chave = p.cor === "lima";
+    if (chave && dita) { const pp = eo(seg(t, p.t0, p.t0 + .12)); g.fillStyle = LIMA; g.fillRect(x - 8, y - 44, (larg[i] + 16) * pp, 56); }
+    g.fillStyle = dita ? (chave ? SLE : BR) : "rgba(244,242,238,.35)"; g.fillText(ws[i], x, y); x += larg[i] + esp; });
+  g.restore();
+}
+
+// ---------------------------------------------------------------- quem aparece em cada fala (pessoa, filtro, escudo d'água)
+const PES = {
+  "01": ["jardine-sp-frustrado", "grayscale(1) brightness(.85)", "sao-paulo"], "02": ["jardine-ouro-retrato", "", "brazil-national-team"], "03": ["jardine-america-tacas", "", "club-america"],
+  "04": ["flamengo", "", "flamengo"], "06": ["jardine-toquio", "", ""], "07": ["jardine-toquio", "", ""], "08": ["jardine-toquio", "", "gremio"],
+  "11": ["jardine-gremio", "", "gremio"], "12": ["jardine-sp-joinha", "", "sao-paulo"], "13": ["jardine-sp-joinha", "", "sao-paulo"], "14": ["jardine-sp-joinha", "", "sao-paulo"],
+  "15": ["jardine-sp-frustrado", "", "sao-paulo"], "16": ["jardine-sp-frustrado", "", "sao-paulo"], "17": ["jardine-sp-frustrado", "grayscale(.6)", "sao-paulo"],
+  "18": ["jardine-toquio", "", "brazil-national-team"], "19": ["jardine-toquio", "", "brazil-national-team"], "24": ["jardine-ouro-retrato", "", "brazil-national-team"],
+  "25": ["jardine-san-luis", "", "atletico-de-san-luis"], "26": ["jardine-america-medalha", "", "club-america"], "27": ["jardine-america-medalha", "", "club-america"], "28": ["jardine-america-medalha", "", "tigres-uanl"], "29": ["jardine-america-medalha", "", "cruz-azul"], "30": ["jardine-america-medalha", "", "monterrey"],
+  "31": ["jardine-america-tacas", "", "club-america"], "32": ["jardine-america-tacas", "", "club-america"],
+  "33": ["jardine-america-medalha", "", "botafogo"], "34": ["jardine-america-medalha", "", "botafogo"], "35": ["jardine-america-medalha", "", "botafogo"],
+  "36": ["jardine-america-medalha", "grayscale(.8) brightness(.8)", "club-america"], "37": ["jardine-america-medalha", "grayscale(.8) brightness(.8)", "club-america"],
+  "38": ["jardine-shabab", "", "shabab-al-ahli"], "39": ["jardine-san-luis", "", ""], "40": ["jardine-san-luis", "", ""], "41": ["jardine-san-luis", "grayscale(.5)", ""],
+  "42": ["bap", "", "flamengo"], "43": ["flamengo", "", "flamengo"],
+};
+const OPC = { "jardine-ouro-retrato": { h: 800, y: 960 }, "jardine-america-medalha": { h: 730 }, "jardine-america-tacas": { h: 780, x: 1400 }, "jardine-gremio": { h: 640, x: 1440 }, "jardine-sp-joinha": { h: 640, x: 1380 },
+  "jardine-san-luis": { h: 760 }, "jardine-shabab": { h: 790, y: 960 }, "bap": { h: 700 }, "flamengo": { h: 810, y: 960, x: 1380 } };
+function camada(t, id, a) { // pessoa com continuidade: se a fala anterior tem a mesma pessoa, ela não entra de novo
+  const p = PES[id]; if (!p) return; let ini = id; while (PES[IDS[IDS.indexOf(ini) - 1]] && PES[IDS[IDS.indexOf(ini) - 1]][0] === p[0]) ini = IDS[IDS.indexOf(ini) - 1];
+  const t0 = CUT[ini] + (CAPS[ini] ? 1.1 : 0), prox = PES[nx(id)], fica = prox && prox[0] === p[0];
+  const aa = surge(t, t0, .4) * (fica ? 1 : 1 - seg(t, CUT[nx(id)] - .25, CUT[nx(id)]));
+  marca(p[2], aa, t); pessoa(p[0], aa, t, t0, Object.assign({ filtro: p[1] }, OPC[p[0]] || {}));
+}
+
+// ---------------------------------------------------------------- as falas
+const F = {
+  "01"(t, a) { kicker("SÃO PAULO · LIBERTADORES", a * surge(t, .2)); grande("FEV", a * surge(t, .05), 420, 190); const x19 = 106 + largura("FEV ", '800 190px "BCN"'); const t19 = w("01", "2019."), s19 = 1 + .35 * (1 - eo(seg(t, t19, t19 + .25)));
+    g.save(); g.translate(x19, 420); g.scale(s19, s19); txt("2019", 0, 0, '800 190px "BCN"', LIMA, "left", 0, a * surge(t, t19 - .05, .15)); g.restore();
+    caixa("ELIMINADO NA 1ª FASE", 110, 520, 54, a * surge(t, w("01", "cai") - .1), BR, SLE); escudo("sao-paulo", 175, 650, 120, a * surge(t, w("01", "São") - .1));
+    carimbo("FORA DO CARGO", 1420, 640, seg(t, w("01", "cargo.") - .1, w("01", "cargo.") + .3), a, -.1, 96, VERM); },
+  "02"(t, a) { kicker("DOIS ANOS DEPOIS", a * surge(t, CUT["02"])); brilho(1300, 560, 360, a * surge(t, w("02", "campeão")));
+    grande("OURO", a * surge(t, w("02", "campeão") - .15), 470, 260, LIMA); sub("OLÍMPICO · TÓQUIO 2020", a * surge(t, w("02", "olímpico.") - .1), 550, BR, 60); },
+  "03"(t, a) { kicker("TRÊS ANOS DEPOIS · MÉXICO", a * surge(t, CUT["03"]));
+    grande(String(conta(6, t, w("03", "vitorioso"))), a * surge(t, w("03", "vitorioso") - .2), 470, 260, LIMA); sub("TÍTULOS NO AMÉRICA", a * surge(t, w("03", "vitorioso")), 470, BR, 64, 290);
+    caixa("O MAIS VITORIOSO DA HISTÓRIA", 110, 600, 54, a * surge(t, w("03", "história") - .1));
+    escudo("club-america", 190, 740, 130, a * surge(t, w("03", "América") - .1)); sub("DO MÉXICO", a * surge(t, w("03", "México.") - .1), 762, BR, 60, 290); },
+  "04"(t, a) { kicker("AGORA · DEZ/2026", a * surge(t, CUT["04"])); grande("CAMPEÃO", a * surge(t, w("04", "campeão") - .1), 400, 150); grande("BRASILEIRO", a * surge(t, w("04", "brasileiro.") - .1), 540, 150, LIMA);
+    carimbo("PERTO DE FECHAR", 520, 700, seg(t, w("04", "perto") - .1, w("04", "perto") + .3), a, -.05, 74); },
+  "05"(t, a) { const q = w("05", "Quem"); txt("QUEM É", 960, 330, '800 110px "BCN"', BR, "center", 0, a * surge(t, q - .1));
+    const s = .9 + .1 * eo(seg(t, q, q + .5)); g.save(); g.translate(960, 520); g.scale(s, s); txt("ANDRÉ JARDINE?", 0, 0, '800 210px "BCN"', LIMA, "center", 0, a * surge(t, w("05", "André") - .1)); g.restore();
+    [["COMO JOGA?", w("05", "joga")], ["POR QUE NÃO AO BOTAFOGO?", w("05", "Botafogo,")], ["SIM AO FLAMENGO?", w("05", "Flamengo?")]].forEach(([s2, t1], i) => {
+      const x = 960 + (i - 1) * 560, k = 1 + .18 * (1 - eo(seg(t, t1 - .1, t1 + .25))); g.save(); g.translate(x, 695); g.scale(k, k); g.translate(-x, -695);
+      cartao(x - 260, 640, 520, 110, a * surge(t, t1 - .15), i === 2 ? LIMA : TIT); txt(s2, x, 712, '800 46px "BCN"', i === 2 ? LIMA : BR, "center", 0, a * surge(t, t1 - .1)); g.restore(); });
+    carimbo("NÃO", 960, 640, seg(t, w("05", "não") - .05, w("05", "não") + .25), a, -.1, 60, VERM); check(1740, 640, 30, seg(t, w("05", "sim") - .05, w("05", "sim") + .3), a);
+    caixa("FICA ATÉ O FIM", 960, 830, 44, a * surge(t, w("05", "Fica") - .1), LIMA, SLE, "center"); },
+  // CAP 1
+  "06"(t, a) { kicker("ANDRÉ SOARES JARDINE", a); grande("PORTO ALEGRE", a * surge(t, w("06", "Porto") - .1), 400, 150); sub("NASCEU EM 08/09/1979", a * surge(t, w("06", "1979.") - .2), 480, LIMA, 56); },
+  "07"(t, a) { kicker("FORMAÇÃO", a); cartao(110, 300, 640, 120, a); txt("ENGENHARIA", 140, 385, '800 80px "BCN"', SUAVE, "left", 0, a); risca(130, 362, 520, seg(t, w("07", "largou") - .1, w("07", "largou") + .3), a);
+    const p = surge(t, w("07", "formou") - .2); cartao(110, 470, 760, 170, a * p, LIMA); txt("EDUCAÇÃO FÍSICA", 140, 560, '800 86px "BCN"', LIMA, "left", 0, a * p); txt("UFRGS", 140, 615, '700 28px "MONO"', BR, "left", 4, a * p); },
+  "08"(t, a) { kicker("COMO JOGADOR", a); escudo("gremio", 190, 370, 140, a * surge(t, w("08", "Grêmio") - .2)); grande("BASE DO GRÊMIO", a * surge(t, w("08", "Grêmio") - .1), 400, 110, BR, 290);
+    caixa("NUNCA JOGOU COMO PROFISSIONAL", 110, 600, 58, a * surge(t, w("08", "nunca") - .1)); },
+  "09"(t, a) { kicker("2003 · O PRIMEIRO TRABALHO", a); grande("SUB-10", a * surge(t, w("09", "sub-10") - .15), 470, 260, LIMA); sub("INTERNACIONAL", a * surge(t, w("09", "Internacional.") - .1), 560, BR, 64);
+    escudo("internacional", 1420, 470, 460 * (1 + .03 * seg(t, CUT["09"], CUT["10"])), a * surge(t, CUT["09"] + .1)); },
+  "10"(t, a) { kicker("INTERNACIONAL · 2003-13", a); escudo("internacional", 1420, 470, 460, a);
+    const cat = ["SUB-10", "SUB-13", "SUB-15", "SUB-17", "SUB-20"], t1 = w("10", "todas"), t2 = w("10", "sub-20.");
+    cat.forEach((c, i) => { const x = 110 + i * 190, y = 640 - i * 70, p = surge(t, lerp(t1 - .2, t2 - .2, i / 4)); cartao(x, y - 70, 170, 90, a * p, i === 4 ? LIMA : TIT); txt(c, x + 85, y - 8, '800 46px "BCN"', i === 4 ? LIMA : BR, "center", 0, a * p); });
+    caixa("~10 ANOS", 110, 330, 70, a * surge(t, w("10", "dez") - .1)); },
+  "11"(t, a) { kicker("2013 · ATRAVESSOU A RUA", a); grande("GRÊMIO SUB-17", a * surge(t, w("11", "sub-17") - .2), 400, 130);
+    const p = surge(t, w("11", "interino") - .1); cartao(110, 470, 640, 150, a * p, LIMA); txt("INTERINO DO PRINCIPAL", 140, 545, '800 60px "BCN"', LIMA, "left", 0, a * p); txt("1 JOGO · JUL/2014", 140, 595, '700 26px "MONO"', BR, "left", 4, a * p); },
+  // CAP 2
+  "12"(t, a) { kicker("2015", a); grande("SUB-20", a * surge(t, w("12", "sub-20.") - .2), 430, 200, LIMA); sub("DO SÃO PAULO", a * surge(t, w("12", "sub-20.")), 520, BR, 70); },
+  "13"(t, a) { kicker("2016", a); const p = surge(t, w("13", "Libertadores") - .2); cartao(110, 290, 820, 300, a * p, LIMA); brilho(520, 440, 380, a * p);
+    txt("CAMPEÃO", 520, 380, '700 34px "MONO"', LIMA, "center", 8, a * p); txt("LIBERTADORES", 520, 490, '800 120px "BCN"', BR, "center", 0, a * p); txt("SUB-20", 520, 560, '800 56px "BCN"', LIMA, "center", 4, a * p); },
+  "14"(t, a) { kicker("HOMEM DE CONFIANÇA", a); [["INTERINO", "interino,"], ["TÉCNICO DO SUB-23", "sub-23"], ["AUXILIAR DO PRINCIPAL", "auxiliar"]].forEach(([s, k], i) => {
+    const p = surge(t, w("14", k) - .15), y = 300 + i * 150; cartao(110, y, 760, 120, a * p); check(175, y + 60, 30, seg(t, w("14", k), w("14", k) + .3), a); txt(s, 230, y + 80, '800 66px "BCN"', BR, "left", 0, a * p); }); },
+  "15"(t, a) { kicker("NOV · 2018", a); grande("SAI AGUIRRE", a * surge(t, w("15", "Aguirre,") - .2), 400, 130, SUAVE); grande("ENTRA JARDINE", a * surge(t, w("15", "assumiu") - .2), 540, 130);
+    caixa("EFETIVADO PARA 2019", 110, 680, 60, a * surge(t, w("15", "efetivado") - .1)); },
+  "16"(t, a) { kicker("COMO TÉCNICO EFETIVADO", a); const t0 = w("16", "10");
+    [["10", "JOGOS", BR, "10"], ["3", "VITÓRIAS", BR, "3"], ["2", "EMPATES", BR, "2"], ["5", "DERROTAS", VERM, "5"]].forEach(([v, r, c, k], i) => { const tt = w("16", k), x = 220 + i * 230;
+      cartao(x - 105, 300, 210, 260, a * surge(t, tt - .2), i === 3 ? VERM : TIT); stat(String(conta(+v, t, tt - .1, .4)), r, x, 470, a * surge(t, tt - .2), c, 150); });
+    fonte("Wikipédia · 25/11/2018 a 14/02/2019", a * surge(t, t0)); },
+  "17"(t, a) { kicker("FEV · 2019", a); grande("LIBERTADORES", a * surge(t, w("17", "Libertadores") - .2), 400, 130); sub("CAIU NA PRIMEIRA FASE", a * surge(t, w("17", "primeira") - .1), 480, BR, 60);
+    carimbo("FORA DO CARGO", 480, 640, seg(t, w("17", "cargo.") - .1, w("17", "cargo.") + .3), a, -.06, 90, VERM); fonte("ge via Wikipédia", a * surge(t, w("17", "cargo."))); },
+  // CAP 3
+  "18"(t, a) { kicker("ABR · 2019 · CBF", a); grande("SELEÇÃO SUB-20", a * surge(t, w("18", "sub-20.") - .2), 400, 130); caixa("+ OLÍMPICA", 110, 540, 80, a * surge(t, w("18", "olímpica") - .1)); },
+  "19"(t, a) { kicker("JUN · 2019", a); grande("TOULON", a * surge(t, w("19", "Toulon") - .2), 400, 160); caixa("CAMPEÃO INVICTO", 110, 500, 56, a * surge(t, w("19", "invicto:") - .1));
+    stat(String(conta(16, t, w("19", "16"))), "GOLS PRÓ", 250, 700, a * surge(t, w("19", "16") - .2), LIMA, 150); stat(String(conta(1, t, w("19", "1"))), "SOFRIDO", 560, 700, a * surge(t, w("19", "sofrido.") - .3), BR, 150);
+    fonte("Wikipédia", a * surge(t, w("19", "16"))); },
+  "20"(t, a) { kicker("PRÉ-OLÍMPICO · 09/02/2020", a); const p = surge(t, w("20", "Argentina") - .2);
+    placar("brazil-national-team", "argentina-national-team", p > 0 ? (t >= w("20", "Ganhou") ? "3 × 0" : "× ") : "", 110, 330, a * p, "", "ÚLTIMO JOGO · BUCARAMANGA");
+    caixa("VAGA EM TÓQUIO", 1050, 470, 80, a * surge(t, w("20", "vaga") - .1)); fonte("Jornal de Brasília · Netvasco", a * p); },
+  "21"(t, a) { kicker("FINAL OLÍMPICA · 07/08/2021 · YOKOHAMA", a); const p = surge(t, w("21", "Espanha.") - .3);
+    placar("brazil-national-team", "spain-national-team", "1 × 1", 110, 330, a * p, "", "TEMPO NORMAL"); caixa("PRORROGAÇÃO", 1050, 470, 80, a * surge(t, w("21", "normal.") + .1)); },
+  "22"(t, a) { // placa de substituição sobre o quadro congelado
+    const p = surge(t, CUT["22"] + .1), y0 = 300; kicker("PRORROGAÇÃO · 91'", a * p, 250);
+    cartao(110, y0, 820, 380, a * p, LIMA); const pc = surge(t, w("22", "Cunha") - .2), pm = surge(t, w("22", "Malcom.") - .2);
+    txt("▼ SAI", 150, y0 + 90, '800 48px "BCN"', VERM, "left", 2, a * pc); txt("9  MATHEUS CUNHA", 150, y0 + 170, '800 76px "BCN"', BR, "left", 0, a * pc);
+    txt("▲ ENTRA", 150, y0 + 250, '800 48px "BCN"', LIMA, "left", 2, a * pm); txt("17  MALCOM", 150, y0 + 335, '800 90px "BCN"', LIMA, "left", 0, a * pm); },
+  "23"(t, a) { const tg = w("23", "gol"), tb = w("23", "Brasil");
+    if (t >= tg - .05 && t < tb) { const f = seg(t, tg - .05, tg + .15) * (1 - seg(t, tg + .3, tg + .7)); g.save(); g.globalAlpha = f * .5; g.fillStyle = BR; g.fillRect(0, 0, 1920, 1080); g.restore();
+      const s = 1 + .2 * (1 - eo(seg(t, tg, tg + .3))); g.save(); g.translate(960, 520); g.scale(s, s); txt("GOOOL!", 0, 0, '800 240px "BCN"', LIMA, "center", 0, a * surge(t, tg - .05, .15) * (1 - seg(t, tb - .3, tb))); g.restore(); }
+    caixa("108' · MALCOM", 110, 250, 52, a * surge(t, CUT["23"] + .2)); caixa("BICAMPEÃO OLÍMPICO", 110, 820, 80, a * surge(t, tb - .1)); },
+  "24"(t, a) { kicker("NA SELEÇÃO OLÍMPICA", a); [["26", "JOGOS", BR, "26"], ["20", "VITÓRIAS", LIMA, "20"], ["3", "DERROTAS", BR, "3"]].forEach(([v, r, c, k], i) => { const tt = w("24", k), x = 230 + i * 270;
+      cartao(x - 120, 300, 240, 260, a * surge(t, tt - .2), i === 1 ? LIMA : TIT); stat(String(conta(+v, t, tt - .1, .5)), r, x, 470, a * surge(t, tt - .2), c, 150); });
+    caixa("OURO", 110, 690, 80, a * surge(t, CUT["24"] + .3)); fonte("Wikipédia · sub-23, até 02/2022", a); },
+  // CAP 4
+  "25"(t, a) { kicker("2022 · LIGA MX", a); grande("ATLÉTICO", a * surge(t, w("25", "Atlético") - .2), 390, 140); grande("SAN LUIS", a * surge(t, w("25", "Luis,") - .2), 520, 140, LIMA);
+    sub("UM TIME PEQUENO", a * surge(t, w("25", "pequeno") - .2), 600, SUAVE, 50); check(140, 690, 30, seg(t, w("25", "final.") - .2, w("25", "final.") + .2), a); sub("FASE FINAL", a * surge(t, w("25", "final.") - .2), 710, BR, 60, 190);
+    fonte("ESPN · Claro Sports", a); },
+  "26"(t, a) { kicker("JUN · 2023", a); grande("CLUB AMÉRICA", a * surge(t, w("26", "América,") - .2), 400, 150); sub("O MAIOR CLUBE DO MÉXICO", a * surge(t, w("26", "maior") - .1), 480, LIMA, 56);
+    carimbo("DESCONFIANÇA", 480, 650, seg(t, w("26", "desconfiança.") - .1, w("26", "desconfiança.") + .3), a, -.05, 80, TIT); },
+  "27"(t, a) { const p = surge(t, w("27", "estreia") - .2); placar("club-america", "fc-juarez", "1 × 2", 110, 260, a * p * (1 - .6 * seg(t, w("27", "19") - .3, w("27", "19"))), "ESTREIA EM CASA");
+    const q = surge(t, w("27", "19") - .2); cartao(110, 560, 760, 200, a * q, LIMA); txt(String(conta(19, t, w("27", "19") - .1)), 200, 715, '800 170px "BCN"', LIMA, "left", 0, a * q); txt("JOGOS SEM", 430, 640, '800 64px "BCN"', BR, "left", 0, a * q); txt("PERDER", 430, 710, '800 64px "BCN"', BR, "left", 0, a * q); },
+  "28"(t, a) { kicker("FINAL · APERTURA 2023", a); placar("club-america", "tigres-uanl", t >= w("28", "3") ? "3 × 0" : "0 × 0", 110, 300, a * surge(t, w("28", "Tigres,") - .2), "", "VOLTA COM PRORROGAÇÃO · 4 × 1 NO AGREGADO");
+    carimbo("CAMPEÃO", 480, 700, seg(t, w("28", "Campeão.") - .1, w("28", "Campeão.") + .3), a, -.05, 90); fonte("ESPN", a); },
+  "29"(t, a) { kicker("FINAL · CLAUSURA 2024", a); placar("club-america", "cruz-azul", "2 × 1", 110, 300, a * surge(t, w("29", "Cruz") - .2), "", "NO PLACAR AGREGADO");
+    carimbo("BICAMPEÃO", 480, 700, seg(t, w("29", "Bicampeão.") - .1, w("29", "Bicampeão.") + .3), a, -.05, 90); fonte("Wikipédia · Mediotiempo", a); },
+  "30"(t, a) { kicker("FINAL · APERTURA 2024", a); placar("club-america", "monterrey", "3 × 2", 110, 300, a * surge(t, w("30", "Monterrey,") - .2), "", "NO AGREGADO · TÍTULO FORA DE CASA");
+    caixa("TRI?", 110, 720, 90, a * surge(t, w("30", "agregado.") + .2)); fonte("ESPN", a); },
+  "31"(t, a) { brilho(1400, 600, 420, a * surge(t, w("31", "tri"))); const s = 1 + .25 * (1 - eo(seg(t, w("31", "tri") - .1, w("31", "tri") + .3)));
+    g.save(); g.translate(110, 520); g.scale(s, s); txt("TRI", 0, 0, '800 330px "BCN"', LIMA, "left", 0, a * surge(t, w("31", "tri") - .15)); g.restore();
+    sub("1º NA ERA DOS TORNEIOS CURTOS", a * surge(t, w("31", "torneios") - .1), 620, BR, 56); fonte("ESPN · Soccerway", a); },
+  "32"(t, a) { kicker("NO COMANDO DO AMÉRICA", a); const tit = ["APERTURA 2023", "CLAUSURA 2024", "APERTURA 2024", "SUPERCOPA MX", "CAMPEÓN DE CAMPEONES", "CAMPEONES CUP"], t1 = w("32", "Supercopa,") - .9, t2 = w("32", "Cup,");
+    tit.forEach((s, i) => { const p = surge(t, lerp(t1, t2, i / 5) - .1), y = 300 + i * 82; cartao(110, y, 560, 68, a * p, i < 3 ? LIMA : TIT); txt(s, 135, y + 50, '800 44px "BCN"', i < 3 ? LIMA : BR, "left", 0, a * p); });
+    const q = surge(t, w("32", "6") - .2); txt(String(conta(6, t, w("32", "6") - .1)), 830, 560, '800 300px "BCN"', LIMA, "center", 0, a * q); txt("TÍTULOS", 830, 620, '800 60px "BCN"', BR, "center", 2, a * q);
+    caixa("NINGUÉM GANHOU TANTO NO AMÉRICA", 110, 850, 50, a * surge(t, w("32", "Ninguém") - .1)); },
+  // CAP 5
+  "33"(t, a) { kicker("JAN · 2025", a); escudo("botafogo", 190, 380, 150, a * surge(t, w("33", "Botafogo,") - .2)); grande("BOTAFOGO", a * surge(t, w("33", "Botafogo,") - .2), 420, 140, BR, 300);
+    sub("CAMPEÃO DA LIBERTADORES 2024", a * surge(t, w("33", "Libertadores,") - .2), 500, SUAVE, 50); const p = surge(t, w("33", "salário") - .2);
+    cartao(110, 570, 760, 150, a * p, LIMA); txt("PROPOSTA:", 140, 625, '700 26px "MONO"', LIMA, "left", 4, a * p); txt("SALÁRIO MAIOR QUE NO AMÉRICA", 140, 690, '800 54px "BCN"', BR, "left", 0, a * p); },
+  "34"(t, a) { carimbo("NÃO", 480, 420, seg(t, w("34", "não.") - .1, w("34", "não.") + .3), a, -.06, 200, VERM);
+    const p = surge(t, w("34", "Segundo") - .1); cartao(110, 600, 800, 170, a * p); txt("O MOTIVO, SEGUNDO ELE:", 140, 650, '700 24px "MONO"', SUAVE, "left", 4, a * p);
+    txt("PERDEU JOGADORES", 140, 715, '800 54px "BCN"', BR, "left", 0, a * surge(t, w("34", "perdido") - .1)); txt("MANTER O NÍVEL SERIA DIFÍCIL", 140, 760, '800 40px "BCN"', LIMA, "left", 0, a * surge(t, w("34", "difícil") - .1)); },
+  "35"(t, a) { const p = surge(t, w("35", "muito") - .2); txt("“", 110, 470, '800 300px "BCN"', LIMA, "left", 0, a * p);
+    txt("MUITO", 230, 440, '800 170px "BCN"', BR, "left", 0, a * p); txt("ACERTADA", 230, 600, '800 170px "BCN"', LIMA, "left", 0, a * surge(t, w("35", "acertada") - .1));
+    txt("— JARDINE, AO UOL, SOBRE A DECISÃO", 236, 670, '700 26px "MONO"', SUAVE, "left", 3, a * p); fonte("Lance (24/10/2025), citando o UOL", a * p); },
+  // CAP 6
+  "36"(t, a) { kicker("CLAUSURA 2026", a); grande("O CICLO CANSOU", a * surge(t, w("36", "cansou.") - .2), 380, 120);
+    [["8º", "NA FASE FINAL", "oitavo"], ["QUARTAS", "CAIU NA CONCACHAMPIONS", "quartas"]].forEach(([v, r, k], i) => { const p = surge(t, w("36", k) - .2), y = 450 + i * 170;
+      cartao(110, y, 760, 140, a * p); txt(v, 140, y + 100, '800 90px "BCN"', LIMA, "left", 0, a * p); txt(r, i ? 460 : 260, y + 90, '800 50px "BCN"', BR, "left", 0, a * p); });
+    fonte("Informador", a); },
+  "37"(t, a) { kicker("03/06/2026", a); grande("COMUM ACORDO", a * surge(t, w("37", "acordo") - .2), 400, 130); const k = w("37", "desgaste");
+    caixa("“DESGASTE”", 110, 560, 110, a * surge(t, k - .1)); sub("COM O ELENCO E A DIRETORIA", a * surge(t, w("37", "elenco") - .1), 660, BR, 52); fonte("Informador · Latinus · Record", a); },
+  "38"(t, a) { kicker("EMIRADOS ÁRABES", a); grande("SHABAB AL-AHLI", a * surge(t, w("38", "Shabab") - .2), 400, 130);
+    [["19", "JOGOS", "19"], ["10", "VITÓRIAS", "10"], ["5", "MESES", "5"]].forEach(([v, r, k], i) => { const tt = w("38", k), x = 210 + i * 250; stat(String(conta(+v, t, tt - .1, .5)), r, x, 600, a * surge(t, tt - .2), i === 2 ? LIMA : BR, 140); });
+    caixa("SAIU EM 02/12", 110, 790, 56, a * surge(t, w("38", "Saiu") - .1)); fonte("Wikipédia (até 29/11)", a); },
+  // CAP 7
+  "39"(t, a) { kicker("O APELIDO NO MÉXICO", a); grande("O ENXADRISTA", a * surge(t, w("39", "enxadrista") - .2), 420, 170, LIMA);
+    caixa("PRÁTICO", 110, 560, 64, a * surge(t, w("39", "prático") - .1), BR, SLE); caixa("ESTRATÉGICO", 420, 560, 64, a * surge(t, w("39", "estratégico.") - .1), BR, SLE); fonte("Mediotiempo, 26/12/2024", a); },
+  "40"(t, a) { kicker("COMO ELE GANHA FINAIS", a); [["A TROCA CERTA", "17 MALCOM · 108'", "troca"], ["UM PLANO PARA CADA JOGO", "CRUZ AZUL · MONTERREY", "plano"]].forEach(([s, r, k], i) => {
+    const p = surge(t, w("40", k) - .2), y = 300 + i * 220; cartao(110, y, 800, 180, a * p, i ? TIT : LIMA); txt(s, 140, y + 90, '800 72px "BCN"', BR, "left", 0, a * p); txt(r, 140, y + 145, '700 26px "MONO"', LIMA, "left", 4, a * p); }); },
+  "41"(t, a) { caixa("PONTO FRACO", 110, 300, 70, a * surge(t, w("41", "fraco:") - .2), VERM, BR);
+    [["FORA DA LIGA MX", "O AMÉRICA DELE NÃO FOI LONGE", "liga,"], ["NO BRASIL", "NUNCA UMA TEMPORADA INTEIRA NUM GIGANTE", "Brasil"]].forEach(([v, r, k], i) => { const p = surge(t, w("41", k) - .2), y = 380 + i * 200;
+      cartao(110, y, 880, 160, a * p); txt(v, 140, y + 70, '800 60px "BCN"', BR, "left", 0, a * p); txt(r, 140, y + 125, '800 40px "BCN"', SUAVE, "left", 0, a * p); }); },
+  // CAP 8
+  "42"(t, a) { kicker("NEGOCIAÇÃO · DEZ/2026", a); [["1ª REUNIÃO · SEXTA (04/12)", "reunião", true], ["SALÁRIO · A PARTIR DE AGORA", "salário", false], ["BAP NEGOCIA PESSOALMENTE", "Bap", true]].forEach(([s, k, ok], i) => {
+    const tt = w("42", k), y = 300 + i * 150, p = surge(t, tt - .2); cartao(110, y, 820, 120, a * p, ok ? TIT : TIT); if (ok) check(175, y + 60, 30, seg(t, tt, tt + .3), a); else pendente(175, y + 60, 28, a * p, t);
+    txt(s, 230, y + 80, '800 56px "BCN"', ok ? BR : SUAVE, "left", 0, a * p); }); fonte("ESPN · Lance · Bahia Notícias (04-05/12) · nada oficial", a); },
+  "43"(t, a) { kicker("DESTA VEZ", a); const p1 = surge(t, w("43", "livre,") - .2); caixa("ESTÁ LIVRE", 110, 400, 110, a * p1);
+    grande("QUEM CHAMA É O", a * surge(t, w("43", "chama") - .2), 560, 90, BR); grande("CAMPEÃO BRASILEIRO", a * surge(t, w("43", "campeão") - .2), 680, 120, LIMA); },
+  "44"(t, a) { const k = w("44", "certo"); txt("É O NOME CERTO?", 960, 330, '800 150px "BCN"', BR, "center", 0, a * surge(t, CUT["44"] + .1));
+    [["SIM", 720], ["NÃO", 1200]].forEach(([s, x], i) => { const p = surge(t, k + i * .15); cartao(x - 190, 400, 380, 170, a * p, i ? TIT : LIMA); txt(s, x, 520, '800 110px "BCN"', i ? BR : LIMA, "center", 0, a * p); });
+    caixa("COMENTA ↓", 960, 700, 70, a * surge(t, w("44", "Comenta") - .1), LIMA, SLE, "center"); txt("INSCREVA-SE · @OCLASSICO.433", 960, 800, '700 34px "MONO"', BR, "center", 4, a * surge(t, w("44", "inscreve") - .1)); },
+};
+
+// ---------------------------------------------------------------- render
+function falaDe(t) { let id = IDS[0]; for (const k of IDS) if (t >= CUT[k]) id = k; return id; }
+window.render = async function (t) {
+  await prepara(t);
+  g.setTransform(S, 0, 0, S, 0, 0); g.globalAlpha = 1; g.filter = "none";
+  const id = falaDe(t), fim = CUT[nx(id)], vis = surge(t, CUT[id] - .05, .3) * (1 - seg(t, fim - .2, fim));
+  if (QUADRO && QUADRO.img) { const r = QUADRO.r, z = 1 + (r.cam === "lance" && id === "22" ? .04 * seg(t, CUT["22"], CUT["23"]) : 0);
+    g.save(); g.translate(960, 540); g.scale(z, z); g.drawImage(QUADRO.img, -960, -540, 1920, 1080); g.restore();
+    g.fillStyle = `rgba(20,23,27,${r.escuro || .15})`; g.fillRect(0, 0, 1920, 1080);
+    const gr = g.createLinearGradient(0, 0, 0, 260); gr.addColorStop(0, "rgba(20,23,27,.75)"); gr.addColorStop(1, "rgba(20,23,27,0)"); g.fillStyle = gr; g.fillRect(0, 0, 1920, 260);
+    txt("IMAGEM: SPORTV · VIA RTI ESPORTE (YOUTUBE)", 110, 880, '700 20px "MONO"', BR, "left", 2, .9);
+  } else { fundo(t); camada(t, id, vis); }
+  const k = CAPS[id] ? seg(t, CUT[id] + 1.1, CUT[id] + 1.5) : 1;
+  F[id](t, vis * k);
+  if (CAPS[id]) cartaoCapitulo(t, id);
+  cabecalho(t, id);
+  const gb = g.createLinearGradient(0, 860, 0, 1080); gb.addColorStop(0, "rgba(20,23,27,0)"); gb.addColorStop(1, "rgba(20,23,27,.65)"); g.fillStyle = gb; g.fillRect(0, 860, 1920, 220);
+  if (!LIMPO) legenda(t);
+  metro(t, id);
+  graoPor(t);
+};
+</script>
+</body>
+</html>

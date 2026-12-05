@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>10 E FAIXA · amostra da identidade</title>
+<style>html, body { margin: 0; background: #000; overflow: hidden; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="tema.js"></script>
+<script>
+"use strict";
+// Amostra: ?tipo=cetim|campo|malha|salvia (padrão cetim) e &amostra=1 pra ver logo, paleta e legenda por cima.
+// Sem &amostra serve de fundo de capa (still.mjs --q tipo=...).
+const W = innerWidth || 1080, H = innerHeight || 1920, S = W / 1080;
+const cv = document.getElementById("c"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+const q = new URLSearchParams(location.search);
+const tipo = q.get("tipo") || "cetim", amostra = q.has("amostra"), claro = tipo === "salvia";
+const logo = new Image(); let logoOk = false; logo.onload = () => { logoOk = true; window.READY = true; }; logo.onerror = () => { window.READY = true; }; logo.src = "logo.png";
+window.DUR = 8;
+window.render = function (t) {
+  g.setTransform(S, 0, 0, S, 0, 0);
+  T10F.fundo(g, t, tipo, amostra && !claro ? { lima: [820, 760, 520, .12] } : {});
+  if (!amostra) return;
+  const C = T10F.COR, txt = claro ? C.grafite : C.branco, sec = claro ? C.grafiteClaro : C.salvia;
+  // cabeçalho: logo com as cores dele + nome do canal
+  if (logoOk) { g.imageSmoothingQuality = "high"; g.drawImage(logo, 50, 70, 190, 190); }
+  g.font = "italic 900 78px Inter, Arial Black, sans-serif"; g.fillStyle = txt; g.fillText("10 E FAIXA", 250, 172);
+  g.font = "700 34px Inter, Arial, sans-serif"; g.fillStyle = sec; g.fillText("CORTES DE FUTEBOL", 254, 220);
+  // título com UMA palavra em lima (no claro, a lima vira placa grafite com texto lima: lima sobre sálvia não lê)
+  g.font = "italic 900 132px Inter, Arial Black, sans-serif"; g.fillStyle = txt; g.fillText("O CAPITÃO", 70, 640);
+  if (claro) { const w = g.measureText("DECIDIU").width; g.fillStyle = C.grafite; g.fillRect(56, 680, w + 34, 150); }
+  g.fillStyle = C.lima; g.fillText("DECIDIU", 70, 790);
+  g.font = "700 44px Inter, Arial, sans-serif"; g.fillStyle = sec; g.fillText("GOL AOS 47 DO 2º TEMPO · CORTE DA LIVE", 74, 900);
+  const sw = [["GUNMETAL GREY", C.grafite, "60%"], ["SAGE MIST", C.salvia, "30%"], ["LIME SHOCK", C.lima, "10%"]];
+  sw.forEach(([n, c, pc], i) => { const y = 1130 + i * 150; g.fillStyle = c; g.fillRect(70, y, 120, 120); g.strokeStyle = claro ? "rgba(44,47,51,.45)" : "rgba(185,196,180,.4)"; g.lineWidth = 2; g.strokeRect(70, y, 120, 120);
+    g.fillStyle = txt; g.font = "800 44px Inter, Arial, sans-serif"; g.fillText(n, 220, y + 58); g.fillStyle = sec; g.font = "600 34px Inter, Arial, sans-serif"; g.fillText(c.toUpperCase() + " · " + pc, 220, y + 104); });
+  // legenda: barra grafite translúcida, texto off-white, palavra-chave lima, filete lima
+  g.fillStyle = "rgba(28,30,33,.86)"; g.fillRect(70, 1660, 940, 110); g.fillStyle = C.lima; g.fillRect(70, 1764, 940, 6);
+  g.font = "italic 900 58px Inter, Arial Black, sans-serif"; g.fillStyle = C.branco; g.fillText("LEGENDA COM", 110, 1736); const wl = g.measureText("LEGENDA COM ").width; g.fillStyle = C.lima; g.fillText("DESTAQUE", 110 + wl, 1736);
+};
+</script>
+</body>
+</html>

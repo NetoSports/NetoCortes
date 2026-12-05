@@ -1,0 +1,82 @@
+{
+  "duracao": 54.54,
+  "falas": [
+    {
+      "id": "01",
+      "inicio": 0.0,
+      "fim": 4.365,
+      "tela": "Ele começou no banco. Voltou do intervalo e fez isso.",
+      "fala": "Ele começou no banco. Voltou do intervalo... e fez isso."
+    },
+    {
+      "id": "02",
+      "inicio": 4.485,
+      "fim": 9.64,
+      "tela": "Dia 24, Bernabéu. O PSV ganhava de 1 a 0, pênalti do Perišić.",
+      "fala": "Dia vinte e quatro, Bernabéu. O PSV ganhava de um a zero, pênalti do Périchitch."
+    },
+    {
+      "id": "03",
+      "inicio": 9.76,
+      "fim": 15.426,
+      "tela": "No intervalo, Mourinho mexe três vezes. Uma delas: Bellingham no lugar do Tchouaméni.",
+      "fala": "No intervalo, Mourinho mexe três vezes. Uma delas: Bélingam, no lugar do Tchuaméni."
+    },
+    {
+      "id": "04",
+      "inicio": 15.546,
+      "fim": 18.286,
+      "tela": "Cinco minutos depois, Valverde empata.",
+      "fala": "Cinco minutos depois, Valverde empata."
+    },
+    {
+      "id": "05",
+      "inicio": 18.406,
+      "fim": 23.421,
+      "tela": "Minuto 60. Kovar defende o chute do Güler. Defende o do Mbappé.",
+      "fala": "Minuto sessenta. Kóvar defende o chute do Guler. Defende o do Embapê."
+    },
+    {
+      "id": "06",
+      "inicio": 23.541,
+      "fim": 29.579,
+      "tela": "A sobra cai na entrada da área. Repara: ele não bate de primeira. Um toque só, pra levantar a bola.",
+      "fala": "A sobra cai na entrada da área. Repara: ele não bate de primeira. Um toque só, pra levantar a bola."
+    },
+    {
+      "id": "07",
+      "inicio": 29.699,
+      "fim": 34.296,
+      "tela": "E bate de trivela, de fora do pé direito, de uns 23 metros.",
+      "fala": "E bate de trivela, de fora do pé direito, de uns vinte e três metros."
+    },
+    {
+      "id": "08",
+      "inicio": 34.416,
+      "fim": 37.667,
+      "tela": "A bola cruza o goleiro e entra colada na trave.",
+      "fala": "A bola cruza o goleiro... e entra colada na trave."
+    },
+    {
+      "id": "09",
+      "inicio": 37.787,
+      "fim": 40.387,
+      "tela": "Depois do jogo: \"Não sei como eu fiz isso.\"",
+      "fala": "Depois do jogo: não sei como eu fiz isso."
+    },
+    {
+      "id": "10",
+      "inicio": 40.507,
+      "fim": 49.888,
+      "tela": "Aí virou atropelo. Mbappé fez dois, o 75º gol dele na Champions, e o Vini fechou com passe do próprio Bellingham. 5 a 1.",
+      "fala": "Aí virou atropelo. Embapê fez dois, o septuagésimo quinto gol dele na Champions, e o Vini fechou com passe do próprio Bélingam. Cinco a um."
+    },
+    {
+      "id": "11",
+      "inicio": 50.008,
+      "fim": 54.42,
+      "tela": "Foi o gol mais bonito dessa Champions? Comenta. E segue a Neto Sports.",
+      "fala": "Foi o gol mais bonito dessa Champions? Comenta. E segue a Neto Sports."
+    }
+  ]
+}

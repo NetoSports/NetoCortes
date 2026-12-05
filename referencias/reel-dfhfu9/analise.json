@@ -1,0 +1,378 @@
+{
+  "fonte": {
+    "link": "https://www.instagram.com/reel/DfhFU9qpAvr/",
+    "titulo": "Video by kickonomics_",
+    "autor": "Kickonomics",
+    "views": null,
+    "curtidas": 1487,
+    "comentarios": 5,
+    "publicado": "20261109"
+  },
+  "ficha": {
+    "duracao": 88.44,
+    "largura": 1080,
+    "altura": 1920,
+    "fps": 30.0,
+    "formato": "vertical"
+  },
+  "ritmo": {
+    "planos": 20,
+    "plano_medio_s": 4.42,
+    "plano_mediano_s": 3.3,
+    "cortes_por_minuto": 14.9,
+    "primeiro_corte_s": 1.0,
+    "planos_ate_3s": 3
+  },
+  "fala": {
+    "idioma": "en",
+    "palavras": 290,
+    "palavras_por_minuto": 235.0,
+    "cobertura": 0.84,
+    "primeira_palavra_s": 0.0,
+    "gancho_falado": "Nico Paz might be the smartest deal Real Madrid have ever made,"
+  },
+  "som": {
+    "volume_medio_db": -13.9,
+    "volume_sem_fala_db": -16.3,
+    "provavel_trilha": true
+  },
+  "planos": [
+    {
+      "de": 0.0,
+      "ate": 1.0,
+      "dur": 1.0,
+      "fala": "Nico Paz might be the"
+    },
+    {
+      "de": 1.03,
+      "ate": 1.1,
+      "dur": 0.07,
+      "fala": "the smartest"
+    },
+    {
+      "de": 1.1,
+      "ate": 7.67,
+      "dur": 6.57,
+      "fala": "smartest deal Real Madrid have ever made, and he doesn't even play for them. But Madrid have been pulling this trick for over a decade."
+    },
+    {
+      "de": 7.67,
+      "ate": 7.8,
+      "dur": 0.13,
+      "fala": ""
+    },
+    {
+      "de": 7.8,
+      "ate": 7.97,
+      "dur": 0.17,
+      "fala": ""
+    },
+    {
+      "de": 7.97,
+      "ate": 15.77,
+      "dur": 7.8,
+      "fala": "See, Madrid don't really sell their kids. They sell them with a string attached. Sell cheap, keep a buyback clause, and let someone else take the risk."
+    },
+    {
+      "de": 15.77,
+      "ate": 26.0,
+      "dur": 10.23,
+      "fala": "Carvajal went to Leverkusen for $5 million. A year later, Madrid pulled the string for $6 .5 million. Morado went to Juventus for $20 million, came back for $30 million, then left for Chelsea at more than double."
+    },
+    {
+      "de": 26.03,
+      "ate": 26.53,
+      "dur": 0.5,
+      "fala": "But here's the"
+    },
+    {
+      "de": 26.53,
+      "ate": 26.63,
+      "dur": 0.1,
+      "fala": "the twist."
+    },
+    {
+      "de": 26.63,
+      "ate": 29.77,
+      "dur": 3.14,
+      "fala": "twist. Nico Paz is the same trick, just bigger. Madrid"
+    },
+    {
+      "de": 29.77,
+      "ate": 40.7,
+      "dur": 10.93,
+      "fala": "sold him to Como for $6 million, then reportedly took another $60 this summer for the half they still own. So they've banked $66, and next summer for one window only, they can bring him home for $80."
+    },
+    {
+      "de": 40.7,
+      "ate": 40.93,
+      "dur": 0.23,
+      "fala": ""
+    },
+    {
+      "de": 40.93,
+      "ate": 41.27,
+      "dur": 0.34,
+      "fala": "And he's playing"
+    },
+    {
+      "de": 41.27,
+      "ate": 44.73,
+      "dur": 3.46,
+      "fala": "playing like it, five goals, five assists in his last five games."
+    },
+    {
+      "de": 44.73,
+      "ate": 56.23,
+      "dur": 11.5,
+      "fala": "You've probably seen the clip of what might be an AI Zidane copying Nico's move, touch for touch. But there's a problem. We ran him through our twin model against 10 ,000 seasons, and his closest match wasn't Zidane. It was Paulo"
+    },
+    {
+      "de": 56.27,
+      "ate": 56.37,
+      "dur": 0.1,
+      "fala": ""
+    },
+    {
+      "de": 56.37,
+      "ate": 61.6,
+      "dur": 5.23,
+      "fala": "Debala in his last season at Juventus. Another left -footed Argentine 10."
+    },
+    {
+      "de": 61.6,
+      "ate": 67.7,
+      "dur": 6.1,
+      "fala": "And back in 2016, Florentino Perez reportedly wanted Debala as Madrid's answer to Barcelona's Neymar."
+    },
+    {
+      "de": 67.7,
+      "ate": 74.5,
+      "dur": 6.8,
+      "fala": "It never happened. His Manchester United move fell through two. And the summer after that season, he left Juventus on a free."
+    },
+    {
+      "de": 74.5,
+      "ate": 88.44,
+      "dur": 13.94,
+      "fala": "So in 2027, Nico Paz gets one door. Zidane walked through it in 2001 for a world record fee. Debala never found it. So which one is he? Make sure you drop me a follow for more football stories."
+    }
+  ],
+  "falas": [
+    [
+      0.0,
+      3.16,
+      "Nico Paz might be the smartest deal Real Madrid have ever made,"
+    ],
+    [
+      3.42,
+      4.7,
+      "and he doesn't even play for them."
+    ],
+    [
+      5.26,
+      7.46,
+      "But Madrid have been pulling this trick for over a decade."
+    ],
+    [
+      8.04,
+      9.96,
+      "See, Madrid don't really sell their kids."
+    ],
+    [
+      10.14,
+      11.32,
+      "They sell them with a string attached."
+    ],
+    [
+      11.9,
+      13.74,
+      "Sell cheap, keep a buyback clause,"
+    ],
+    [
+      14.0,
+      15.44,
+      "and let someone else take the risk."
+    ],
+    [
+      15.86,
+      17.66,
+      "Carvajal went to Leverkusen for $5 million."
+    ],
+    [
+      18.02,
+      20.5,
+      "A year later, Madrid pulled the string for $6.5 million."
+    ],
+    [
+      20.86,
+      22.5,
+      "Morado went to Juventus for $20 million,"
+    ],
+    [
+      22.82,
+      23.66,
+      "came back for $30 million,"
+    ],
+    [
+      23.88,
+      25.46,
+      "then left for Chelsea at more than double."
+    ],
+    [
+      26.04,
+      26.82,
+      "But here's the twist."
+    ],
+    [
+      27.3,
+      29.38,
+      "Nico Paz is the same trick, just bigger."
+    ],
+    [
+      29.38,
+      31.78,
+      "Madrid sold him to Como for $6 million,"
+    ],
+    [
+      32.2,
+      34.18,
+      "then reportedly took another $60 this summer"
+    ],
+    [
+      34.18,
+      35.36,
+      "for the half they still own."
+    ],
+    [
+      35.72,
+      36.84,
+      "So they've banked $66,"
+    ],
+    [
+      37.32,
+      39.1,
+      "and next summer for one window only,"
+    ],
+    [
+      39.32,
+      40.48,
+      "they can bring him home for $80."
+    ],
+    [
+      40.94,
+      41.82,
+      "And he's playing like it,"
+    ],
+    [
+      41.98,
+      44.26,
+      "five goals, five assists in his last five games."
+    ],
+    [
+      44.78,
+      46.12,
+      "You've probably seen the clip"
+    ],
+    [
+      46.12,
+      47.56,
+      "of what might be an AI Zidane"
+    ],
+    [
+      47.56,
+      49.34,
+      "copying Nico's move, touch for touch."
+    ],
+    [
+      49.78,
+      50.7,
+      "But there's a problem."
+    ],
+    [
+      51.16,
+      53.52,
+      "We ran him through our twin model against 10,000 seasons,"
+    ],
+    [
+      53.86,
+      55.56,
+      "and his closest match wasn't Zidane."
+    ],
+    [
+      55.56,
+      59.16,
+      "It was Paulo Debala in his last season at Juventus."
+    ],
+    [
+      59.44,
+      61.2,
+      "Another left-footed Argentine 10."
+    ],
+    [
+      61.72,
+      63.68,
+      "And back in 2016, Florentino Perez"
+    ],
+    [
+      63.68,
+      66.14,
+      "reportedly wanted Debala as Madrid's answer"
+    ],
+    [
+      66.14,
+      67.3,
+      "to Barcelona's Neymar."
+    ],
+    [
+      67.76,
+      68.38,
+      "It never happened."
+    ],
+    [
+      68.8,
+      70.7,
+      "His Manchester United move fell through two."
+    ],
+    [
+      71.26,
+      72.56,
+      "And the summer after that season,"
+    ],
+    [
+      72.82,
+      74.32,
+      "he left Juventus on a free."
+    ],
+    [
+      74.86,
+      77.6,
+      "So in 2027, Nico Paz gets one door."
+    ],
+    [
+      78.1,
+      80.26,
+      "Zidane walked through it in 2001"
+    ],
+    [
+      80.26,
+      81.9,
+      "for a world record fee."
+    ],
+    [
+      82.44,
+      83.8,
+      "Debala never found it."
+    ],
+    [
+      84.16,
+      84.94,
+      "So which one is he?"
+    ],
+    [
+      84.94,
+      87.54,
+      "Make sure you drop me a follow for more football stories."
+    ]
+  ]
+}

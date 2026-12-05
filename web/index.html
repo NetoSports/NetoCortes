@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neto Cortes · estúdio</title>
+<meta name="theme-color" content="#191E28">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191E28'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23FF4D3D'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/web/app.css">
+</head>
+<body>
+<div class="topo-movel">
+  <a class="marca" href="#/"><span class="tally" aria-hidden="true"></span>Neto Cortes</a>
+  <button class="btn leve" id="abrir-menu" aria-label="Abrir o menu" aria-expanded="false" aria-controls="trilho"><span data-ico="menu"></span></button>
+</div>
+<div class="app">
+  <aside class="trilho" id="trilho" aria-label="Menu">
+    <a class="marca" href="#/"><span class="tally" aria-hidden="true"></span>Neto Cortes</a>
+    <a class="btn gravar criar" href="#/"><span data-ico="mais"></span>Novo vídeo</a>
+    <nav aria-label="Seções">
+      <a href="#/" data-rota="inicio"><span data-ico="casa"></span>Início</a>
+      <a href="#/lives" data-rota="projetos"><span data-ico="tesoura"></span>Cortes de live</a>
+      <a href="#/zero" data-rota="zero"><span data-ico="brilho"></span>Criar do zero</a>
+      <a href="#/referencias" data-rota="referencias"><span data-ico="alvo"></span>Referências</a>
+      <a href="#/tendencias" data-rota="tendencias"><span data-ico="tendencia"></span>Tendências</a>
+      <div class="nav-grupo">Acervo</div>
+      <a href="#/biblioteca" data-rota="biblioteca"><span data-ico="filme"></span>Biblioteca</a>
+      <a href="#/acervo" data-rota="acervo"><span data-ico="paleta"></span>Estilos de vídeo</a>
+      <div class="nav-grupo">Conta</div>
+      <a href="#/custos" data-rota="custos"><span data-ico="moeda"></span>Custos</a>
+      <a href="#/canais" data-rota="canais"><span data-ico="tv"></span>Canais</a>
+      <a href="#/sistema" data-rota="sistema"><span data-ico="engrenagem"></span>Sistema</a>
+    </nav>
+    <div class="fila" id="fila" aria-live="polite"></div>
+  </aside>
+  <main id="tela" tabindex="-1"></main>
+</div>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script src="/web/app.js"></script>
+</body>
+</html>

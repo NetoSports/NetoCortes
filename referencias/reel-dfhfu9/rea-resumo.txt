@@ -1,0 +1,48 @@
+video.mp4 | 88.433s 1080x1920 30.0fps
+Verdict: Mixed production: live action 53% + code / template render 24% + AI-generated video 15% + still image + pan/zoom 7% + 3D render 1%; overlays: animated sticker / GIF, styled text, text labels, static sticker, subtitles, title (composited in code / an editor); real material used: live footage (32.9s), live footage (own footage or a film / drama clip, confirm by looking) (14.1s); audio: voice + music 117.5BPM (to confirm, leaning stock library music) + 13 sound effects; packaging: 139 subtitle lines, styled text ×9, title ×2, text labels ×66, stickers / GIFs ×2, 10 sound effects land on text / sticker pops
+Confidence: 0.682
+VLM: No VLM; live action / AI / 3D are told apart from pixel statistics only, so confidence is limited. An agent that can see images: run rea-video review, look at each shot and merge with apply-review; otherwise configure a VLM: set GEMINI_API_KEY to use Gemini directly; for another multimodal model (GPT-4o, Doubao, Qwen-VL...), set REA_VLM_BASE_URL, REA_VLM_API_KEY and REA_VLM_MODEL. Then rerun with --vlm
+
+# 1    0.00-   1.00 cg_3d          0.41 (runner-up code_render 0.34) | material:rendered by the creator | overlays:huazi,subtitle,title | smooth_move  ← low confidence, review it
+# 2    1.00-   7.70 ai_video       0.70 (runner-up avatar 0.10) | material:AI-generated | overlays:huazi,subtitle,title | smooth_move  ← open question ①
+# 3    7.70-  15.77 live_action    0.47 (runner-up cg_3d 0.25) | material:the user's real material (own footage or a film / drama clip, confirm by looking) | overlays:label,subtitle,title | smooth_move  ← low confidence, review it | medium shot; moving camera; night / low-light ambient, no dedicated fill
+# 4   15.77-  20.77 code_render    0.50 (runner-up cg_3d 0.24) | material:rendered by the creator | overlays:- | static  ← low confidence, review it | 7 motion events, element crops shots/shot_004_elements.jpg
+# 5   20.77-  26.00 code_render    0.61 (runner-up cg_3d 0.21) | material:rendered by the creator | overlays:- | static | 7 motion events, element crops shots/shot_005_elements.jpg
+# 6   26.00-  26.53 live_action    0.51 (runner-up cg_3d 0.29) | material:the user's real material (own footage or a film / drama clip, confirm by looking) | overlays:subtitle | smooth_move  ← low confidence, review it | medium close-up; moving camera; soft frontal light (flat light)
+# 7   26.53-  29.77 live_action    0.77 (runner-up cg_3d 0.12) | material:the user's real material | overlays:label,subtitle | smooth_move | medium shot; moving camera; soft frontal light (flat light)
+# 8   29.77-  40.77 live_action    0.77 (runner-up ai_video 0.09) | material:the user's real material | overlays:huazi,label,subtitle,title | static | medium shot; fixed camera; three-quarter key + fill (standard set-up)
+# 9   40.77-  41.27 live_action    0.83 (runner-up ai_video 0.06) | material:the user's real material | overlays:huazi,label,subtitle | smooth_move | medium close-up; moving camera; three-quarter key + fill (standard set-up)
+#10   41.27-  44.73 live_action    0.88 (runner-up cg_3d 0.02) | material:the user's real material | overlays:subtitle | static_with_subject_motion | medium shot; fixed camera; soft frontal light (flat light)
+#11   44.73-  49.80 live_action    0.70 (runner-up ai_video 0.14) | material:the user's real material | overlays:label,subtitle | smooth_move | medium close-up; moving camera; night / low-light ambient, no dedicated fill
+#12   49.80-  56.20 code_render    0.76 (runner-up cg_3d 0.15) | material:rendered by the creator | overlays:animated_sticker | smooth_move | 0 motion events, element crops shots/shot_012_elements.jpg
+#13   56.20-  59.27 live_action    0.46 (runner-up ai_video 0.42) | material:the user's real material (own footage or a film / drama clip, confirm by looking) | overlays:animated_sticker,static_sticker,subtitle,title | static_with_subject_motion  ← low confidence, review it | medium close-up; fixed camera; soft frontal light (flat light)
+#14   59.27-  61.67 live_action    0.44 (runner-up ai_video 0.44) | material:the user's real material (own footage or a film / drama clip, confirm by looking) | overlays:subtitle,title | static_with_subject_motion  ← low confidence, review it | medium shot; fixed camera; soft frontal light (flat light)
+#15   61.67-  67.70 still_motion   0.84 (runner-up ai_video 0.11) | material:to confirm | overlays:subtitle,title | planar_zoom_pan
+#16   67.70-  74.50 ai_video       0.63 (runner-up cg_3d 0.15) | material:AI-generated | overlays:subtitle | static  ← open question ②
+#17   74.50-  82.53 live_action    0.73 (runner-up ai_video 0.12) | material:the user's real material | overlays:huazi,subtitle | static | medium close-up; fixed camera
+#18   82.53-  84.10 live_action    0.66 (runner-up ai_video 0.14) | material:the user's real material | overlays:huazi,subtitle,title | static | medium close-up; fixed camera
+#19   84.10-  88.43 code_render    0.88 (runner-up ai_video 0.03) | material:rendered by the creator | overlays:- | static | 2 motion events, element crops shots/shot_019_elements.jpg
+open question ①: AI or live action, to confirm: no 24fps-source duplicate frames and no AIGC / generator label, so the AI call rests on a clean picture with little sensor noise; live footage downloaded from a platform or re-compressed looks the same, needs an image reader
+open question ②: AI, 24p camera footage or film / TV footage, to confirm: only frame-rate evidence (a 24fps source, which films and TV share) and no AIGC label, needs an image reader
+
+Framing: shot size medium shot 60%, medium close-up 40%; subject is a face (shot size from face height)
+Camera: fixed camera (tripod / mount / on the desk) 63%, moving camera (gimbal / handheld pan) 37%; typical move push-in
+Lighting: soft frontal light (flat light). Key light frontal (from the camera side; both sides of the subject about equally bright), at subject height; lighting ratio about 1.2:1 (0.3 stops); soft light (wide lit-to-shadow ramp); colour temperature warm (about 3000–4000K); background slightly soft
+Grade: natural (close to the original colours); normal saturation, normal contrast, normal blacks, overall cool
+Editing: 12.2 cuts per minute, 4.27s average live-action shot; 6 camera set-up(s) / location(s); 1 jump cut(s) and 2 punch-in(s) within the same set-up; inserts (screenshots / screen recordings / cards / stock) take 47%; 57% of cuts land in pauses of the speech
+Format: talking head (face as subject 51%, objects / hands as subject 49%, handheld 37%)
+
+Voice: True (0.531) | Music: True 117.5BPM Fmajor | SFX: 16 | beat-synced: False
+Sound sources: Video type: live footage (location sound + music added in post) → voice: human recording; music: stock library music (leaning, to confirm); SFX: location sound
+Stems: stems/original.wav (original) stems/vocals.wav (voice) stems/music.wav (music)
+
+Packaging: 139 subtitle lines (bottom/middle/top, up to 2 rows): white text, line height 3.6%; entrance: hard in×51, fade in×18, scale pop×13, type-on×12, slide in×8; keywords change colour as they are spoken
+Packaging: styled text ×9 (large size, blue fill, multi-colour / gradient, tilted, pop-in entrance, yellow fill, thick outline): "uber", "POKER", "DISK:THEIRS", "N27/28", "BUY-BACK C80M", "10" …
+Packaging: title ×2: "MADRID'SLEDGER", "MADRID'SLEDGER"
+Packaging: text label ×66 (3 of them follow an object): "POKER", "2024", "0000010105", "SOLDIOCOMO", "0W0001010S", "SOLDIOCOMO" …
+Packaging: counter ×4: "407", "1907", "0.39 0.23 1.65", "0.23 1.65 2.03"
+Packaging: Stickers / GIFs: animated sticker / GIF ×1, static sticker / image ×1
+Packaging: SFX hits on: subtitle in ×5, text label in ×4, cut ×1, styled text in ×1
+Packaging: Placed by spoken line ×14 (with new wording they follow the line, not the old second): text label "NEVER FOUND IT" → 0.0s into "never found it.", on "neverfoundit", styled text "uber" → 0.0s into "thesmartestdeal", counter "407" → 0.0s into "have" …
+Packaging: 2 persistent layers (unchanged across cuts: lay each on once for its span, not per shot): title "MADRID'SLEDGER" 29.5–85.1s (2 spans), animated sticker / GIF 49.9–59.2s
+Packaging files: packaging/subtitles.srt packaging/overlays.ass packaging/timeline.json

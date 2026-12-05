@@ -1,0 +1,17 @@
+[
+  {
+    "quando": "2026-12-04T12:10:11",
+    "tipo": "claude",
+    "descricao": "3 vídeos 04/12: Yuri, Flamengo, Grêmio x Mirassol",
+    "modelo": "claude-opus-5-5",
+    "tokens": {
+      "input": 206,
+      "output": 95950,
+      "cache_read": 20219829,
+      "cache_write": 595526
+    },
+    "usd": 8.9414,
+    "origem": "sessao",
+    "chamadas": 95
+  }
+]

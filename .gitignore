@@ -1,0 +1,46 @@
+# Backup do código e do trabalho escrito do estúdio. Mídia pesada e segredos ficam de fora.
+.env
+.env.*
+!.env.exemplo
+.claude/settings.local.json
+node_modules/
+cache/
+tendencias/
+fontes/
+sons/
+__pycache__/
+*.pyc
+terceiros/
+.programas/
+reels/
+projetos/
+
+# vídeos do zero: fica o roteiro, o filme.json, a página, as fontes de fatos, textos, créditos e capas;
+# sai a mídia (vídeos, áudio, quadros, fotos, filmagens) e as cópias do kit
+filmes/**/saida/*
+!filmes/**/saida/*.srt
+filmes/**/quadros/
+filmes/**/material/
+filmes/**/gol-real/
+filmes/**/a1/
+filmes/**/a2/
+filmes/**/fotos/
+filmes/**/recortes/
+filmes/**/fontes/
+filmes/**/narracao/*.wav
+filmes/**/capas/_*
+filmes/_teste-kit/
+
+# mídia em qualquer lugar
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.wav
+*.m4a
+
+# referências: fica a análise e a receita; sai o vídeo, os quadros e as imagens
+referencias/**/quadros/
+referencias/**/rea/
+referencias/**/*.jpg
+**/paleta-ref/

@@ -1,0 +1,10 @@
+{
+  "nome": "Cornflower · Harbor · Fuchsia",
+  "fonte": "https://www.instagram.com/reel/DgiipFGBZ4b/ (3ª paleta, @quanovaai)",
+  "base":     {"nome": "Cornflower Gloss", "hex": "#6E9BE8", "rgb": [110, 155, 232], "peso": 0.60},
+  "apoio":    {"nome": "Harbor Navy",      "hex": "#17213F", "rgb": [23, 33, 63],    "peso": 0.30},
+  "destaque": {"nome": "Fuchsia Riot",     "hex": "#FF2A9C", "rgb": [255, 42, 156],  "peso": 0.10},
+  "texto_sobre_base": "#17213F",
+  "texto_sobre_apoio": "#F4F6FB",
+  "regra": "fúcsia nunca direto sobre o azul (1,2:1): sempre em placa navy ou como placa própria"
+}

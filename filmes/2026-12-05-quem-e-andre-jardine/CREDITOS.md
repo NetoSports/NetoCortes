@@ -1,0 +1,8 @@
+- Escudos: internacional, gremio, sao-paulo, botafogo — Fonte dos escudos: football-logos.cc (uso editorial; marcas dos clubes).
+- Escudos: tigres-uanl, cruz-azul, monterrey, fc-juarez, atletico-de-san-luis, brazil-national-team, argentina-national-team, spain-national-team — Fonte dos escudos: football-logos.cc (uso editorial; marcas dos clubes).
+- Escudos: shabab-al-ahli — Fonte dos escudos: football-logos.cc (uso editorial; marcas dos clubes).
+- Escudos: club-america, flamengo — Fonte dos escudos: football-logos.cc (uso editorial; marcas dos clubes).
+- Imagem do gol do Malcom (final olímpica de Tóquio, 07/08/2021): transmissão do SporTV, via canal RTI Esporte no YouTube (https://youtu.be/APGT0j-KHaE). Trecho curto, sem o áudio original, com crédito na tela.
+- Fotos do Jardine (São Paulo, Grêmio, Seleção, San Luis, América, Shabab) e do Bap: enviadas pelo usuário. Autores: a preencher.
+- Capa B e plano das falas 04/43: arte do Jardine com o casaco do Flamengo (montagem divulgada pela TNT Sports). Não é foto oficial.
+- Narração: ElevenLabs, voz "Will" (gratuita).

@@ -1,0 +1,54 @@
+{
+  "duracao": 54.107,
+  "falas": [
+    {
+      "id": "01",
+      "inicio": 0.0,
+      "fim": 4.412,
+      "tela": "O Yuri Alberto quer sair do Corinthians. E sem o Corinthians receber nada.",
+      "fala": "O Yuri Alberto quer sair do Corinthians. E sem o Corinthians receber nada."
+    },
+    {
+      "id": "02",
+      "inicio": 4.532,
+      "fim": 10.894,
+      "tela": "O atacante entrou na Justiça do Trabalho pedindo a rescisão do contrato, que vai até julho de 2030.",
+      "fala": "O atacante entrou na Justiça do Trabalho pedindo a rescisão do contrato, que vai até julho de dois mil e trinta."
+    },
+    {
+      "id": "03",
+      "inicio": 11.014,
+      "fim": 20.766,
+      "tela": "O motivo: atrasos. Segundo a CNN, o clube não pagou o salário de outubro, 4 meses de direito de imagem, férias e premiações.",
+      "fala": "O motivo: atrasos. Segundo a CNN, o clube não pagou o salário de outubro, quatro meses de direito de imagem, férias e premiações."
+    },
+    {
+      "id": "04",
+      "inicio": 20.886,
+      "fim": 32.357,
+      "tela": "A lei permite pedir a rescisão com 2 meses de atraso. Se a Justiça aceitar, ele sai de graça. E o Corinthians pedia 115 milhões de reais por metade dos direitos dele.",
+      "fala": "A lei permite pedir a rescisão com dois meses de atraso. Se a Justiça aceitar, ele sai de graça. E o Corinthians pedia cento e quinze milhões de reais por metade dos direitos dele."
+    },
+    {
+      "id": "05",
+      "inicio": 32.477,
+      "fim": 39.907,
+      "tela": "Por enquanto, a juíza não deu a liminar. A audiência de conciliação deve ser entre 11 e 15 de dezembro.",
+      "fala": "Por enquanto, a juíza não deu a liminar. A audiência de conciliação deve ser entre onze e quinze de dezembro."
+    },
+    {
+      "id": "06",
+      "inicio": 40.027,
+      "fim": 49.641,
+      "tela": "O presidente Osmar Stabile diz que ainda dá pra fazer acordo. E o Yuri foi o artilheiro do time em 2026: são 87 gols pelo clube.",
+      "fala": "O presidente Osmar Stabile diz que ainda dá pra fazer acordo. E o Yuri foi o artilheiro do time em dois mil e vinte e seis: são oitenta e sete gols pelo clube."
+    },
+    {
+      "id": "07",
+      "inicio": 49.761,
+      "fim": 53.987,
+      "tela": "Fica ou sai? Comenta. E segue o 433.",
+      "fala": "Fica ou sai? Comenta. E segue o quatro três três."
+    }
+  ]
+}

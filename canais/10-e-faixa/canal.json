@@ -1,0 +1,35 @@
+{
+  "nome": "10 E FAIXA",
+  "arroba": "@10efaixacortes",
+  "destaque": "#C8FF1A",
+  "alerta": "#D63A2F",
+  "formato": "os-dois",
+  "enquadrar": "faixa",
+  "legenda": "destaque",
+  "chamada": "sobreposta",
+  "texto_chamada": "SE INSCREVE",
+  "bipar": true,
+  "hashtags": [
+    "#futebol",
+    "#10efaixa"
+  ],
+  "nicho": "futebol: cortes de lives, reações e resenha",
+  "pronuncia": {
+    "10 E FAIXA": "dez e faixa"
+  },
+  "plataformas": [
+    "youtube-shorts",
+    "tiktok",
+    "reels",
+    "youtube"
+  ],
+  "paleta": {
+    "base": "#2C2F33",
+    "apoio": "#B9C4B4",
+    "destaque": "#C8FF1A",
+    "regra": "60/30/10"
+  },
+  "marca": "marca/10-e-faixa",
+  "logo": "marca/10-e-faixa/logo.png",
+  "fundo": "marca/10-e-faixa/fundo-cetim.mp4"
+}

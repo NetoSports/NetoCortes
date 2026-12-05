@@ -1,0 +1,25 @@
+[
+  {
+    "quando": "2026-12-05T12:19:50",
+    "tipo": "elevenlabs",
+    "descricao": "narração (44 frases, velocidade 1.1)",
+    "modelo": "eleven_multilingual_v2",
+    "caracteres": 4299,
+    "usd": 0.7816
+  },
+  {
+    "quando": "2026-12-05T13:12:37",
+    "tipo": "claude",
+    "descricao": "Quem é André Jardine (YouTube 5 min, 433 DOSSIÊ)",
+    "modelo": "claude-opus-5-5",
+    "tokens": {
+      "input": 166,
+      "output": 89945,
+      "cache_read": 18669952,
+      "cache_write": 315676
+    },
+    "usd": 7.1119,
+    "origem": "sessao",
+    "chamadas": 71
+  }
+]

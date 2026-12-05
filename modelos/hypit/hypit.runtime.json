@@ -1,0 +1,34 @@
+{
+  "format": "hypit.runtime-local@1",
+  "dataRoot": ".hypit/runtimes/local",
+  "credentials": {
+    "local": {
+      "use": "@hypit/credential-store-local"
+    }
+  },
+  "endpoints": {
+    "hypihub.default": {
+      "use": "@hypit/provider-hypihub",
+      "config": {
+        "baseUrl": "https://hypit.ai",
+        "apiKey": {
+          "store": "local",
+          "key": "hypihub.oauth"
+        }
+      }
+    },
+    "media.local": {
+      "use": "@hypit/media-local"
+    },
+    "html.local": {
+      "use": "@hypit/provider-html-local",
+      "config": {
+        "browserVersion": "152.0.7928.2",
+        "browserCacheDirectory": "F:/NetoCortes/.programas/hypit-chrome"
+      }
+    },
+    "image.opencv.local": {
+      "use": "@hypit/provider-image-opencv-local"
+    }
+  }
+}

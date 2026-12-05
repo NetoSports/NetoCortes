@@ -1,0 +1,25 @@
+[
+  {
+    "quando": "2026-12-05T19:34:47",
+    "tipo": "elevenlabs",
+    "descricao": "narração (11 frases, velocidade 1.1)",
+    "modelo": "eleven_multilingual_v2",
+    "caracteres": 150,
+    "usd": 0.0273
+  },
+  {
+    "quando": "2026-12-05T19:46:06",
+    "tipo": "claude",
+    "descricao": "trabalho no chat do Claude Code",
+    "modelo": "claude-opus-5-5",
+    "tokens": {
+      "input": 200,
+      "output": 42301,
+      "cache_read": 19349726,
+      "cache_write": 97128
+    },
+    "usd": 5.2024,
+    "origem": "sessao",
+    "chamadas": 90
+  }
+]

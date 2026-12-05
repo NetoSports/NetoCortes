@@ -1,0 +1,33 @@
+{
+  "nome": "O CLÁSSICO 433",
+  "arroba": "@oclassico.433",
+  "destaque": "#C8FF1F",
+  "alerta": "#D63A2F",
+  "formato": "os-dois",
+  "enquadrar": "faixa",
+  "legenda": "destaque",
+  "chamada": "sobreposta",
+  "texto_chamada": "SE INSCREVE",
+  "bipar": true,
+  "hashtags": [
+    "#futebol",
+    "#oclassico433"
+  ],
+  "nicho": "futebol: cortes de lives, reações e resenha",
+  "pronuncia": {
+    "433": "quatro três três"
+  },
+  "plataformas": [
+    "youtube-shorts",
+    "tiktok",
+    "reels",
+    "youtube"
+  ],
+  "paleta": {
+    "base": "#1E2227",
+    "apoio": "#B5AFA6",
+    "destaque": "#C8FF1F",
+    "regra": "60/30/10"
+  },
+  "marca": "marca/433"
+}

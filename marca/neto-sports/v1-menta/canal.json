@@ -1,0 +1,29 @@
+{
+  "nome": "NETO SPORTS",
+  "arroba": "@neto.sports.br",
+  "destaque": "#1FE6A0",
+  "alerta": "#D63A2F",
+  "formato": "vertical",
+  "enquadrar": "faixa",
+  "legenda": "destaque",
+  "chamada": "sobreposta",
+  "texto_chamada": "PEÇA A SUA",
+  "bipar": true,
+  "hashtags": [
+    "#netosports",
+    "#camisasdefutebol"
+  ],
+  "nicho": "loja de camisas de futebol: lançamentos, pronta entrega, clubes europeus",
+  "paleta": {
+    "base": "#2A3346",
+    "apoio": "#E9E2D3",
+    "destaque": "#1FE6A0",
+    "regra": "60/30/10"
+  },
+  "marca": "marca/neto-sports",
+  "plataformas": [
+    "reels",
+    "tiktok",
+    "youtube-shorts"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "nome": "nome-do-video",
+  "marca": "433",
+  "programa": "433 ANÁLISE",
+  "marcaWipe": "433",
+  "minuto": "",
+  "versoes": [{"nome": "nome-do-video", "q": ""}],
+  "imagens": {},
+  "creditos": {},
+  "texto": {"trocas": [], "destaque": [], "apoio": [], "ancoras": {}},
+  "placar": null,
+  "cortes": [],
+  "flashes": [],
+  "cenas": [
+    {"de": 0, "ate": 999, "tipo": "cartao", "fundo": "cetim", "itens": [
+      {"txt": "TÍTULO", "y": 640, "fonte": "titulo", "cor": "texto", "em": 0.2}
+    ]}
+  ],
+  "filmagem": [],
+  "sequencias": {},
+  "desenhos": [],
+  "cta": null,
+  "som": {"bpm": 120, "gols": [], "efeitos": []},
+  "capas": []
+}

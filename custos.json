@@ -1,0 +1,32 @@
+[
+  {
+    "quando": "2026-12-01T12:08:41",
+    "tipo": "claude",
+    "descricao": "trabalho no chat do Claude Code",
+    "modelo": "claude-opus-5-5",
+    "tokens": {
+      "input": 26,
+      "output": 5386,
+      "cache_read": 3811151,
+      "cache_write": 306978
+    },
+    "usd": 2.4049,
+    "origem": "sessao",
+    "chamadas": 12
+  },
+  {
+    "quando": "2026-12-01T12:41:18",
+    "tipo": "claude",
+    "descricao": "trabalho no chat do Claude Code",
+    "modelo": "claude-opus-5-5",
+    "tokens": {
+      "input": 72,
+      "output": 14559,
+      "cache_read": 11353706,
+      "cache_write": 325374
+    },
+    "usd": 4.1891,
+    "origem": "sessao",
+    "chamadas": 33
+  }
+]

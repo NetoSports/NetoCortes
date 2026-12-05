@@ -1,0 +1,23 @@
+{
+  "env": {
+    "LEMO_OPUSCAR_HOME": "F:/NetoCortes/terceiros/lemo-opuscar",
+    "PLAYWRIGHT_BROWSERS_PATH": "F:/NetoCortes/.programas/ms-playwright",
+    "REA_VIDEO_HOME": "F:/NetoCortes/.programas/rea-dados",
+    "REA_VIDEO_MODELS": "F:/NetoCortes/.programas/rea-dados/modelos",
+    "PYTHONUTF8": "1",
+    "HYPIT_STATE_HOME": "F:/NetoCortes/.programas/hypit-estado",
+    "SOCCERDATA_DIR": "F:/NetoCortes/.programas/soccerdata",
+    "PIP_CACHE_DIR": "F:/NetoCortes/.programas/pip-cache"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node:*)",
+      "Bash(npx:*)",
+      "Bash(sh:*)",
+      "Bash(ffmpeg:*)",
+      "Bash(ffprobe:*)",
+      "Bash(py:*)",
+      "Bash(cd:*)"
+    ]
+  }
+}

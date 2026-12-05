@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>O chapéu do Nico Paz na Juventus</title>
+<style>
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-600-normal.woff2) format("woff2"); font-weight: 600; unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF, U+25A0-25FF; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-ext-600-normal.woff2) format("woff2"); font-weight: 600; unicode-range: U+0100-024F; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-700-normal.woff2) format("woff2"); font-weight: 700; unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF, U+25A0-25FF; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-ext-700-normal.woff2) format("woff2"); font-weight: 700; unicode-range: U+0100-024F; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-800-italic.woff2) format("woff2"); font-weight: 800; font-style: italic; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-ext-800-italic.woff2) format("woff2"); font-weight: 800; font-style: italic; unicode-range: U+0100-024F; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-900-italic.woff2) format("woff2"); font-weight: 900; font-style: italic; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "BC"; src: url(fontes/barlow-condensed-latin-ext-900-italic.woff2) format("woff2"); font-weight: 900; font-style: italic; unicode-range: U+0100-024F; }
+  @font-face { font-family: "IN"; src: url(fontes/inter-latin-900-normal.woff2) format("woff2"); font-weight: 900; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "IN"; src: url(fontes/inter-latin-ext-900-normal.woff2) format("woff2"); font-weight: 900; unicode-range: U+0100-024F; }
+  @font-face { font-family: "BA"; src: url(fontes/barlow-latin-500-normal.woff2) format("woff2"); font-weight: 500; unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "BA"; src: url(fontes/barlow-latin-700-normal.woff2) format("woff2"); font-weight: 700; unicode-range: U+0000-00FF, U+2000-206F; }
+  html, body { margin: 0; background: #161A35; overflow: hidden; }
+  canvas { display: block; }
+</style>
+<script src="tema.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+"use strict";
+// O chapéu do Nico Paz na Juventus · versão NETO SPORTS (navy/marfim/menta) da análise feita pra 433
+// cada quadro é função pura de t
+const W = window.innerWidth || 1080, H = window.innerHeight || 1920;
+const S = W / 1080;
+const cv = document.getElementById("c"); cv.width = W; cv.height = H;
+const g = cv.getContext("2d");
+const OFF = document.createElement("canvas"); OFF.width = W; OFF.height = H; const o = OFF.getContext("2d");
+
+const COR = TNS.COR;
+const LIMA = COR.lima, TIT = COR.titanio, SL = COR.slate, SLE = COR.slateEsc, BR = COR.branco;
+const CARD = "rgba(14,17,36,.92)";
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, x) => a + (b - a) * x;
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = (x, s = 1.7) => x <= 0 ? 0 : 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
+function rnd(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function lin(t, ks) { // [[t, v]] interpolação linear
+  if (t <= ks[0][0]) return ks[0][1];
+  for (let i = 1; i < ks.length; i++) if (t <= ks[i][0]) return lerp(ks[i - 1][1], ks[i][1], seg(t, ks[i - 1][0], ks[i][0]));
+  return ks[ks.length - 1][1];
+}
+const bez = (a, b, c, x) => (1 - x) * (1 - x) * a + 2 * (1 - x) * x * b + x * x * c;
+
+let T, A, L, LEG, ESC_COMO, ESC_JUVE, RETRATO, MAOS;
+const LIMPO = location.search.includes("limpo"); // sem legenda/etiquetas (quadros de capa)
+
+function carrega(src) { return new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error(src)); i.src = src; }); }
+const MAX = { como: 510, seriea: 360, torcida: 570, tv: 150 };
+const CACHE = new Map();
+function quadroReal(cam, n) {
+  n = Math.max(1, Math.min(MAX[cam], Math.round(n)));
+  const k = cam + n; if (CACHE.has(k)) return CACHE.get(k);
+  const p = carrega(`gol-real/${cam}/${String(n).padStart(4, "0")}.jpg`);
+  CACHE.set(k, p); if (CACHE.size > 200) CACHE.delete(CACHE.keys().next().value);
+  return p;
+}
+
+// cortes de cena (definidos pelas âncoras depois de carregar)
+let C = {};
+(async () => {
+  T = await fetch("timeline.json").then(r => r.json()); A = T.ancoras; L = A.linhas; LEG = T.legendas;
+  window.DUR = A.dur;
+  const fim = id => L[id][1], ini = id => L[id][0], meio = (a, b) => (fim(a) + ini(b)) / 2;
+  C = { c1: meio("01", "02"), c2: meio("02", "03"), c3: meio("03", "04"), c4: meio("04", "05"), c5: meio("05", "06"),
+        c6: meio("06", "07"), c7: meio("07", "08"), c8: meio("08", "09"), c9: meio("09", "10"), c10: meio("10", "11") };
+  ESC_COMO = await carrega("material/escudo-como.png"); ESC_JUVE = await carrega("material/escudo-juventus.png");
+  RETRATO = await carrega("recortes/nico-palmas.png");
+  MAOS = TNS.duotone(await carrega("recortes/nico-maos.png"));
+  for (const f of ['600 40px "BC"', '700 40px "BC"', 'italic 800 40px "BC"', 'italic 900 40px "BC"', '900 40px "IN"', '500 30px "BA"', '700 30px "BA"'])
+    await document.fonts.load(f, "AÇÃÉ ÁÍÕ 0123 ×");
+  await quadroReal("como", 84);
+  window.READY = true;
+})();
+
+// ================================================================== desenho de análise
+function marcador(c, pts, prog, cor, w = 10, tracejado = false, ponta = true) {
+  if (prog <= 0) return;
+  const r = rnd(pts.length * 13), P2 = pts.map((p, i) => [p[0] + (i && i < pts.length - 1 ? (r() - .5) * 4 : 0), p[1] + (i && i < pts.length - 1 ? (r() - .5) * 4 : 0)]);
+  let tot = 0; const ds = [0]; for (let i = 1; i < P2.length; i++) { tot += Math.hypot(P2[i][0] - P2[i - 1][0], P2[i][1] - P2[i - 1][1]); ds.push(tot); }
+  const alvo = tot * clamp(prog), parc = [P2[0]];
+  for (let i = 1; i < P2.length; i++) { if (ds[i] <= alvo) parc.push(P2[i]); else { const x = (alvo - ds[i - 1]) / (ds[i] - ds[i - 1]); parc.push([lerp(P2[i - 1][0], P2[i][0], x), lerp(P2[i - 1][1], P2[i][1], x)]); break; } }
+  const traca = (lw, st, blur) => { c.beginPath(); parc.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.lineWidth = lw; c.strokeStyle = st; c.shadowBlur = blur; c.shadowColor = cor; c.stroke(); c.shadowBlur = 0; };
+  c.save(); c.lineCap = "round"; c.lineJoin = "round"; c.setLineDash(tracejado ? [w * 2.2, w * 1.6] : []);
+  traca(w + 6, "rgba(14,17,36,.6)", 0); traca(w, cor, 16); traca(w * .26, "rgba(255,255,255,.8)", 0);
+  c.setLineDash([]);
+  if (ponta && prog > .9) {
+    const a = parc[parc.length - 2] || parc[0], b = parc[parc.length - 1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), s = back(seg(prog, .9, 1)) * w * 2.6;
+    c.translate(b[0], b[1]); c.rotate(ang);
+    c.beginPath(); c.moveTo(s * .9, 0); c.lineTo(-s * .6, s * .65); c.lineTo(-s * .6, -s * .65); c.closePath();
+    c.fillStyle = "rgba(14,17,36,.6)"; c.fill(); c.scale(.8, .8); c.fillStyle = cor; c.fill();
+  }
+  c.restore();
+}
+function curva(a, b, ctl, n = 24) { const p = []; for (let i = 0; i <= n; i++) { const x = i / n; p.push([bez(a[0], ctl[0], b[0], x), bez(a[1], ctl[1], b[1], x)]); } return p; }
+function anel(c, x, y, r, prog, cor, t, achat = .36) { // anel no chão (achatado) ou círculo (achat = 1)
+  if (prog <= 0) return;
+  c.save(); c.lineCap = "round";
+  const arco = (lw, st, blur) => { c.strokeStyle = st; c.lineWidth = lw; c.shadowColor = cor; c.shadowBlur = blur; c.beginPath(); c.ellipse(x, y, r, r * achat, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(prog)); c.stroke(); };
+  arco(13, "rgba(14,17,36,.55)", 0); arco(7, cor, 16);
+  c.shadowBlur = 0; c.setLineDash([14, 12]); c.lineDashOffset = -t * 60; c.lineWidth = 3; c.globalAlpha *= .8 * clamp(prog * 2 - 1);
+  c.beginPath(); c.ellipse(x, y, r * 1.3, r * achat * 1.3, 0, 0, 7); c.stroke();
+  c.restore();
+}
+function mancha(c, cx, cy, rx, ry, prog, cor = TIT) { // área marcada (titânio)
+  if (prog <= 0) return;
+  c.save(); const a0 = c.globalAlpha; c.globalAlpha = a0 * .38 * clamp(prog); c.fillStyle = SLE; c.beginPath(); c.ellipse(cx, cy, rx * eo(prog), ry * eo(prog), 0, 0, 7); c.fill();
+  c.globalAlpha = a0 * clamp(prog); c.setLineDash([16, 10]); c.strokeStyle = "rgba(14,17,36,.6)"; c.lineWidth = 10; c.stroke(); c.strokeStyle = cor; c.lineWidth = 5; c.stroke(); c.restore();
+}
+function etiqueta(c, x, y, txt, sub, cor, prog) {
+  if (prog <= 0) return;
+  c.save(); c.font = '900 46px "IN"'; const w1 = c.measureText(txt).width; c.font = '700 26px "BC"'; c.letterSpacing = "2px"; const w2 = sub ? c.measureText(sub).width : 0;
+  const w = Math.max(w1, w2) + 56, h = sub ? 106 : 72, rev = eo(clamp(prog / .6));
+  c.beginPath(); c.rect(x, y, w * rev, h); c.clip();
+  c.fillStyle = CARD; c.fillRect(x, y, w, h); c.fillStyle = cor; c.fillRect(x, y, 10, h);
+  c.letterSpacing = "0px"; c.fillStyle = BR; c.font = '900 46px "IN"'; c.textBaseline = "top"; c.fillText(txt, x + 30, y + 13);
+  if (sub) { c.fillStyle = TIT; c.font = '700 26px "BC"'; c.letterSpacing = "2px"; c.fillText(sub, x + 30, y + 68); }
+  c.restore();
+}
+function tag(c, x, y, txt, prog, cor = TIT) { // rótulo pequeno preso a um jogador
+  if (prog <= 0) return;
+  c.save(); c.globalAlpha *= clamp(prog * 2); c.font = 'italic 800 40px "BC"'; c.textAlign = "center";
+  const tw = c.measureText(txt).width + 26;
+  c.fillStyle = CARD; c.fillRect(x - tw / 2, y - 36, tw, 48); c.fillStyle = cor; c.fillRect(x - tw / 2, y + 8, tw * eo(prog), 5);
+  c.fillStyle = BR; c.fillText(txt, x, y); c.restore();
+}
+function texto(txt, x, y, font, cor, prog, al = "left") {
+  if (prog <= 0) return; g.save(); g.font = font; g.textAlign = al; g.textBaseline = "alphabetic";
+  const w = g.measureText(txt).width, x0 = al === "center" ? x - w / 2 : al === "right" ? x - w : x;
+  g.beginPath(); g.rect(x0 - 10, y - 400, (w + 20) * eo(clamp(prog)), 520); g.clip(); g.fillStyle = cor; g.fillText(txt, x, y); g.restore();
+}
+function carimbo(x, y, txt, font, fundo, cor, prog, rot = -.04, padX = 36, h = 150) { // placa que entra com mola
+  const s = back(prog); if (s <= 0) return;
+  g.save(); g.translate(x, y); g.scale(s, s); g.rotate(rot); g.font = font; const w = g.measureText(txt).width + padX * 2;
+  g.fillStyle = fundo; g.fillRect(-w / 2, -h / 2, w, h); g.fillStyle = cor === SLE ? LIMA : cor; if (fundo !== LIMA) g.fillRect(-w / 2, h / 2 - 10, w, 10);
+  g.fillStyle = cor; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, 0, 6); g.restore();
+}
+
+// ================================================================== estado da imagem real por tempo
+function estado(t) {
+  // {cam, f, congela (t0|null), modo, z, fx, fy}
+  const s = { cam: "como", f: 1, congela: null, modo: "AO VIVO", z: 1, fx: 540, fy: 960, credito: "@COMOFOOTBALL (OFICIAL)" };
+  if (t < C.c1) { // gancho: congelado no chapéu (quadro 84), solta em "Depois"
+    const solta = A.h_depois - .05;
+    s.cam = "seriea"; s.credito = "@SERIEA (OFICIAL)";
+    if (t < solta) { s.f = 84; s.congela = -0.4; s.modo = "ANÁLISE"; }
+    else { s.f = lerp(84, 160, seg(t, solta, C.c1)); s.modo = "AO VIVO"; }
+    const zz = t < solta ? 1.08 : lerp(1.08, 1.0, eo(seg(t, solta, solta + .5)));
+    s.z = zz * (1 + .05 * (1 - seg(t, A.h_devia, A.h_devia + .3)) * (t >= A.h_devia ? 1 : 0)); s.fx = lerp(480, 540, seg(t, solta, solta + .5)); s.fy = lerp(820, 960, seg(t, solta, solta + .5));
+    return s;
+  }
+  if (t >= C.c3 && t < C.c4) { // falta, da arquibancada
+    s.cam = "torcida"; s.credito = "@YARIGAONE · ARQUIBANCADA";
+    const fz = A.f_area - .2;
+    if (t < fz) { s.f = lerp(60, 170, seg(t, C.c3, fz)); }
+    else if (t < A.f_bate + .4) { s.f = 170; s.congela = fz; s.modo = "ANÁLISE"; s.z = lerp(1, 1.06, eo(seg(t, fz, fz + .4))); s.fx = 560; s.fy = 900; }
+    else { s.f = lerp(170, 222, seg(t, A.f_bate + .4, C.c4)); s.modo = "AO VIVO"; s.z = lerp(1.06, 1, eo(seg(t, A.f_bate + .4, A.f_bate + .8))); s.fx = 560; s.fy = 900; }
+    return s;
+  }
+  if (t >= C.c4 && t < C.c5) { // TV, no primeiro pau
+    s.cam = "tv"; s.credito = "@SPORHRT (HRT)";
+    if (t < A.l_mas) { s.f = lerp(70, 102, seg(t, C.c4, A.l_mas)); s.modo = "REPLAY"; }
+    else if (t < A.l_1) { s.f = 102; s.congela = A.l_mas; s.modo = "ANÁLISE"; }
+    else { s.f = lerp(102, 130, seg(t, A.l_1, C.c5)); s.modo = "AO VIVO"; }
+    return s;
+  }
+  if (t >= C.c6 && t < C.c7) { // o lance do 3º gol: chapéu
+    s.cam = "como";
+    const m80 = A.c_80;
+    if (t < m80) { s.f = lerp(1, 30, seg(t, C.c6, m80)); s.modo = "AO VIVO"; }
+    else if (t < A.c_nico) { s.f = 30; s.congela = m80; s.modo = "ANÁLISE"; }
+    else if (t < A.c_marcador) { s.f = lerp(30, 54, seg(t, A.c_nico, A.c_marcador)); s.modo = "REPLAY"; }
+    else if (t < A.c_levanta) { s.f = lerp(54, 66, seg(t, A.c_marcador, A.c_levanta)); s.modo = "REPLAY"; }
+    else if (t < A.c_cima - .1) { s.f = 66; s.congela = A.c_levanta; s.modo = "ANÁLISE"; s.z = 1.1; s.fx = 520; s.fy = 820; }
+    else { s.f = lerp(66, 126, seg(t, A.c_cima - .1, C.c7)); s.modo = "REPLAY"; s.z = lerp(1.1, 1, eo(seg(t, A.c_cima - .1, A.c_cima + .4))); s.fx = 520; s.fy = lerp(820, 900, seg(t, A.c_cima - .1, C.c7)); }
+    return s;
+  }
+  if (t >= C.c7 && t < C.c8) { // outro ângulo: a bola não cai, cabeçada
+    s.cam = "seriea"; s.credito = "@SERIEA (OFICIAL)";
+    if (t < A.a_chao) { s.f = lerp(84, 116, seg(t, C.c7, A.a_chao)); s.modo = "REPLAY"; }
+    else if (t < A.a_espera) { s.f = 116; s.congela = A.a_chao; s.modo = "ANÁLISE"; }
+    else if (t < A.a_ajeita) { s.f = lerp(116, 156, seg(t, A.a_espera, A.a_ajeita)); s.modo = "REPLAY"; }
+    else if (t < A.a_douv - .15) { s.f = 156; s.congela = A.a_ajeita; s.modo = "ANÁLISE"; s.z = 1.08; s.fx = 560; s.fy = 700; }
+    else { s.f = lerp(156, 205, seg(t, A.a_douv - .15, C.c8)); s.modo = "REPLAY"; s.z = lerp(1.08, 1, eo(seg(t, A.a_douv - .15, A.a_douv + .3))); s.fx = 560; s.fy = 700; }
+    return s;
+  }
+  // o voleio do Douvikas
+  s.cam = "como"; s.modo = "AO VIVO";
+  s.f = lin(t, [[C.c8, 236], [A.g_quicar, 252], [A.g_canhota, 345], [A.g_canto, 440], [A.g_3, 485], [C.c9, 505]]);
+  return s;
+}
+
+async function desenhaReal(t, s) {
+  const f0 = Math.floor(s.f), fr = s.f - f0;
+  const [i0, i1] = await Promise.all([quadroReal(s.cam, f0), fr > .05 ? quadroReal(s.cam, f0 + 1) : null]);
+  const k = s.congela !== null ? 1 + .035 * (1 - eo(seg(t, s.congela, s.congela + .35))) + .012 * seg(t, s.congela, s.congela + 3) : 1;
+  o.setTransform(S, 0, 0, S, 0, 0);
+  if (s.cam === "tv") { // TV 16:9 num painel quadrado sobre a textura
+    o.clearRect(0, 0, 1080, 1920);
+    TNS.fundo(o, t, "cetim");
+    const X0 = 40, Y0 = 470, LADO = 1000, SX = 850, SY = 40;
+    o.save(); o.fillStyle = "rgba(0,0,0,.45)"; o.fillRect(X0 + 14, Y0 + 18, LADO, LADO); o.restore();
+    o.save(); o.beginPath(); o.rect(X0, Y0, LADO, LADO); o.clip();
+    o.translate(X0 + LADO / 2, Y0 + LADO / 2); o.scale(k, k); o.translate(-(X0 + LADO / 2), -(Y0 + LADO / 2));
+    o.translate(X0 - SX, Y0 - SY);
+    o.filter = "saturate(.9) contrast(1.05)"; o.drawImage(i0, 0, 0, 1920, 1080);
+    if (i1) { o.globalAlpha = fr; o.drawImage(i1, 0, 0, 1920, 1080); o.globalAlpha = 1; }
+    o.filter = "none";
+    analise(o, t, s);
+    o.restore();
+    o.strokeStyle = TIT; o.lineWidth = 3; o.strokeRect(X0, Y0, LADO, LADO);
+    o.fillStyle = TIT; o.font = '700 28px "BC"'; o.letterSpacing = "4px"; o.fillText("REPLAY DA TV · 45+1'", X0, Y0 - 18); o.letterSpacing = "0px";
+  } else {
+    o.fillStyle = SL; o.fillRect(0, 0, 1080, 1920);
+    o.save(); o.translate(540, 960); o.scale(s.z * k, s.z * k); o.translate(-s.fx, -s.fy);
+    o.filter = s.cam === "torcida" ? "saturate(.95) contrast(1.08)" : "saturate(.95) contrast(1.04) brightness(.97)";
+    o.drawImage(i0, 0, 0, 1080, 1920);
+    if (i1) { o.globalAlpha = fr; o.drawImage(i1, 0, 0, 1080, 1920); o.globalAlpha = 1; }
+    o.filter = "none";
+    analise(o, t, s);
+    o.restore();
+  }
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  if (s.congela !== null) g.filter = "saturate(.6) brightness(.95) contrast(1.06)";
+  g.drawImage(OFF, 0, 0); g.filter = "none";
+  if (s.congela !== null) { g.fillStyle = "rgba(22,26,53,.16)"; g.fillRect(0, 0, W, H); }
+  g.restore(); g.setTransform(S, 0, 0, S, 0, 0);
+  // holofote no Nico nas congeladas
+  const foco = focoDe(t, s);
+  if (foco) { g.save(); g.globalAlpha = foco.a; g.fillStyle = "rgba(14,17,36,.55)"; g.beginPath(); g.rect(0, 0, 1080, 1920); g.moveTo(foco.x + foco.rx, foco.y); g.ellipse(foco.x, foco.y, foco.rx, foco.ry, 0, 0, Math.PI * 2); g.fill("evenodd"); g.restore(); }
+  if (!LIMPO) etiquetasReal(t, s);
+  if (s.congela !== null) { const fl = 1 - seg(t, s.congela, s.congela + .1); if (fl > 0) { g.fillStyle = `rgba(245,244,250,${.5 * fl})`; g.fillRect(0, 0, 1080, 1920); } }
+  if (!LIMPO) relogio(t, s);
+  if (!LIMPO) { g.save(); g.font = '700 24px "BC"'; g.letterSpacing = "2px"; g.fillStyle = "rgba(245,244,250,.82)"; g.textAlign = "left";
+  g.fillText("IMAGEM: " + s.credito, 50, 252); g.restore(); }
+}
+function tela(s, x, y) { return { x: 540 + (x - s.fx) * s.z, y: 960 + (y - s.fy) * s.z }; }
+function focoDe(t, s) {
+  if (t < C.c1 && s.congela !== null) { const p = tela(s, 420, 720); return { x: p.x, y: p.y, rx: 470, ry: 640, a: eo(seg(t, -.3, 0)) }; }
+  if (s.cam === "como" && t >= C.c6 && s.congela === A.c_levanta) { const p = tela(s, 520, 760); return { x: p.x, y: p.y, rx: 360, ry: 560, a: eo(seg(t, A.c_levanta + .05, A.c_levanta + .35)) }; }
+  return null;
+}
+function analise(c, t, s) {
+  // coordenadas do quadro de origem (vertical 1080x1920; TV 1920x1080), sob o mesmo zoom/punch da imagem
+  if (t < C.c1 && s.congela !== null) { // gancho, quadro 84 do @comofootball
+    const sai = 1 - seg(t, A.h_depois - .2, A.h_depois); c.save(); c.globalAlpha = sai;
+    anel(c, 240, 700, 250, eo(seg(t, -.4, .25)), LIMA, t, 1);
+    anel(c, 561, 404, 62, eo(seg(t, .4, .8)), TIT, t, 1);
+    marcador(c, curva([330, 1060], [500, 470], [380, 560]), eo(seg(t, .6, 1.4)), TIT, 7, true);
+    tag(c, 561, 305, "A BOLA", seg(t, 1.0, 1.4), TIT);
+    tag(c, 790, 450, "MARCADOR", seg(t, 1.4, 1.8), TIT);
+    c.restore();
+  }
+  if (s.cam === "torcida" && s.congela !== null || (s.cam === "torcida" && t >= A.f_bate && t < A.f_bate + .7)) {
+    const sai = 1 - seg(t, A.f_bate + .4, A.f_bate + .65); c.save(); c.globalAlpha = sai;
+    mancha(c, 520, 800, 440, 150, eo(seg(t, A.f_area, A.f_area + .5)));
+    if (t < A.f_bate + .1) marcador(c, curva([150, 1080], [560, 760], [300, 700]), eo(seg(t, A.f_cruz - .3, A.f_cruz + .4)) * (1 - seg(t, A.f_bate - .1, A.f_bate + .1)), TIT, 8, true);
+    anel(c, 545, 1060, 100, eo(seg(t, A.f_area - .2, A.f_area + .3)), LIMA, t);
+    marcador(c, curva([130, 1090], [1010, 615], [600, 760]), eo(seg(t, A.f_bate - .4, A.f_bate + .15)), LIMA, 10, false);
+    c.restore();
+  }
+  if (s.cam === "tv" && t >= A.l_mas && t < A.l_1 + .3) { // bola junto ao primeiro pau (TV 1920x1080)
+    c.save(); c.globalAlpha = 1 - seg(t, A.l_1, A.l_1 + .3);
+    anel(c, 1372, 410, 48, eo(seg(t, A.l_mas + .05, A.l_mas + .45)), LIMA, t, 1);
+    tag(c, 1586, 360, "VICARIO", seg(t, A.l_mas + .3, A.l_mas + .6), TIT);
+    c.restore();
+  }
+  if (s.cam === "como" && t >= C.c6 && t < C.c7) {
+    if (s.congela === A.c_80) { anel(c, 507, 1240, 110, eo(seg(t, A.c_80 + .05, A.c_80 + .45)), LIMA, t); tag(c, 507, 760, "NICO PAZ", seg(t, A.c_80 + .2, A.c_80 + .5), LIMA); }
+    if (s.congela === A.c_levanta || (t >= A.c_cima - .1 && t < A.c_cima + .3)) {
+      const sai = 1 - seg(t, A.c_cima - .1, A.c_cima + .3); c.save(); c.globalAlpha = sai;
+      anel(c, 617, 1045, 100, eo(seg(t, A.c_levanta + .05, A.c_levanta + .45)), LIMA, t);
+      anel(c, 353, 1131, 90, eo(seg(t, A.c_levanta + .25, A.c_levanta + .6)), TIT, t);
+      tag(c, 300, 545, "MARCADOR", seg(t, A.c_levanta + .4, A.c_levanta + .7), TIT);
+      marcador(c, curva([600, 690], [545, 110], [470, 330]), eo(seg(t, A.c_levanta + .5, A.c_levanta + 1.2)), LIMA, 10, true);
+      c.restore();
+    }
+  }
+  if (s.cam === "seriea") {
+    if (s.congela === A.a_chao || (t >= A.a_espera && t < A.a_espera + .3)) {
+      c.save(); c.globalAlpha = 1 - seg(t, A.a_espera, A.a_espera + .3);
+      anel(c, 521, 266, 50, eo(seg(t, A.a_chao + .05, A.a_chao + .4)), LIMA, t, 1);
+      marcador(c, [[521, 330], [521, 1560]], eo(seg(t, A.a_chao + .2, A.a_chao + .7)), TIT, 6, true, false);
+      const x = back(seg(t, A.a_chao + .6, A.a_chao + .9));
+      if (x > 0) { c.save(); c.translate(521, 1590); c.scale(x, x); c.strokeStyle = TIT; c.lineWidth = 9; c.lineCap = "round"; c.beginPath(); c.moveTo(-34, -34); c.lineTo(34, 34); c.moveTo(34, -34); c.lineTo(-34, 34); c.stroke(); c.restore(); }
+      anel(c, 347, 1530, 95, eo(seg(t, A.a_chao + .1, A.a_chao + .5)), LIMA, t);
+      c.restore();
+    }
+    if (s.congela === A.a_ajeita || (t >= A.a_douv - .15 && t < A.a_douv + .2)) {
+      c.save(); c.globalAlpha = 1 - seg(t, A.a_douv - .15, A.a_douv + .2);
+      anel(c, 520, 330, 140, eo(seg(t, A.a_ajeita + .05, A.a_ajeita + .45)), LIMA, t, 1);
+      marcador(c, curva([600, 250], [1010, 980], [900, 420]), eo(seg(t, A.a_cabeca, A.a_cabeca + .6)), LIMA, 10, false);
+      c.restore();
+    }
+  }
+}
+function etiquetasReal(t, s) {
+  if (t < C.c1 && s.congela !== null) { g.globalAlpha = 1 - seg(t, A.h_depois - .2, A.h_depois); etiqueta(g, 60, 300, "NICO PAZ", "COMO × JUVENTUS · 80' · O CHAPÉU", LIMA, seg(t, -.3, .35)); g.globalAlpha = 1; }
+  if (s.cam === "torcida") {
+    if (t < A.f_area) etiqueta(g, 60, 300, "45+1'", "ACRÉSCIMOS · FALTA PELA DIREITA", TIT, seg(t, A.f_acresc, A.f_acresc + .5) * (1 - seg(t, A.f_area - .3, A.f_area - .1)));
+    if (t >= A.f_area && t < A.f_bate) etiqueta(g, 60, 300, "ÁREA CHEIA", "TODO MUNDO ESPERA O CRUZAMENTO", TIT, seg(t, A.f_area + .2, A.f_area + .7));
+    if (t >= A.f_bate - .3) etiqueta(g, 60, 300, "1º PAU", "QUASE SEM ÂNGULO", LIMA, seg(t, A.f_bate - .3, A.f_bate + .2));
+  }
+  if (s.cam === "tv") {
+    if (t >= A.l_mas && t < A.l_1) etiqueta(g, 60, 300, "JÁ TINHA PASSADO", "O VICARIO TIRA DEPOIS DA LINHA", LIMA, seg(t, A.l_passado - .2, A.l_passado + .3));
+    if (t >= A.l_1) carimbo(540, 1300, "GOOOL  45+1'", 'italic 900 120px "BC"', SLE, BR, seg(t, A.l_1 + .05, A.l_1 + .4));
+  }
+  if (s.cam === "como" && t >= C.c6 && t < C.c7) {
+    if (t >= A.c_80 - .1 && t < A.c_marcador) etiqueta(g, 60, 300, "MINUTO 80", "COMO 2 × 0 JUVENTUS", TIT, seg(t, A.c_80 - .1, A.c_80 + .4));
+    if (t >= A.c_levanta + .3) etiqueta(g, 60, 300, "CHAPÉU", "POR CIMA DO MARCADOR", LIMA, seg(t, A.c_levanta + .3, A.c_levanta + .8));
+  }
+  if (s.cam === "seriea") {
+    if (t < A.a_ajeita - .1) etiqueta(g, 60, 300, "NÃO TOCA O CHÃO", "OUTRO ÂNGULO", LIMA, seg(t, A.a_chao, A.a_chao + .5));
+    if (t >= A.a_ajeita) etiqueta(g, 60, 300, "DE CABEÇA", "PRO DOUVIKAS", LIMA, seg(t, A.a_ajeita + .1, A.a_ajeita + .6));
+  }
+  if (s.cam === "como" && t >= C.c8) {
+    if (t < A.g_3) etiqueta(g, 60, 300, "DOUVIKAS", "DEIXA QUICAR · CANHOTA", TIT, seg(t, A.g_quicar - .2, A.g_quicar + .3));
+    if (t >= A.g_3) carimbo(540, 1250, "GOOOL  80'", 'italic 900 130px "BC"', SLE, BR, seg(t, A.g_3 + .05, A.g_3 + .4));
+  }
+}
+function relogio(t, s) {
+  if (s.modo === "AO VIVO" && s.congela === null) return;
+  const txt = s.congela !== null ? "❚❚  CONGELADO" : "▶  REPLAY";
+  g.save(); g.font = '700 30px "BC"'; g.letterSpacing = "2px"; const w = g.measureText(txt).width + 36;
+  g.fillStyle = CARD; g.fillRect(50, 168, w, 50); g.fillStyle = s.congela !== null ? LIMA : BR; g.textBaseline = "middle"; g.fillText(txt, 68, 194); g.restore();
+}
+
+// ================================================================== embalagem (placar, selo, wipe)
+function placarDe(t) {
+  if (t < C.c1) return [2, 0, "80'"];
+  if (t < C.c2) return [3, 0, "FIM"];
+  if (t < C.c3) return [0, 0, "5'"];
+  if (t < C.c4) return [0, 0, "45+1'"];
+  if (t < C.c5) return t >= A.l_1 ? [1, 0, "45+1'"] : [0, 0, "45+1'"];
+  if (t < C.c6) return t >= A.d_douv ? [2, 0, "2ºT"] : [1, 0, "2ºT"];
+  if (t < C.c8) return [2, 0, "80'"];
+  if (t < C.c9) return t >= A.g_3 ? [3, 0, "80'"] : [2, 0, "80'"];
+  return [3, 0, "FIM"];
+}
+function placar(t) {
+  const [a, b, m] = placarDe(t);
+  g.save(); g.textBaseline = "middle";
+  g.fillStyle = SLE; g.fillRect(50, 60, 500, 92);
+  g.fillStyle = BR; g.font = '700 44px "BC"'; g.textAlign = "left"; g.fillText("COMO", 72, 108);
+  g.fillStyle = TIT; g.fillRect(200, 60, 128, 92);
+  const viradas = [A.l_1, A.d_douv, A.g_3];
+  let fl = 0; for (const v of viradas) fl = Math.max(fl, 1 - seg(t, v, v + .5) - (t < v ? 1 : 0));
+  g.fillStyle = SLE; g.font = 'italic 900 62px "BC"'; g.textAlign = "center"; g.fillText(`${a}–${b}`, 264, 110);
+  if (fl > 0) { g.fillStyle = `rgba(200,255,31,${fl * .85})`; g.fillRect(200, 60, 128, 92); }
+  g.fillStyle = BR; g.font = '700 44px "BC"'; g.fillText("JUVENTUS", 440, 108);
+  g.fillStyle = "rgba(14,17,36,.92)"; g.fillRect(550, 60, 120, 92); g.fillStyle = TIT; g.font = 'italic 800 42px "BC"'; g.fillText(m, 610, 110);
+  g.restore();
+}
+function selo(t, modo) {
+  g.save(); g.textBaseline = "middle";
+  g.fillStyle = SLE; g.fillRect(740, 60, 290, 58); g.fillStyle = LIMA; g.fillRect(740, 60, 12, 58);
+  g.fillStyle = BR; g.font = 'italic 900 46px "BC"'; g.textAlign = "left"; g.fillText("NETO SPORTS", 766, 91);
+  g.fillStyle = "rgba(14,17,36,.9)"; g.fillRect(740, 118, 290, 40);
+  if (modo === "AO VIVO") { g.fillStyle = BR; g.globalAlpha = .55 + .45 * Math.abs(Math.sin(t * 4)); g.beginPath(); g.arc(764, 138, 8, 0, 7); g.fill(); g.globalAlpha = 1; }
+  else { g.fillStyle = TIT; g.fillRect(756, 131, 14, 14); }
+  g.fillStyle = TIT; g.font = '700 30px "BC"'; g.letterSpacing = "4px"; g.fillText(modo, 784, 139);
+  g.restore();
+}
+function wipe(t, tc) {
+  const x = seg(t, tc - .17, tc + .17); if (x <= 0 || x >= 1) return;
+  const cx = lerp(-700, 1780, eio(x));
+  g.save(); g.translate(cx, 960); g.rotate(-.32);
+  g.fillStyle = SLE; g.fillRect(-330, -1400, 660, 2800); g.fillStyle = TIT; g.fillRect(-290, -1400, 580, 2800); g.fillStyle = LIMA; g.fillRect(-300, -1400, 14, 2800);
+  g.fillStyle = SLE; g.font = 'italic 900 120px "BC"'; g.textAlign = "center"; g.rotate(Math.PI / 2); g.fillText("NETO SPORTS", 0, 40);
+  g.restore();
+}
+
+// ================================================================== cartões (fundo com textura, nunca preto)
+function cenaPlacar(t) { // 02
+  TNS.fundo(g, t, "campo", { lima: [540, 860, 520, .12] });
+  texto("SERIE A · 13ª RODADA", 90, 330, '700 42px "BC"', TIT, seg(t, C.c1 + .05, C.c1 + .5));
+  texto("DOMINGO, 29/11 · SINIGAGLIA", 90, 384, '600 34px "BC"', "rgba(245,244,250,.7)", seg(t, C.c1 + .3, C.c1 + .8));
+  const a = seg(t, C.c1 + .1, C.c1 + .5), b = seg(t, A.p_juve - .1, A.p_juve + .3);
+  if (a > 0) { g.save(); g.globalAlpha = a; g.drawImage(ESC_COMO, 80, 470 + (1 - eo(a)) * 40, 250, 250); g.restore(); }
+  if (b > 0) { g.save(); g.globalAlpha = b; g.filter = "invert(1)"; g.drawImage(ESC_JUVE, 760, 480 + (1 - eo(b)) * 40, 230, 230); g.restore(); }
+  const s = back(seg(t, A.p_juve - .2, A.p_juve + .15));
+  if (s > 0) { g.save(); g.translate(545, 640); g.scale(s, s); g.font = 'italic 900 230px "BC"'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = LIMA; g.fillText("3 × 0", 0, 10); g.restore(); }
+  texto("COMO", 205, 830, 'italic 900 70px "BC"', BR, a, "center");
+  texto("JUVENTUS", 875, 830, 'italic 900 70px "BC"', BR, b, "center");
+  const pr = seg(t, A.p_nico - .1, A.p_nico + .4);
+  if (pr > 0) {
+    g.fillStyle = CARD; g.fillRect(90, 930, 900 * eo(pr), 270); g.fillStyle = TIT; g.fillRect(90, 930, 10, 270);
+    texto("NICO PAZ", 130, 1030, 'italic 900 110px "BC"', BR, pr);
+    texto("GOL  ·  45+1'", 130, 1100, '700 48px "BC"', TIT, seg(t, A.p_primeiro - .1, A.p_primeiro + .3));
+    texto("ASSISTÊNCIA  ·  80'", 130, 1166, '700 48px "BC"', TIT, seg(t, A.p_ultimo - .2, A.p_ultimo + .2));
+  }
+}
+function cenaVermelho(t) { // 03
+  TNS.fundo(g, t, "cetim");
+  texto("COMO × JUVENTUS · 1º TEMPO", 90, 330, '700 40px "BC"', TIT, seg(t, C.c2 + .05, C.c2 + .5));
+  texto("A JUVE AJUDOU", 90, 470, 'italic 900 120px "BC"', BR, seg(t, A.v_juve - .1, A.v_juve + .4));
+  // o cartão vermelho (cor real do cartão)
+  const c = back(seg(t, A.v_kolo - .2, A.v_kolo + .3));
+  if (c > 0) {
+    g.save(); g.translate(790, 820); g.rotate(.18 - .05 * Math.sin(t * 1.4)); g.scale(c, c);
+    g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(-118, -158, 250, 340);
+    g.fillStyle = "#D8262B"; g.fillRect(-130, -175, 250, 340); g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(-130, -175, 250, 60);
+    g.restore();
+  }
+  texto("KOLO MUANI", 90, 700, 'italic 900 118px "BC"', BR, seg(t, A.v_kolo - .1, A.v_kolo + .35));
+  texto("EXPULSO", 90, 820, 'italic 900 118px "BC"', LIMA, seg(t, A.v_expulso - .05, A.v_expulso + .3));
+  const m = back(seg(t, A.v_5 - .1, A.v_5 + .25));
+  if (m > 0) { g.save(); g.translate(260, 1080); g.scale(m, m); g.font = 'italic 900 300px "BC"'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = BR; g.fillText("5'", 0, 0); g.restore(); }
+  texto("VERMELHO DIRETO", 470, 1040, '700 46px "BC"', TIT, seg(t, A.v_5 + .1, A.v_5 + .5));
+  texto("TAPA NO ROSTO", 470, 1100, '700 46px "BC"', TIT, seg(t, A.v_tapa - .1, A.v_tapa + .3));
+  texto("DO ÁLEX VALLE", 470, 1160, '700 46px "BC"', TIT, seg(t, A.v_valle - .2, A.v_valle + .2));
+  const pr = seg(t, A.v_valle + .4, A.v_valle + .8);
+  if (pr > 0) { g.fillStyle = CARD; g.fillRect(90, 1240, 900 * eo(pr), 90); g.fillStyle = TIT; g.fillRect(90, 1240, 10, 90);
+    texto("JUVE COM 10 POR CERCA DE 85 MINUTOS", 124, 1300, '700 44px "BC"', BR, pr); }
+}
+function cenaSegundo(t) { // 06
+  TNS.fundo(g, t, "cetim", { lima: [540, 760, 480, .1] });
+  texto("2º TEMPO", 90, 330, '700 40px "BC"', TIT, seg(t, C.c5 + .05, C.c5 + .5));
+  texto("COMO 1 × 0 JUVENTUS", 90, 384, '600 34px "BC"', "rgba(245,244,250,.7)", seg(t, C.c5 + .2, C.c5 + .7));
+  const s = back(seg(t, A.d_douv - .1, A.d_douv + .25));
+  if (s > 0) { g.save(); g.translate(540, 720); g.scale(s, s); g.font = 'italic 900 330px "BC"'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = LIMA; g.fillText("2 × 0", 0, 0); g.restore(); }
+  texto("DOUVIKAS", 540, 1040, 'italic 900 150px "BC"', BR, seg(t, A.d_douv, A.d_douv + .4), "center");
+  texto("NO REBOTE, DEPOIS DE UM ESCANTEIO", 540, 1120, '700 44px "BC"', TIT, seg(t, A.d_rebote - .1, A.d_rebote + .4), "center");
+}
+function cenaTabela(t) { // 10
+  TNS.fundo(g, t, "campo");
+  texto("SERIE A · DEPOIS DA 13ª RODADA", 90, 330, '700 40px "BC"', TIT, seg(t, C.c9 + .05, C.c9 + .5));
+  texto("TABELA", 90, 470, 'italic 900 140px "BC"', BR, seg(t, C.c9 + .1, C.c9 + .5));
+  // faixa do G4
+  const g4 = seg(t, A.t_g4 - .1, A.t_g4 + .4);
+  const linha = (y, pos, nome, pts, cor, t0, img, real) => {
+    const pr = seg(t, t0, t0 + .45); if (pr <= 0) return;
+    g.fillStyle = CARD; g.fillRect(90, y, 900 * eo(pr), 150); g.fillStyle = cor; g.fillRect(90, y, 12, 150);
+    texto(pos, 130, y + 108, 'italic 900 96px "BC"', cor, pr);
+    if (img) { g.save(); g.globalAlpha = pr; if (!real) g.filter = "invert(1)"; g.drawImage(img, 250, y + 22, 106, 106); g.restore(); }
+    texto(nome, 380, y + 102, 'italic 900 84px "BC"', BR, seg(t, t0 + .1, t0 + .5));
+    texto(pts, 960, y + 104, 'italic 900 96px "BC"', cor, seg(t, t0 + .2, t0 + .6), "right");
+  };
+  linha(620, "", "COMO", "29", LIMA, A.t_como - .1, ESC_COMO, true);
+  linha(1000, "", "JUVENTUS", "21", TIT, A.t_juve - .1, ESC_JUVE, false);
+  // distância
+  const d = seg(t, A.t_8 - .1, A.t_8 + .5);
+  if (d > 0) {
+    g.save(); g.strokeStyle = TIT; g.lineWidth = 5; g.setLineDash([14, 10]);
+    g.beginPath(); g.moveTo(1010, 700); g.lineTo(1010, 700 + 380 * eo(d)); g.stroke(); g.restore();
+    carimbo(830, 880, "8 PONTOS", 'italic 900 80px "BC"', SLE, BR, seg(t, A.t_8 + .1, A.t_8 + .45), -.03, 30, 110);
+  }
+}
+function cenaFinal(t) { // 11
+  TNS.fundo(g, t, "malha", { lima: [700, 1180, 600, .13] });
+  const pf = seg(t, C.c10, C.c10 + .6);
+  if (pf > 0) { const h = 1100, w = RETRATO.width * h / RETRATO.height, zz = 1 + .03 * seg(t, C.c10, A.dur); g.save(); g.globalAlpha = pf;
+    g.translate(540, 1920); g.scale(zz, zz); g.filter = "saturate(.82) contrast(1.06)"; g.drawImage(RETRATO, -w / 2 + 30, -h + (1 - eo(pf)) * 60, w, h); g.filter = "none"; g.restore();
+    g.save(); const gr = g.createLinearGradient(0, 1560, 0, 1860); gr.addColorStop(0, "rgba(22,26,53,0)"); gr.addColorStop(1, "rgba(22,26,53,.95)"); g.fillStyle = gr; g.fillRect(0, 1560, 1080, 360); g.restore(); }
+  texto("FOTO ENVIADA PELO CANAL", 1040, 1890, '600 22px "BC"', "rgba(201,198,214,.6)", pf, "right");
+  const a22 = back(seg(t, A.x_22 - .1, A.x_22 + .25));
+  if (a22 > 0) { g.save(); g.translate(90, 400); g.scale(a22, a22); g.font = 'italic 900 260px "BC"'; g.textBaseline = "alphabetic"; g.fillStyle = BR; g.fillText("22", 0, 0); g.font = 'italic 900 90px "BC"'; g.fillStyle = TIT; g.fillText("ANOS", 250, 0); g.restore(); }
+  texto("FORMADO NO", 90, 510, 'italic 900 90px "BC"', BR, seg(t, A.x_real - .5, A.x_real - .1));
+  texto("REAL MADRID", 90, 610, 'italic 900 90px "BC"', BR, seg(t, A.x_real - .1, A.x_real + .3));
+  const pv = seg(t, A.x_vendeu - .1, A.x_vendeu + .4);
+  if (pv > 0) { g.fillStyle = CARD; g.fillRect(90, 650, 560 * eo(pv), 150); g.fillStyle = TIT; g.fillRect(90, 650, 10, 150);
+    texto("VENDIDO AO COMO · 2024", 124, 712, '700 44px "BC"', TIT, pv);
+    texto("COM DIREITO DE RECOMPRA", 124, 772, '700 44px "BC"', BR, seg(t, A.x_recomprar - .3, A.x_recomprar + .2)); }
+  const u = seg(t, A.x_usa - .1, A.x_usa + .3);
+  if (u > 0) {
+    g.save(); g.fillStyle = `rgba(14,17,36,${.85 * u})`; g.fillRect(0, 1330, 1080, 250); g.restore();
+    g.font = '900 100px "IN"'; const wu = g.measureText("USA ").width;
+    texto("USA", 70, 1445, '900 100px "IN"', LIMA, u);
+    texto("OU NÃO USA?", 70 + wu, 1445, '900 100px "IN"', BR, seg(t, A.x_usa + .4, A.x_usa + .8));
+    const c = back(seg(t, A.x_comenta - .05, A.x_comenta + .3));
+    if (c > 0) { g.save(); g.translate(300, 1528); g.scale(c, c); g.fillStyle = TIT; g.fillRect(-210, -46, 420, 84); g.fillStyle = SLE; g.font = 'italic 900 62px "BC"'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("COMENTA ↓", 0, 2); g.restore(); }
+  }
+  const k = back(seg(t, A.x_433 - .1, A.x_433 + .25));
+  if (k > 0) { g.save(); g.translate(540, 1650); g.scale(k, k); g.fillStyle = SLE; g.fillRect(-300, -44, 600, 82); g.fillStyle = LIMA; g.fillRect(-300, 30, 600, 8); g.fillStyle = BR; g.font = '700 44px "BA"'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SEGUE @neto.sports.br", 0, -4); g.restore(); }
+}
+
+// ================================================================== legenda (barra slate, texto off-white, palavra-chave lima, filete lima)
+function legenda(t, y = 1560) {
+  const b = LEG.find(x => t >= x.t0 - .02 && t < x.t1); if (!b) return;
+  g.save(); g.font = 'italic 900 70px "BC"'; g.textBaseline = "middle";
+  const ws = b.palavras.map(p => p.txt.toUpperCase()), larg = ws.map(w => g.measureText(w).width), esp = 18;
+  const tot = larg.reduce((a, x) => a + x, 0) + esp * (ws.length - 1), x0 = 540 - tot / 2;
+  const ent = eo(seg(t, b.t0 - .02, b.t0 + .12));
+  g.fillStyle = `rgba(22,26,53,${.84 * ent})`; g.fillRect(x0 - 34, y - 56, tot + 68, 112); g.fillStyle = LIMA; g.fillRect(x0 - 34, y + 52, (tot + 68) * ent, 5);
+  let x = x0;
+  b.palavras.forEach((p, i) => {
+    const dita = t >= p.t0 - .03, cor = p.cor === "lima" ? LIMA : BR;
+    g.fillStyle = dita ? cor : "rgba(245,244,250,.38)";
+    const pop = dita ? 1 + .1 * (1 - seg(t, p.t0, p.t0 + .14)) : 1;
+    g.save(); g.translate(x + larg[i] / 2, y); g.scale(pop, pop); g.textAlign = "center"; g.fillText(ws[i], 0, 4); g.restore();
+    x += larg[i] + esp;
+  });
+  g.restore();
+}
+
+// ================================================================== render
+function cenaDe(t) {
+  if (t < C.c1) return "real";
+  if (t < C.c2) return "placar";
+  if (t < C.c3) return "vermelho";
+  if (t < C.c5) return "real";
+  if (t < C.c6) return "segundo";
+  if (t < C.c9) return "real";
+  if (t < C.c10) return "tabela";
+  return "final";
+}
+window.render = async function (t) {
+  g.setTransform(S, 0, 0, S, 0, 0); g.filter = "none"; g.globalAlpha = 1;
+  const c = cenaDe(t);
+  let modo = "ANÁLISE";
+  if (c === "real") { const s = estado(t); await desenhaReal(t, s); modo = s.modo; }
+  else if (c === "placar") cenaPlacar(t);
+  else if (c === "vermelho") cenaVermelho(t);
+  else if (c === "segundo") cenaSegundo(t);
+  else if (c === "tabela") cenaTabela(t);
+  else cenaFinal(t);
+  g.setTransform(S, 0, 0, S, 0, 0);
+  if (c !== "final" && !LIMPO) { placar(t); selo(t, modo); }
+  if (!LIMPO) legenda(t, c === "real" ? 1640 : c === "final" ? 1760 : 1560);
+  for (const k of ["c1", "c2", "c3", "c5", "c6", "c9", "c10"]) wipe(t, C[k]);
+  // flash dos gols e do gancho
+  const fl = (x, d = .18) => 1 - seg(t, x, x + d) - (t < x ? 1 : 0);
+  const fg = Math.max(fl(A.l_1), fl(A.g_3), fl(A.h_devia, .14) * .6);
+  if (fg > 0) { g.fillStyle = `rgba(245,244,250,${.6 * fg})`; g.fillRect(0, 0, 1080, 1920); }
+  g.save(); g.globalAlpha = .05; const r = rnd(Math.floor(t * 30)); g.fillStyle = "#fff";
+  for (let i = 0; i < 220; i++) g.fillRect(r() * 1080, r() * 1920, 2, 2); g.restore();
+};
+</script>
+</body>
+</html>

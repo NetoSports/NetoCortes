@@ -1,0 +1,109 @@
+{
+  "fonte": {
+    "link": "https://www.instagram.com/reel/DgU8mC2hOfO/",
+    "titulo": "Video by _fut.stats",
+    "autor": "Fut Stats",
+    "views": null,
+    "curtidas": 295,
+    "comentarios": 1,
+    "publicado": "20261129"
+  },
+  "ficha": {
+    "duracao": 59.83,
+    "largura": 1080,
+    "altura": 1920,
+    "fps": 30.0,
+    "formato": "vertical"
+  },
+  "ritmo": {
+    "planos": 1,
+    "plano_medio_s": 59.83,
+    "plano_mediano_s": 59.83,
+    "cortes_por_minuto": 0.0,
+    "primeiro_corte_s": null,
+    "planos_ate_3s": 1
+  },
+  "fala": {
+    "idioma": "pt",
+    "palavras": 143,
+    "palavras_por_minuto": 173.0,
+    "cobertura": 0.83,
+    "primeira_palavra_s": 0.0,
+    "gancho_falado": "Fortaleza de volta a Serie A, com voiva dano banco!"
+  },
+  "som": {
+    "volume_medio_db": -23.0,
+    "volume_sem_fala_db": -26.9,
+    "provavel_trilha": true
+  },
+  "planos": [
+    {
+      "de": 0.0,
+      "ate": 59.83,
+      "dur": 59.83,
+      "fala": "Fortaleza de volta a Serie A, com voiva dano banco! É o técnico com mais jogos oficiais na história do clube, 313. De 2021 a 2025, 310 jogos. 145 vitórias, 77 empates e 88 derrotas. Ele ganhou 5 títulos, 3 searenses e 2 copas do Nordeste. Foi quarto na Serie A duas vezes, em 2021 e 2024. Foram 3 vagas na Libertadores e a final da Sul -Americana de 2023, perdida nos penaltes para LDU. Ele voltou em 10 de novembro com o time em 5º a uma rodada do fim da Serie B. Venceu o Villanova por 1 a 0 e o time fechou em quarto. No playoff, perdeu do Cristiúma por 1 a 0 fora e venceu por 2 a 0 no Castelão. 3 jogos, 2 vitórias, 1 derrota e o acesso. Qual foi o maior momento do Voivoda no Fortaleza?"
+    }
+  ],
+  "falas": [
+    [
+      0.0,
+      3.18,
+      "Fortaleza de volta a Serie A, com voiva dano banco!"
+    ],
+    [
+      3.66,
+      7.74,
+      "É o técnico com mais jogos oficiais na história do clube, 313."
+    ],
+    [
+      8.66,
+      12.26,
+      "De 2021 a 2025, 310 jogos."
+    ],
+    [
+      12.92,
+      17.02,
+      "145 vitórias, 77 empates e 88 derrotas."
+    ],
+    [
+      18.08,
+      22.3,
+      "Ele ganhou 5 títulos, 3 searenses e 2 copas do Nordeste."
+    ],
+    [
+      22.9,
+      27.48,
+      "Foi quarto na Serie A duas vezes, em 2021 e 2024."
+    ],
+    [
+      28.04,
+      34.7,
+      "Foram 3 vagas na Libertadores e a final da Sul-Americana de 2023, perdida nos penaltes para LDU."
+    ],
+    [
+      35.42,
+      40.36,
+      "Ele voltou em 10 de novembro com o time em 5º a uma rodada do fim da Serie B."
+    ],
+    [
+      40.94,
+      44.04,
+      "Venceu o Villanova por 1 a 0 e o time fechou em quarto."
+    ],
+    [
+      44.76,
+      49.68,
+      "No playoff, perdeu do Cristiúma por 1 a 0 fora e venceu por 2 a 0 no Castelão."
+    ],
+    [
+      50.28,
+      53.54,
+      "3 jogos, 2 vitórias, 1 derrota e o acesso."
+    ],
+    [
+      54.72,
+      57.7,
+      "Qual foi o maior momento do Voivoda no Fortaleza?"
+    ]
+  ]
+}

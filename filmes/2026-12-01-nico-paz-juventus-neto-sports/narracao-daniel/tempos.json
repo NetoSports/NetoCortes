@@ -1,0 +1,82 @@
+{
+  "duracao": 75.113,
+  "falas": [
+    {
+      "id": "01",
+      "inicio": 0.0,
+      "fim": 5.48,
+      "tela": "O Real Madrid ainda pode trazer esse argentino de volta. Depois de ontem, devia.",
+      "fala": "O Real Madrid ainda pode trazer esse argentino de volta. Depois de ontem... devia."
+    },
+    {
+      "id": "02",
+      "inicio": 5.6,
+      "fim": 10.708,
+      "tela": "Como 3, Juventus 0. Nico Paz fez o primeiro gol e deu o passe do último.",
+      "fala": "Cómo três, Juventus zero. Nico Páz fez o primeiro gol e deu o passe do último."
+    },
+    {
+      "id": "03",
+      "inicio": 10.828,
+      "fim": 18.352,
+      "tela": "E a Juve ajudou: Kolo Muani foi expulso aos 5 minutos, por um tapa no rosto do Álex Valle.",
+      "fala": "E a Juve ajudou: Kolo Muáni foi expulso aos cinco minutos, por um tapa no rosto do Álex Váie."
+    },
+    {
+      "id": "04",
+      "inicio": 18.472,
+      "fim": 26.877,
+      "tela": "Acréscimo do primeiro tempo. Falta pela direita, quase sem ângulo. A área inteira espera o cruzamento. Ele bate no primeiro pau.",
+      "fala": "Acréscimo do primeiro tempo. Falta pela direita, quase sem ângulo. A área inteira espera o cruzamento. Ele bate no primeiro pau."
+    },
+    {
+      "id": "05",
+      "inicio": 26.997,
+      "fim": 31.595,
+      "tela": "O Vicario tenta tirar, mas a bola já tinha passado. 1 a 0.",
+      "fala": "O Vicário tenta tirar, mas a bola já tinha passado. Um a zero."
+    },
+    {
+      "id": "06",
+      "inicio": 31.715,
+      "fim": 36.173,
+      "tela": "No segundo tempo, Douvikas aproveita um rebote e faz o segundo.",
+      "fala": "No segundo tempo, Duvíkas aproveita um rebote e faz o segundo."
+    },
+    {
+      "id": "07",
+      "inicio": 36.293,
+      "fim": 45.813,
+      "tela": "Aí vem o lance. Minuto 80. O Nico domina, e o marcador chega. Ele levanta a bola por cima da cabeça dele.",
+      "fala": "Aí vem o lance. Minuto oitenta. O Nico domina, e o marcador chega. Ele levanta a bola... por cima da cabeça dele."
+    },
+    {
+      "id": "08",
+      "inicio": 45.933,
+      "fim": 52.156,
+      "tela": "A bola não toca o chão. Ele corre, espera ela descer e ajeita de cabeça pro Douvikas.",
+      "fala": "A bola não toca o chão. Ele corre, espera ela descer, e ajeita de cabeça pro Duvíkas."
+    },
+    {
+      "id": "09",
+      "inicio": 52.276,
+      "fim": 57.524,
+      "tela": "Douvikas deixa quicar e bate de canhota, no canto. 3 a 0.",
+      "fala": "Duvíkas deixa quicar e bate de canhota, no canto. Três a zero."
+    },
+    {
+      "id": "10",
+      "inicio": 57.644,
+      "fim": 64.006,
+      "tela": "O Como chega a 29 pontos e entra no G4. A Juventus fica 8 pontos atrás.",
+      "fala": "O Cómo chega a vinte e nove pontos e entra no gê quatro. A Juventus fica oito pontos atrás."
+    },
+    {
+      "id": "11",
+      "inicio": 64.126,
+      "fim": 74.993,
+      "tela": "22 anos, formado no Real. O Madrid vendeu, mas guardou o direito de recomprar. Usa ou não usa? Comenta. E segue o 433.",
+      "fala": "Vinte e dois anos, formado no Real. O Madrid vendeu, mas guardou o direito de recomprar. Usa ou não usa? Comenta. E segue o quatro três três."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+ "velocidade": 1.1,
+ "pausa": 0.12,
+ "falas": [
+  {
+   "id": "01",
+   "tela": "O Real Madrid ainda pode trazer esse argentino de volta. Depois do último domingo, devia.",
+   "fala": "O Real Madrid ainda pode trazer esse argentino de volta. Depois do último domingo... devia."
+  },
+  {
+   "id": "02",
+   "tela": "Como 3, Juventus 0. Nico Paz fez o primeiro gol e deu o passe do último.",
+   "fala": "Cómo três, Juventus zero. Nico Páz fez o primeiro gol e deu o passe do último."
+  },
+  {
+   "id": "03",
+   "tela": "E a Juve ajudou: Kolo Muani foi expulso aos 5 minutos, por um tapa no rosto do Álex Valle.",
+   "fala": "E a Juve ajudou: Kolo Muáni foi expulso aos cinco minutos, por um tapa no rosto do Álex Váie."
+  },
+  {
+   "id": "04",
+   "tela": "Acréscimo do primeiro tempo. Falta pela direita, quase sem ângulo. A área inteira espera o cruzamento. Ele bate no primeiro pau.",
+   "fala": "Acréscimo do primeiro tempo. Falta pela direita, quase sem ângulo. A área inteira espera o cruzamento. Ele bate no primeiro pau."
+  },
+  {
+   "id": "05",
+   "tela": "O Vicario tenta tirar, mas a bola já tinha passado. 1 a 0.",
+   "fala": "O Vicário tenta tirar, mas a bola já tinha passado. Um a zero."
+  },
+  {
+   "id": "06",
+   "tela": "No segundo tempo, Douvikas aproveita um rebote e faz o segundo.",
+   "fala": "No segundo tempo, Duvíkas aproveita um rebote e faz o segundo."
+  },
+  {
+   "id": "07",
+   "tela": "Aí vem o lance. Minuto 80. O Nico domina, e o marcador chega. Ele levanta a bola por cima da cabeça dele.",
+   "fala": "Aí vem o lance. Minuto oitenta. O Nico domina, e o marcador chega. Ele levanta a bola... por cima da cabeça dele."
+  },
+  {
+   "id": "08",
+   "tela": "A bola não toca o chão. Ele corre, espera ela descer e ajeita de cabeça pro Douvikas.",
+   "fala": "A bola não toca o chão. Ele corre, espera ela descer, e ajeita de cabeça pro Duvíkas."
+  },
+  {
+   "id": "09",
+   "tela": "Douvikas deixa quicar e bate de canhota, no canto. 3 a 0.",
+   "fala": "Duvíkas deixa quicar e bate de canhota, no canto. Três a zero."
+  },
+  {
+   "id": "10",
+   "tela": "Com isso, o Como chegou a 29 pontos. A Juventus ficou 8 pontos fora da Champions.",
+   "fala": "Com isso, o Cómo chegou a vinte e nove pontos. A Juventus ficou oito pontos fora da Champions."
+  },
+  {
+   "id": "11",
+   "tela": "22 anos, formado no Real. O Madrid vendeu, mas guardou o direito de recomprar. Usa ou não usa? Comenta. E segue a Neto Sports.",
+   "fala": "Vinte e dois anos, formado no Real. O Madrid vendeu, mas guardou o direito de recomprar. Usa ou não usa? Comenta. E segue a Neto Sports."
+  }
+ ],
+ "voz": "0YziWIrqiRTHCxeg1lyc"
+}

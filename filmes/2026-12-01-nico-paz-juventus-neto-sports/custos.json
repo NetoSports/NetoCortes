@@ -1,0 +1,18 @@
+[
+  {
+    "quando": "2026-12-01T12:35:13",
+    "tipo": "elevenlabs",
+    "descricao": "narração (11 frases, velocidade 1.1)",
+    "modelo": "eleven_multilingual_v2",
+    "caracteres": 136,
+    "usd": 0.0247
+  },
+  {
+    "quando": "2026-12-05T19:34:42",
+    "tipo": "elevenlabs",
+    "descricao": "narração (11 frases, velocidade 1.1)",
+    "modelo": "eleven_multilingual_v2",
+    "caracteres": 185,
+    "usd": 0.0336
+  }
+]

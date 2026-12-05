@@ -1,0 +1,313 @@
+{
+  "duracao": 301.331,
+  "falas": [
+    {
+      "id": "01",
+      "inicio": 0.0,
+      "fim": 6.409,
+      "tela": "Fevereiro de 2019. O São Paulo cai na primeira fase da Libertadores e tira esse técnico do cargo.",
+      "fala": "Fevereiro de dois mil e dezenove. O São Paulo cai na primeira fase da Libertadores e tira esse técnico do cargo."
+    },
+    {
+      "id": "02",
+      "inicio": 6.759,
+      "fim": 9.359,
+      "tela": "Dois anos depois, ele é campeão olímpico.",
+      "fala": "Dois anos depois, ele é campeão olímpico."
+    },
+    {
+      "id": "03",
+      "inicio": 9.709,
+      "fim": 14.539,
+      "tela": "Três anos depois, vira o técnico mais vitorioso da história do América do México.",
+      "fala": "Três anos depois, vira o técnico mais vitorioso da história do América do México."
+    },
+    {
+      "id": "04",
+      "inicio": 14.889,
+      "fim": 18.186,
+      "tela": "E agora, ele está perto de assumir o campeão brasileiro.",
+      "fala": "E agora, ele está perto de assumir o campeão brasileiro."
+    },
+    {
+      "id": "05",
+      "inicio": 18.536,
+      "fim": 26.431,
+      "tela": "Quem é André Jardine? Como joga o time dele? E por que ele disse não ao Botafogo, mas pode dizer sim ao Flamengo? Fica até o fim.",
+      "fala": "Quem é André Jardíni? Como joga o time dele? E por que ele disse não ao Botafogo, mas pode dizer sim ao Flamengo? Fica até o fim."
+    },
+    {
+      "id": "06",
+      "inicio": 26.781,
+      "fim": 32.215,
+      "tela": "André Soares Jardine nasceu em Porto Alegre, em 1979.",
+      "fala": "André Soares Jardíni nasceu em Porto Alegre, em mil novecentos e setenta e nove."
+    },
+    {
+      "id": "07",
+      "inicio": 32.565,
+      "fim": 38.648,
+      "tela": "Começou a faculdade de Engenharia, mas largou e se formou em Educação Física na UFRGS.",
+      "fala": "Começou a faculdade de Engenharia, mas largou e se formou em Educação Física na Federal do Rio Grande do Sul."
+    },
+    {
+      "id": "08",
+      "inicio": 38.998,
+      "fim": 43.689,
+      "tela": "Ele passou pela base do Grêmio como jogador, mas nunca jogou profissionalmente.",
+      "fala": "Ele passou pela base do Grêmio como jogador, mas nunca jogou profissionalmente."
+    },
+    {
+      "id": "09",
+      "inicio": 44.039,
+      "fim": 51.098,
+      "tela": "A carreira começou do jeito mais baixo possível: em 2003, ele foi treinar o sub-10 do Internacional.",
+      "fala": "A carreira começou do jeito mais baixo possível: em dois mil e três, ele foi treinar o sub-dez do Internacional."
+    },
+    {
+      "id": "10",
+      "inicio": 51.448,
+      "fim": 57.299,
+      "tela": "Ficou cerca de dez anos no Inter, passou por todas as categorias e chegou ao sub-20.",
+      "fala": "Ficou cerca de dez anos no Inter, passou por todas as categorias e chegou ao sub-vinte."
+    },
+    {
+      "id": "11",
+      "inicio": 57.649,
+      "fim": 66.983,
+      "tela": "Em 2013, atravessou a rua e foi pro Grêmio. Treinou o sub-17 e chegou a ser interino do time principal em uma partida.",
+      "fala": "Em dois mil e treze, atravessou a rua e foi pro Grêmio. Treinou o sub-dezessete e chegou a ser interino do time principal em uma partida."
+    },
+    {
+      "id": "12",
+      "inicio": 67.333,
+      "fim": 71.513,
+      "tela": "Em 2015, o São Paulo contratou o Jardine pro sub-20.",
+      "fala": "Em dois mil e quinze, o São Paulo contratou o Jardíni pro sub-vinte."
+    },
+    {
+      "id": "13",
+      "inicio": 71.863,
+      "fim": 75.764,
+      "tela": "No ano seguinte, ele foi campeão da Libertadores sub-20.",
+      "fala": "No ano seguinte, ele foi campeão da Libertadores sub-vinte."
+    },
+    {
+      "id": "14",
+      "inicio": 76.114,
+      "fim": 84.937,
+      "tela": "A partir daí, virou o homem de confiança do clube: interino, técnico do sub-23 e auxiliar do time principal.",
+      "fala": "A partir daí, virou o homem de confiança do clube: interino, técnico do sub-vinte e três e auxiliar do time principal."
+    },
+    {
+      "id": "15",
+      "inicio": 85.287,
+      "fim": 92.393,
+      "tela": "Em novembro de 2018, depois da saída do Diego Aguirre, ele assumiu e foi efetivado pra 2019.",
+      "fala": "Em novembro de dois mil e dezoito, depois da saída do Diego Aguírre, ele assumiu e foi efetivado pra dois mil e dezenove."
+    },
+    {
+      "id": "16",
+      "inicio": 92.743,
+      "fim": 100.916,
+      "tela": "Só que durou pouco. Como técnico efetivado, foram 10 jogos: 3 vitórias, 2 empates e 5 derrotas.",
+      "fala": "Só que durou pouco. Como técnico efetivado, foram dez jogos: três vitórias, dois empates e cinco derrotas."
+    },
+    {
+      "id": "17",
+      "inicio": 101.266,
+      "fim": 107.536,
+      "tela": "Em fevereiro de 2019, o time caiu na primeira fase da Libertadores e ele saiu do cargo.",
+      "fala": "Em fevereiro de dois mil e dezenove, o time caiu na primeira fase da Libertadores e ele saiu do cargo."
+    },
+    {
+      "id": "18",
+      "inicio": 107.886,
+      "fim": 114.991,
+      "tela": "Em abril de 2019, Jardine assume a seleção sub-20. Pouco depois, a olímpica também.",
+      "fala": "Em abril de dois mil e dezenove, Jardíni assume a seleção sub-vinte. Pouco depois, a olímpica também."
+    },
+    {
+      "id": "19",
+      "inicio": 115.341,
+      "fim": 121.842,
+      "tela": "Em junho, ganha o Torneio de Toulon invicto: 16 gols em 5 jogos, só 1 sofrido.",
+      "fala": "Em junho, ganha o Torneio de Tulôn invicto: dezesseis gols em cinco jogos, só um sofrido."
+    },
+    {
+      "id": "20",
+      "inicio": 122.192,
+      "fim": 130.737,
+      "tela": "No Pré-Olímpico de 2020, precisava vencer a Argentina no último jogo. Ganhou de 3 a 0 e garantiu a vaga em Tóquio.",
+      "fala": "No Pré-Olímpico de dois mil e vinte, precisava vencer a Argentina no último jogo. Ganhou de três a zero e garantiu a vaga em Tóquio."
+    },
+    {
+      "id": "21",
+      "inicio": 131.087,
+      "fim": 139.447,
+      "tela": "A final olímpica foi em 7 de agosto de 2021, em Yokohama, contra a Espanha. Um a um no tempo normal.",
+      "fala": "A final olímpica foi em sete de agosto de dois mil e vinte e um, em Yokohama, contra a Espanha. Um a um no tempo normal."
+    },
+    {
+      "id": "22",
+      "inicio": 139.797,
+      "fim": 145.277,
+      "tela": "Na prorrogação, Jardine tira o Matheus Cunha e coloca o Malcom.",
+      "fala": "Na prorrogação, Jardíni tira o Matheus Cunha e coloca o Malcom."
+    },
+    {
+      "id": "23",
+      "inicio": 145.627,
+      "fim": 150.967,
+      "tela": "Dezessete minutos depois, o Malcom faz o gol do título. Brasil bicampeão olímpico.",
+      "fala": "Dezessete minutos depois, o Malcom faz o gol do título. Brasil bicampeão olímpico."
+    },
+    {
+      "id": "24",
+      "inicio": 151.317,
+      "fim": 156.518,
+      "tela": "Na seleção olímpica, foram 26 jogos, 20 vitórias e só 3 derrotas.",
+      "fala": "Na seleção olímpica, foram vinte e seis jogos, vinte vitórias e só três derrotas."
+    },
+    {
+      "id": "25",
+      "inicio": 156.868,
+      "fim": 164.902,
+      "tela": "Em 2022, ele assume o Atlético San Luis, um time pequeno da Liga MX, e leva o clube à fase final.",
+      "fala": "Em dois mil e vinte e dois, ele assume o Atlético San Luis, um time pequeno da Liga ême xis, e leva o clube à fase final."
+    },
+    {
+      "id": "26",
+      "inicio": 165.252,
+      "fim": 171.661,
+      "tela": "Em junho de 2023, chega ao América, o maior clube do México, debaixo de desconfiança.",
+      "fala": "Em junho de dois mil e vinte e três, chega ao América, o maior clube do México, debaixo de desconfiança."
+    },
+    {
+      "id": "27",
+      "inicio": 172.011,
+      "fim": 177.584,
+      "tela": "E estreia perdendo em casa pro Juárez. Depois disso, foram 19 jogos sem perder.",
+      "fala": "E estreia perdendo em casa pro Ruárez. Depois disso, foram dezenove jogos sem perder."
+    },
+    {
+      "id": "28",
+      "inicio": 177.934,
+      "fim": 185.504,
+      "tela": "Em dezembro de 2023, primeira final: contra o Tigres, na prorrogação, 3 a 0. Campeão.",
+      "fala": "Em dezembro de dois mil e vinte e três, primeira final: contra o Tigres, na prorrogação, três a zero. Campeão."
+    },
+    {
+      "id": "29",
+      "inicio": 185.854,
+      "fim": 191.844,
+      "tela": "Seis meses depois, contra o Cruz Azul: 2 a 1 no placar agregado. Bicampeão.",
+      "fala": "Seis meses depois, contra o Cruz Azul: dois a um no placar agregado. Bicampeão."
+    },
+    {
+      "id": "30",
+      "inicio": 192.194,
+      "fim": 200.089,
+      "tela": "Em dezembro de 2024, contra o Monterrey, fora de casa: 3 a 2 no agregado.",
+      "fala": "Em dezembro de dois mil e vinte e quatro, contra o Monterrêi, fora de casa: três a dois no agregado."
+    },
+    {
+      "id": "31",
+      "inicio": 200.439,
+      "fim": 204.48,
+      "tela": "Foi o primeiro tri da Liga MX na era dos torneios curtos.",
+      "fala": "Foi o primeiro tri da Liga ême xis na era dos torneios curtos."
+    },
+    {
+      "id": "32",
+      "inicio": 204.83,
+      "fim": 212.956,
+      "tela": "Somando a Supercopa, o Campeão dos Campeões e a Campeones Cup, foram 6 títulos. Ninguém ganhou tanto no comando do América.",
+      "fala": "Somando a Supercopa, o Campeão dos Campeões e a Campeônes Cáp, foram seis títulos. Ninguém ganhou tanto no comando do América."
+    },
+    {
+      "id": "33",
+      "inicio": 213.306,
+      "fim": 220.969,
+      "tela": "No começo de 2025, o Botafogo, campeão da Libertadores, ofereceu um salário maior do que o do América.",
+      "fala": "No começo de dois mil e vinte e cinco, o Botafogo, campeão da Libertadores, ofereceu um salário maior do que o do América."
+    },
+    {
+      "id": "34",
+      "inicio": 221.319,
+      "fim": 228.192,
+      "tela": "Jardine disse não. Segundo ele, o Botafogo tinha perdido jogadores e seria difícil manter o nível.",
+      "fala": "Jardíni disse não. Segundo ele, o Botafogo tinha perdido jogadores e seria difícil manter o nível."
+    },
+    {
+      "id": "35",
+      "inicio": 228.542,
+      "fim": 232.629,
+      "tela": "Meses depois, ele disse que a decisão foi \"muito acertada\".",
+      "fala": "Meses depois, ele disse que a decisão foi \"muito acertada\"."
+    },
+    {
+      "id": "36",
+      "inicio": 232.979,
+      "fim": 244.032,
+      "tela": "No México, o ciclo cansou. No Clausura 2026, o América entrou em oitavo na fase final e caiu nas quartas da Concachampions.",
+      "fala": "No México, o ciclo cansou. No Clausura dois mil e vinte e seis, o América entrou em oitavo na fase final e caiu nas quartas da Concachâmpions."
+    },
+    {
+      "id": "37",
+      "inicio": 244.382,
+      "fim": 250.465,
+      "tela": "Em junho, Jardine saiu em comum acordo e falou em desgaste com o elenco e com a diretoria.",
+      "fala": "Em junho, Jardíni saiu em comum acordo e falou em desgaste com o elenco e com a diretoria."
+    },
+    {
+      "id": "38",
+      "inicio": 250.815,
+      "fim": 258.803,
+      "tela": "Foi pros Emirados, no Shabab Al-Ahli: 19 jogos, 10 vitórias e 5 meses de trabalho. Saiu nesta semana.",
+      "fala": "Foi pros Emirados, no Xabáb Al Ahli: dezenove jogos, dez vitórias e cinco meses de trabalho. Saiu nesta semana."
+    },
+    {
+      "id": "39",
+      "inicio": 259.153,
+      "fim": 266.63,
+      "tela": "No México, o apelido que pegou foi \"o enxadrista\". O time dele é prático e estratégico.",
+      "fala": "No México, o apelido que pegou foi \"o enxadrista\". O time dele é prático e estratégico."
+    },
+    {
+      "id": "40",
+      "inicio": 266.98,
+      "fim": 273.435,
+      "tela": "Ele ganha as finais nos detalhes: na troca certa, como a do Malcom, e no plano de jogo de cada partida.",
+      "fala": "Ele ganha as finais nos detalhes: na troca certa, como a do Malcom, e no plano de jogo de cada partida."
+    },
+    {
+      "id": "41",
+      "inicio": 273.785,
+      "fim": 281.308,
+      "tela": "O ponto fraco: fora da liga, o América dele não foi longe, e no Brasil ele nunca comandou um gigante por uma temporada inteira.",
+      "fala": "O ponto fraco: fora da liga, o América dele não foi longe, e no Brasil ele nunca comandou um gigante por uma temporada inteira."
+    },
+    {
+      "id": "42",
+      "inicio": 281.658,
+      "fim": 289.739,
+      "tela": "A primeira reunião com o Flamengo foi nesta sexta, e a conversa sobre salário começa agora. O presidente Bap negocia pessoalmente.",
+      "fala": "A primeira reunião com o Flamengo foi nesta sexta, e a conversa sobre salário começa agora. O presidente Bap negocia pessoalmente."
+    },
+    {
+      "id": "43",
+      "inicio": 290.089,
+      "fim": 294.408,
+      "tela": "Desta vez, ele está livre, e quem chama é o campeão brasileiro.",
+      "fala": "Desta vez, ele está livre, e quem chama é o campeão brasileiro."
+    },
+    {
+      "id": "44",
+      "inicio": 294.758,
+      "fim": 300.981,
+      "tela": "Ele é o nome certo pro Flamengo? Comenta aqui embaixo. E se inscreve no 433 pra acompanhar o desfecho.",
+      "fala": "Ele é o nome certo pro Flamengo? Comenta aqui embaixo. E se inscreve no quatro três três pra acompanhar o desfecho."
+    }
+  ]
+}

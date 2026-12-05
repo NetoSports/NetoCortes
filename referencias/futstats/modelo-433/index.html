@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>433 DADOS · esboço do modelo</title>
+<style>
+  @font-face { font-family: "BCN"; src: url(fontes/barlow-condensed-latin-800-normal.woff2) format("woff2"); font-weight: 800; unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "BCN"; src: url(fontes/barlow-condensed-latin-ext-800-normal.woff2) format("woff2"); font-weight: 800; unicode-range: U+0100-024F; }
+  @font-face { font-family: "MONO"; src: url(fontes/courier-prime-latin-400-normal.woff2) format("woff2"); font-weight: 400; }
+  @font-face { font-family: "MONO"; src: url(fontes/courier-prime-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+  html, body { margin: 0; background: #1E2227; overflow: hidden; }
+</style>
+<script src="tema.js"></script>
+<script src="moldura.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+"use strict";
+// Esboço do formato "infográfico narrado" (ref. @_fut.stats) na identidade 433: moldura de estádio desenhada em código
+// (nossa), papel slate (escuro) ou titânio (claro), dados em lima. ?tema=claro|escuro
+const W = innerWidth || 1080, H = innerHeight || 1920, S = W / 1080;
+const cv = document.getElementById("c"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+const C = T433.COR, CLARO = location.search.includes("claro");
+const PAPEL = CLARO ? "#DCD6CC" : "#1E2227", TINTA = CLARO ? "#1E2227" : "#F4F2EE", SUAVE = CLARO ? "rgba(30,34,39,.55)" : "rgba(181,175,166,.85)";
+const DADO = CLARO ? "#1E2227" : C.lima;      // no claro, a barra é slate e o destaque lima vai na caixa da legenda
+const GRADE = CLARO ? "rgba(30,34,39,.07)" : "rgba(181,175,166,.07)";
+function rnd(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let ESC = {};
+function carrega(s) { return new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = s; }); }
+(async () => {
+  for (const k of ["santos", "psg", "barcelona", "cbf"]) ESC[k] = await carrega(`escudo-${k}.png`);
+  await document.fonts.load('800 40px "BCN"', "AÇÃ"); await document.fonts.load('700 30px "MONO"', "A"); await document.fonts.load('400 30px "MONO"', "A");
+  window.DUR = 8; window.READY = true;
+})();
+
+// ---- moldura: arquibancada e campo em meio-tom, desenhados aqui (sem ilustração de terceiros)
+function meioTom(x0, y0, w, h, dens, seed, cores) {
+  const r = rnd(seed);
+  for (let i = 0; i < dens; i++) {
+    const x = x0 + r() * w, y = y0 + r() * h, d = (y - y0) / h, s = 1.5 + d * 5.5 * r();
+    g.fillStyle = cores[Math.floor(r() * cores.length)]; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill();
+  }
+}
+function topo() {
+  g.fillStyle = "#14171B"; g.fillRect(0, 0, 1080, 260);
+  // cobertura do estádio: vigas em leque
+  g.strokeStyle = "rgba(181,175,166,.35)"; g.lineWidth = 3;
+  for (let i = -6; i <= 6; i++) { g.beginPath(); g.moveTo(540 + i * 40, 230); g.lineTo(540 + i * 190, -20); g.stroke(); }
+  for (let y = 40; y < 230; y += 38) { g.beginPath(); g.moveTo(0, y + 30); g.quadraticCurveTo(540, y - 25, 1080, y + 30); g.stroke(); }
+  // telão de dados (o "laboratório" do canal): barras em lima
+  g.fillStyle = "#2B3036"; g.fillRect(360, 70, 360, 150); g.strokeStyle = C.titanio; g.lineWidth = 3; g.strokeRect(360, 70, 360, 150);
+  const r = rnd(4); for (let i = 0; i < 9; i++) { const h = 30 + r() * 95; g.fillStyle = i % 3 === 1 ? C.lima : "rgba(181,175,166,.8)"; g.fillRect(385 + i * 37, 205 - h, 22, h); }
+  meioTom(0, 150, 1080, 110, 1400, 7, ["rgba(181,175,166,.55)", "rgba(244,242,238,.35)", "rgba(20,23,27,.9)"]);
+  const gr = g.createLinearGradient(0, 170, 0, 270); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, PAPEL); g.fillStyle = gr; g.fillRect(0, 170, 1080, 100);
+}
+function rodape() {
+  const y0 = 1500;
+  g.fillStyle = "#14171B"; g.fillRect(0, y0, 1080, 420);
+  meioTom(0, y0 + 20, 1080, 400, 5200, 11, ["rgba(181,175,166,.7)", "rgba(244,242,238,.45)", "rgba(20,23,27,1)", "rgba(43,48,54,1)"]);
+  // gramado em perspectiva, linhas em titânio
+  g.fillStyle = "#2B3036"; g.beginPath(); g.moveTo(240, y0 + 120); g.lineTo(840, y0 + 120); g.lineTo(1000, y0 + 330); g.lineTo(80, y0 + 330); g.closePath(); g.fill();
+  g.strokeStyle = C.titanio; g.lineWidth = 3; g.stroke();
+  g.beginPath(); g.moveTo(540, y0 + 120); g.lineTo(540, y0 + 330); g.stroke();
+  g.beginPath(); g.ellipse(540, y0 + 222, 70, 26, 0, 0, 7); g.stroke();
+  g.strokeRect(160, y0 + 180, 0, 0);
+  g.beginPath(); g.moveTo(205, y0 + 160); g.lineTo(290, y0 + 160); g.lineTo(255, y0 + 290); g.lineTo(130, y0 + 290); g.stroke();
+  g.beginPath(); g.moveTo(875, y0 + 160); g.lineTo(790, y0 + 160); g.lineTo(825, y0 + 290); g.lineTo(950, y0 + 290); g.stroke();
+  const gr = g.createLinearGradient(0, y0 - 10, 0, y0 + 90); gr.addColorStop(0, PAPEL); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, y0 - 10, 1080, 100);
+}
+function papel(t) {
+  if (CLARO) { g.fillStyle = PAPEL; g.fillRect(0, 0, 1080, 1920); } else T433.fundo(g, t, "cetim");
+  g.strokeStyle = GRADE; g.lineWidth = 2; for (let x = 0; x <= 1080; x += 120) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 1920); g.stroke(); } for (let y = 0; y <= 1920; y += 120) { g.beginPath(); g.moveTo(0, y); g.lineTo(1080, y); g.stroke(); }
+}
+function txt(s, x, y, font, cor, al = "left", esp = 0) { g.font = font; g.fillStyle = cor; g.textAlign = al; g.letterSpacing = esp + "px"; g.fillText(s, x, y); g.letterSpacing = "0px"; }
+
+window.render = function (t) {
+  g.setTransform(S, 0, 0, S, 0, 0);
+  papel(t);
+  // demonstração do telão reagindo ao vídeo: logo → número dito → letreiro → pergunta
+  const tela = t < 2 ? { modo: "logo" } : t < 4 ? { modo: "numero", valor: "162", desde: 2 } : t < 6 ? { modo: "texto", valor: "DE ONDE VIERAM OS 501 GOLS", desde: 4 } : { modo: "pergunta", desde: 6 };
+  Moldura.topo(g, t, tela); Moldura.rodape(g, t);
+  // cabeçalho
+  txt("433", 130, 330, '800 64px "BCN"', TINTA); txt("DADOS", 222, 330, '800 64px "BCN"', CLARO ? C.slateClaro : C.lima);
+  txt("NEYMAR · 501 GOLS", 950, 326, '400 30px "MONO"', SUAVE, "right", 4);
+  g.fillStyle = CLARO ? "rgba(30,34,39,.3)" : "rgba(181,175,166,.35)"; g.fillRect(130, 352, 820, 2);
+  txt("NA CONTA DO PRÓPRIO NEYMAR", 130, 420, '700 30px "MONO"', CLARO ? "#5A6B1F" : C.lima, "left", 6);
+  txt("DE ONDE VIERAM OS 501", 126, 520, '800 104px "BCN"', TINTA);
+  // gráfico de barras
+  const linhas = [["santos", "SANTOS", "285 JOGOS", 162], ["psg", "PSG", "181 JOGOS", 126], ["barcelona", "BARCELONA", "196 JOGOS", 114], ["cbf", "SELEÇÃO", "130 JOGOS", 80]];
+  const X0 = 470, X1 = 800;
+  txt("0", X0, 640, '400 28px "MONO"', SUAVE, "center"); txt("80", (X0 + X1) / 2, 640, '400 28px "MONO"', SUAVE, "center"); txt("160", X1, 640, '400 28px "MONO"', SUAVE, "center");
+  g.strokeStyle = CLARO ? "rgba(30,34,39,.15)" : "rgba(181,175,166,.18)"; g.lineWidth = 2; for (const x of [X0, (X0 + X1) / 2, X1]) { g.beginPath(); g.moveTo(x, 660); g.lineTo(x, 1180); g.stroke(); }
+  linhas.forEach(([e, n, sub, v], i) => {
+    const y = 720 + i * 120;
+    g.drawImage(ESC[e], 130, y - 40, 64, 64);
+    txt(n, 212, y + 8, '800 48px "BCN"', TINTA); txt(sub, 214, y + 42, '400 26px "MONO"', SUAVE, "left", 2);
+    g.fillStyle = CLARO ? "rgba(30,34,39,.15)" : "rgba(181,175,166,.22)"; g.fillRect(X0, y - 14, X1 - X0, 30);
+    g.fillStyle = i === 0 ? (CLARO ? "#1E2227" : C.lima) : (CLARO ? "rgba(30,34,39,.55)" : C.titanio); g.fillRect(X0, y - 14, (X1 - X0) * v / 165, 30);
+    txt(String(v), 950, y + 18, '800 64px "BCN"', i === 0 ? DADO : TINTA, "right");
+  });
+  txt("+ 19 NAS SELEÇÕES DE BASE E NO AL-HILAL", 540, 1220, '400 26px "MONO"', SUAVE, "center", 1);
+  txt("Contagem do jogador · Fonte: Mix Vale, Itatiaia", 540, 1275, '400 24px "MONO"', SUAVE, "center");
+  // legenda falada com a palavra-chave em caixa lima
+  g.font = '800 72px "BCN"'; const a = "SANTOS, ", b = "162."; const wa = g.measureText(a).width, wb = g.measureText(b).width, x0 = 540 - (wa + wb + 24) / 2;
+  txt(a, x0, 1385, '800 72px "BCN"', TINTA); g.fillStyle = C.lima; g.fillRect(x0 + wa - 6, 1323, wb + 24, 82); txt(b, x0 + wa + 6, 1385, '800 72px "BCN"', "#14171B");
+};
+</script>
+</body>
+</html>

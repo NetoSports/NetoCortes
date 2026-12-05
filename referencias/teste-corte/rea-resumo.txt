@@ -1,0 +1,21 @@
+munique-gol-robin-final-melhor-vertical.mp4 | 31.4s 1080x1920 30.0fps
+Verdict: Mixed production: code / template render 71% + 3D render 20% + AI-generated video 10%; overlays: styled text, text labels, static graphics, subtitles (composited in code / an editor); audio: voice + music 126.0BPM (to confirm, leaning stock library music) + 8 sound effects; packaging: 26 subtitle lines, styled text ×1, text labels ×15, 3 sound effects land on text / sticker pops
+Confidence: 0.724
+VLM: No VLM; live action / AI / 3D are told apart from pixel statistics only, so confidence is limited. An agent that can see images: run rea-video review, look at each shot and merge with apply-review; otherwise configure a VLM: set GEMINI_API_KEY to use Gemini directly; for another multimodal model (GPT-4o, Doubao, Qwen-VL...), set REA_VLM_BASE_URL, REA_VLM_API_KEY and REA_VLM_MODEL. Then rerun with --vlm
+
+# 1    0.00-   3.10 ai_video       0.49 (runner-up cg_3d 0.31) | material:AI-generated | overlays:huazi,label,subtitle | static  ← low confidence, review it  ← open question ①
+# 2    3.10-  15.47 code_render    0.86 (runner-up screen_capture 0.05) | material:rendered by the creator | overlays:- | static | 1 motion events, element crops shots/shot_002_elements.jpg
+# 3   15.47-  21.60 cg_3d          0.46 (runner-up ai_video 0.31) | material:rendered by the creator | overlays:label,static_graphic,subtitle | static  ← low confidence, review it
+# 4   21.60-  25.97 code_render    0.79 (runner-up screen_capture 0.08) | material:rendered by the creator | overlays:- | static | 2 motion events, element crops shots/shot_004_elements.jpg
+# 5   25.97-  31.40 code_render    0.79 (runner-up screen_capture 0.10) | material:rendered by the creator | overlays:- | static | 4 motion events, element crops shots/shot_005_elements.jpg
+open question ①: AI or live action, to confirm: only a sharpness rhythm, no duplicate frames (re-encodes leave it too) and no AIGC label, needs an image reader
+
+Voice: True (0.702) | Music: True 126.0BPM Fmajor | SFX: 8 | beat-synced: False
+Sound sources: Video type: voice-over / talking head + music → voice: TTS voice-over (leaning, to confirm); music: stock library music (leaning, to confirm); SFX: added in post from an SFX library / editor (leaning, to confirm)
+Stems: stems/original.wav (original) stems/vocals.wav (voice) stems/music.wav (music)
+
+Packaging: 26 subtitle lines (bottom/middle, up to 2 rows): white text, keywords highlighted in green, line height 4.8%; entrance: hard in×19, slide in×1, scale pop×1
+Packaging: styled text ×1 (large size, green fill, multi-colour / gradient): "DE MUNIQUE COM"
+Packaging: text label ×15 (1 of them follow an object): "GOL DO ROBIN N", "CC BY-SA 3.0", "ARJEN ROBBEN", "BAYERN - GOL N", "@oclassico.433", "·WIKINEOIA" …
+Packaging: SFX hits on: subtitle in ×2, text label in ×1
+Packaging files: packaging/subtitles.srt packaging/overlays.ass packaging/timeline.json

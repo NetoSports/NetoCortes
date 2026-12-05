@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Banner YouTube · O CLÁSSICO 433</title>
+<style>
+@font-face{font-family:"BC";src:url(fontes/barlow-condensed-latin-800-normal.woff2) format("woff2");font-weight:800}
+@font-face{font-family:"BCX";src:url(fontes/barlow-condensed-latin-ext-800-normal.woff2) format("woff2");font-weight:800}
+@font-face{font-family:"CP";src:url(fontes/courier-prime-latin-700-normal.woff2) format("woff2");font-weight:700}
+html,body{margin:0;background:#14171B;overflow:hidden}
+canvas{display:block;width:2560px;height:1440px}
+</style></head><body>
+<canvas id="c" width="2560" height="1440"></canvas>
+<script src="tema.js"></script>
+<script>
+// Banner do canal (2560x1440). Área segura do YouTube: 1546x423 no centro (x 507..2053, y 508..931).
+// ?guia=1 desenha a área segura por cima, pra conferir.
+const W = 2560, H = 1440, C = T433.COR;
+const SL = "#1E2227", SLE = "#14171B", TIT = C.titanio, BR = C.branco, LIMA = C.lima;
+const SAFE = { x: 507, y: 508, w: 1546, h: 423 };
+const GUIA = new URLSearchParams(location.search).has("guia");
+const cv = document.getElementById("c"); let g = cv.getContext("2d");
+const rnd = (seed) => { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+
+function pontos(passo, raio, cor) {
+  const c = document.createElement("canvas"); c.width = c.height = passo; const x = c.getContext("2d");
+  x.fillStyle = cor; x.beginPath(); x.arc(passo / 2, passo / 2, raio, 0, 7); x.fill(); return c;
+}
+
+// ---- fundo: textura "campo" da marca, ampliada em cover
+function fundo(t) {
+  const F = document.createElement("canvas"); F.width = 1080; F.height = 1920; const f = F.getContext("2d");
+  T433.fundo(f, t, "malha");
+  const k = W / 1080, hh = 1920 * k; g.drawImage(F, 0, (H - hh) / 2, W, hh);
+  // luz dos refletores vindo de cima
+  for (const [x, a] of [[380, .10], [1280, .07], [2180, .10]]) {
+    const gr = g.createRadialGradient(x, -120, 0, x, -120, 900); gr.addColorStop(0, `rgba(217,212,204,${a})`); gr.addColorStop(1, "rgba(217,212,204,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  }
+}
+
+// ---- gramado em perspectiva (meio-tom titânio), visto da arquibancada
+function campo(u, v) { // u 0..1 lado a lado, v 0 (lá) .. 1 (cá)
+  const fy = 860, ny = 1500, fx0 = 700, fx1 = 1860, nx0 = -500, nx1 = 3060;
+  const y = fy + (ny - fy) * Math.pow(v, 1.25);
+  const x0 = fx0 + (nx0 - fx0) * v, x1 = fx1 + (nx1 - fx1) * v;
+  return [x0 + (x1 - x0) * u, y];
+}
+function linha(pts) { g.beginPath(); pts.forEach((p, i) => { const q = campo(p[0], p[1]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke(); }
+function gramado() {
+  const G0 = g; const L = document.createElement("canvas"); L.width = W; L.height = H; g = L.getContext("2d");
+  g.save();
+  const a = campo(0, 0), b = campo(1, 0), c = campo(1, 1), d = campo(0, 1);
+  g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.clip();
+  const gr = g.createLinearGradient(0, 860, 0, 1440); gr.addColorStop(0, "rgba(43,48,54,.55)"); gr.addColorStop(1, "rgba(43,48,54,.95)");
+  g.fillStyle = gr; g.fillRect(0, 800, W, 700);
+  // faixas do gramado
+  for (let i = 0; i < 10; i += 2) { g.fillStyle = "rgba(244,242,238,.025)"; const p = [[0, i / 10], [1, i / 10], [1, (i + 1) / 10], [0, (i + 1) / 10]].map(q => campo(q[0], q[1])); g.beginPath(); p.forEach((q, j) => j ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.fill(); }
+  g.fillStyle = g.createPattern(pontos(7, 1.5, "rgba(181,175,166,.22)"), "repeat"); g.fillRect(0, 800, W, 700);
+  // linhas de cal
+  g.strokeStyle = "rgba(217,212,204,.35)"; g.lineWidth = 4;
+  linha([[0.02, 0.02], [0.98, 0.02], [0.98, 1.2], [0.02, 1.2], [0.02, 0.02]]);
+  linha([[0.5, 0.02], [0.5, 1.2]]);
+  const circ = []; for (let i = 0; i <= 64; i++) { const an = i / 64 * Math.PI * 2; circ.push([0.5 + Math.cos(an) * 0.09, 0.42 + Math.sin(an) * 0.2]); } linha(circ);
+  linha([[0.02, 0.22], [0.17, 0.22], [0.17, 0.72], [0.02, 0.72]]);
+  linha([[0.98, 0.22], [0.83, 0.22], [0.83, 0.72], [0.98, 0.72]]);
+  // telestrator: jogada desenhada (titânio tracejado + anel)
+  g.setLineDash([22, 16]); g.strokeStyle = "rgba(217,212,204,.55)"; g.lineWidth = 7;
+  const s = [[0.26, 0.86], [0.32, 0.55], [0.43, 0.42]]; linha(s);
+  linha([[0.70, 0.90], [0.64, 0.62], [0.57, 0.46]]);
+  g.setLineDash([]);
+  for (const [u, v] of [[0.43, 0.42], [0.57, 0.46]]) { const q = campo(u, v); g.beginPath(); g.ellipse(q[0], q[1] + 6, 46, 16, 0, 0, 7); g.stroke(); }
+  g.restore();
+  // esmaece o gramado de lá pra cá
+  const fx = g.createLinearGradient(0, 860, 0, 1080); fx.addColorStop(0, "rgba(0,0,0,0)"); fx.addColorStop(1, "rgba(0,0,0,1)");
+  g.globalCompositeOperation = "destination-in"; g.fillStyle = fx; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "source-over";
+  g = G0; g.drawImage(L, 0, 0);
+}
+
+// ---- torcida em silhueta na borda de baixo (só aparece na TV)
+function torcida() {
+  const r = rnd(7);
+  for (let fila = 0; fila < 3; fila++) {
+    const esc = 34 + fila * 14, y0 = 1350 + fila * 40, tom = ["#2B3036", "#20252A", "#14171B"][fila];
+    for (let x = -40; x < W + 60; x += esc * (1.25 + r() * .5)) {
+      const h = esc * (0.9 + r() * .35), y = y0 + r() * 10 - h * .1, bracos = r() < .18;
+      g.fillStyle = tom;
+      g.beginPath(); g.ellipse(x, y + h * .78, esc * .62, h * .55, 0, Math.PI, 0); g.fill(); // ombros
+      g.beginPath(); g.arc(x, y + h * .18, esc * .27, 0, 7); g.fill();                     // cabeça
+      if (bracos) { g.strokeStyle = tom; g.lineWidth = esc * .2; g.lineCap = "round"; g.beginPath(); g.moveTo(x - esc * .45, y + h * .55); g.lineTo(x - esc * .6, y - h * .35); g.moveTo(x + esc * .45, y + h * .55); g.lineTo(x + esc * .6, y - h * .35); g.stroke(); }
+    }
+  }
+  g.fillStyle = g.createPattern(pontos(6, 1.3, "rgba(10,12,14,.5)"), "repeat"); g.fillRect(0, 1340, W, 100);
+}
+
+// ---- cobertura metálica no topo (só aparece na TV)
+function cobertura() {
+  g.fillStyle = SLE; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, 330); g.quadraticCurveTo(W / 2, 170, 0, 330); g.closePath(); g.fill();
+  g.save(); g.clip();
+  g.fillStyle = g.createPattern(pontos(8, 1.3, "rgba(181,175,166,.22)"), "repeat"); g.fillRect(0, 0, W, 340);
+  g.strokeStyle = "rgba(181,175,166,.25)"; g.lineWidth = 3;
+  for (let x = -200; x < W + 200; x += 120) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (x - W / 2) * .12, 340); g.stroke(); }
+  g.restore();
+  g.strokeStyle = "rgba(217,212,204,.45)"; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 330); g.quadraticCurveTo(W / 2, 170, W, 330); g.stroke();
+  // refletores
+  for (const x of [300, 640, 1920, 2260]) {
+    const y = 300 - Math.sin(Math.PI * x / W) * 80 + 18;
+    for (let i = 0; i < 4; i++) { g.fillStyle = "rgba(244,242,238,.9)"; g.fillRect(x - 54 + i * 28, y, 18, 8); }
+    const gr = g.createRadialGradient(x, y + 4, 0, x, y + 4, 90); gr.addColorStop(0, "rgba(244,242,238,.25)"); gr.addColorStop(1, "rgba(244,242,238,0)"); g.fillStyle = gr; g.fillRect(x - 90, y - 86, 180, 180);
+  }
+}
+
+// ---- telão de LED com a marca, no centro da área segura
+const LED = 5, TW = 960, TH = 228;
+const TX = (W - TW) / 2, TY = SAFE.y + 40;
+const LC = document.createElement("canvas"); LC.width = TW / LED | 0; LC.height = TH / LED | 0;
+const lx = LC.getContext("2d", { willReadFrequently: true });
+function telao() {
+  const w = LC.width, h = LC.height;
+  lx.clearRect(0, 0, w, h); lx.textAlign = "center"; lx.textBaseline = "alphabetic";
+  lx.save(); lx.translate(w / 2, 0); lx.transform(1, 0, -0.12, 1, 0, 0);
+  lx.fillStyle = BR; lx.font = '800 15px "BC", "BCX", sans-serif'; lx.letterSpacing = "2px"; lx.fillText("O CLÁSSICO", 0, 16);
+  lx.fillStyle = LIMA; lx.font = '800 31px "BC", sans-serif'; lx.letterSpacing = "0px"; lx.fillText("433", 0, 42);
+  lx.restore();
+  const d = lx.getImageData(0, 0, w, h).data;
+  // moldura do telão
+  g.fillStyle = "#0B0D0F"; g.fillRect(TX - 26, TY - 26, TW + 52, TH + 52);
+  g.strokeStyle = TIT; g.lineWidth = 5; g.strokeRect(TX - 26, TY - 26, TW + 52, TH + 52);
+  g.strokeStyle = "rgba(181,175,166,.35)"; g.lineWidth = 2; g.strokeRect(TX - 12, TY - 12, TW + 24, TH + 24);
+  // brilho lima atrás do 433
+  T433.brilhoLima(g, W / 2, TY + TH * .62, 520, .13);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, a = d[i + 3] / 255, cx = TX + x * LED + LED / 2, cy = TY + y * LED + LED / 2;
+    if (a > .6) { g.fillStyle = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; g.beginPath(); g.arc(cx, cy, LED * .42, 0, 7); g.fill(); }
+    else { g.fillStyle = "rgba(181,175,166,.07)"; g.beginPath(); g.arc(cx, cy, LED * .28, 0, 7); g.fill(); }
+  }
+  // reflexo de vidro
+  const gl = g.createLinearGradient(TX, TY, TX + TW, TY + TH); gl.addColorStop(0, "rgba(255,255,255,0)"); gl.addColorStop(.45, "rgba(255,255,255,.05)"); gl.addColorStop(.5, "rgba(255,255,255,0)");
+  g.fillStyle = gl; g.fillRect(TX, TY, TW, TH);
+  // pilares
+  g.fillStyle = "#0B0D0F"; g.fillRect(TX + 50, TY + TH + 26, 22, 50); g.fillRect(TX + TW - 72, TY + TH + 26, 22, 50);
+}
+
+function rotulos() {
+  // filete lima e a linha de formatos
+  const y = TY + TH + 40;
+  g.fillStyle = LIMA; g.fillRect(W / 2 - 90, y, 180, 6);
+  g.font = '700 34px "CP", monospace'; g.textAlign = "center"; g.textBaseline = "top"; g.fillStyle = TIT; g.letterSpacing = "8px";
+  g.fillText("LANCES · DADOS · HISTÓRIAS", W / 2, y + 24); g.letterSpacing = "0px";
+}
+
+window.DUR = 1;
+window.render = async (t) => {
+  await document.fonts.ready;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  fundo(t || 0); gramado(); cobertura(); torcida();
+  // vinheta que destaca a faixa central
+  const v = g.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 1500); v.addColorStop(0, "rgba(20,23,27,0)"); v.addColorStop(1, "rgba(20,23,27,.55)");
+  g.fillStyle = v; g.fillRect(0, 0, W, H);
+  telao(); rotulos();
+  if (GUIA) { g.strokeStyle = "#ff3b3b"; g.lineWidth = 4; g.setLineDash([16, 10]); g.strokeRect(SAFE.x, SAFE.y, SAFE.w, SAFE.h); g.strokeRect(0, SAFE.y, W, SAFE.h); g.setLineDash([]); }
+};
+Promise.all([document.fonts.load('800 30px "BC"'), document.fonts.load('800 30px "BCX"'), document.fonts.load('700 30px "CP"')]).then(() => { window.READY = true; });
+</script></body></html>

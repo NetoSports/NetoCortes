@@ -1,0 +1,90 @@
+{
+  "fonte": {
+    "link": null,
+    "titulo": null,
+    "autor": null,
+    "views": null,
+    "curtidas": null,
+    "comentarios": null,
+    "publicado": null
+  },
+  "ficha": {
+    "duracao": 31.41,
+    "largura": 1080,
+    "altura": 1920,
+    "fps": 30.0,
+    "formato": "vertical"
+  },
+  "ritmo": {
+    "planos": 2,
+    "plano_medio_s": 15.71,
+    "plano_mediano_s": 15.71,
+    "cortes_por_minuto": 1.9,
+    "primeiro_corte_s": 2.97,
+    "planos_ate_3s": 2
+  },
+  "fala": {
+    "idioma": "pt",
+    "palavras": 72,
+    "palavras_por_minuto": 145.0,
+    "cobertura": 0.95,
+    "primeira_palavra_s": 0.0,
+    "gancho_falado": "Era o Bayern de Munich, com gol do Robin,"
+  },
+  "som": {
+    "volume_medio_db": -17.7,
+    "volume_sem_fala_db": -27.7,
+    "provavel_trilha": true
+  },
+  "planos": [
+    {
+      "de": 0.0,
+      "ate": 2.97,
+      "dur": 2.97,
+      "fala": "Era o Bayern de Munich, com gol do Robin,"
+    },
+    {
+      "de": 2.97,
+      "ate": 31.41,
+      "dur": 28.44,
+      "fala": "se no Brasil quase tudo mudou, lá fora a história foi outra. Lembra da promessa do começo? Teve um país que estava no topo nos dois lançamentos. Em 2013, o campeão da Europa era o Bayern de Munich, com gol do Robin na final. O melhor do mundo pela bola de ouro era Cristiano Ronaldo. Em 2026, a Champions é do PSG, bicampeão..."
+    }
+  ],
+  "falas": [
+    [
+      0.0,
+      7.54,
+      "Era o Bayern de Munich, com gol do Robin, se no Brasil quase tudo mudou, lá fora a história"
+    ],
+    [
+      7.54,
+      8.16,
+      "foi outra."
+    ],
+    [
+      8.52,
+      10.34,
+      "Lembra da promessa do começo?"
+    ],
+    [
+      10.7,
+      14.34,
+      "Teve um país que estava no topo nos dois lançamentos."
+    ],
+    [
+      14.84,
+      21.38,
+      "Em 2013, o campeão da Europa era o Bayern de Munich, com gol do Robin na final."
+    ],
+    [
+      21.72,
+      25.8,
+      "O melhor do mundo pela bola de ouro era Cristiano Ronaldo."
+    ],
+    [
+      25.8,
+      31.32,
+      "Em 2026, a Champions é do PSG, bicampeão..."
+    ]
+  ]
+}

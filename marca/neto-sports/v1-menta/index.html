@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Neto Sports · amostra da identidade</title>
+<style>html, body { margin: 0; background: #000; overflow: hidden; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="tema.js"></script>
+<script>
+"use strict";
+// Amostra: ?tipo=cetim|campo|malha|titanio (padrão cetim). Serve também pra gerar fundos de capa (still.mjs --q tipo=...).
+const W = innerWidth || 1080, H = innerHeight || 1920, S = W / 1080;
+const cv = document.getElementById("c"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+const tipo = new URLSearchParams(location.search).get("tipo") || "cetim";
+const amostra = new URLSearchParams(location.search).has("amostra");
+window.DUR = 8;
+window.render = function (t) {
+  g.setTransform(S, 0, 0, S, 0, 0);
+  TNS.fundo(g, t, tipo, amostra ? { lima: [820, 420, 520, .14] } : {});
+  if (!amostra) return;
+  const C = TNS.COR;
+  g.font = "900 120px Inter, Arial Black, sans-serif"; g.fillStyle = C.branco; g.fillText("CAMISA", 70, 760);
+  g.fillStyle = C.menta; g.fillText("COMO 25/26", 70, 890);
+  g.font = "700 46px Inter, Arial, sans-serif"; g.fillStyle = C.marfim; g.fillText("NETO SPORTS · PRONTA ENTREGA", 74, 970);
+  const sw = [["NAVY HEATHER", C.navy, "60%"], ["BIRCH IVORY", C.marfim, "30%"], ["SPEARMINT NEON", C.menta, "10%"]];
+  sw.forEach(([n, c, pc], i) => { const y = 1180 + i * 150; g.fillStyle = c; g.fillRect(70, y, 120, 120); g.strokeStyle = "rgba(233,226,211,.4)"; g.strokeRect(70, y, 120, 120);
+    g.fillStyle = C.branco; g.font = "800 44px Inter, Arial, sans-serif"; g.fillText(n, 220, y + 58); g.fillStyle = C.marfim; g.font = "600 34px Inter, Arial, sans-serif"; g.fillText(c.toUpperCase() + " · " + pc, 220, y + 104); });
+  g.fillStyle = "rgba(28,34,49,.85)"; g.fillRect(70, 1660, 940, 110); g.fillStyle = C.menta; g.fillRect(70, 1764, 940, 6);
+  g.font = "italic 900 64px Inter, Arial Black, sans-serif"; g.fillStyle = C.branco; g.fillText("LEGENDA COM", 110, 1738); const wl = g.measureText("LEGENDA COM ").width; g.fillStyle = C.menta; g.fillText("DESTAQUE", 110 + wl, 1738);
+};
+window.READY = true;
+</script>
+</body>
+</html>
