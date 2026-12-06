@@ -511,3 +511,12 @@ dialog.detalhe.horizontal .detalhe-info { overflow: visible; }
 .barra-dividida i.short { background: var(--indigo); } .barra-dividida i.longo { background: var(--lilas); }
 .dividida-leg { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--apagado); }
 .dividida-leg b { color: var(--papel); }
+
+/* ---------- detalhe vertical: a janela tem a altura do vídeo (9:16), sem faixas pretas; o lado direito rola por dentro */
+@media (min-width: 821px) {
+  dialog.detalhe:not(.horizontal) { --alt: min(88vh, 880px); max-height: none; overflow: hidden; }
+  dialog.detalhe:not(.horizontal) .detalhe-grade { grid-template-columns: calc(var(--alt) * 9 / 16) minmax(0, 1fr); height: var(--alt); max-height: none; }
+  dialog.detalhe:not(.horizontal) .detalhe-video { overflow: hidden; }
+  dialog.detalhe:not(.horizontal) .detalhe-video video { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+  dialog.detalhe:not(.horizontal) .detalhe-info { height: var(--alt); overflow-y: auto; overscroll-behavior: contain; }
+}
