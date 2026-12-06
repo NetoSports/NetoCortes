@@ -1135,7 +1135,10 @@ async function telaPainel(espera = false) {
   const comYT = estado.canais.filter(c => c.youtube);
   if (!comYT.length) { tela.innerHTML = ""; tela.append(h("div", { class: "vazio" }, h("h2", {}, "Nenhum canal com YouTube configurado"), h("p", {}, "Em Canais, preencha o @ do YouTube do canal."), h("a", { class: "btn", href: "#/canais" }, "Abrir Canais"))); return; }
   const cid = comYT.some(c => c.id === estado.canal) ? estado.canal : comYT[0].id;
-  const [r, bib] = await Promise.all([api("GET", `/api/desempenho?canal=${cid}`), api("GET", "/api/biblioteca").catch(() => [])]);
+  if (!tela.querySelector(".kpis")) { tela.innerHTML = ""; tela.append(h("p", { class: "apagado", style: "padding:24px 0" }, "Carregando os números do canal…")); }
+  // a Biblioteca pode demorar na primeira leitura depois de ligar o PC: o Painel não espera por ela
+  const bibP = api("GET", "/api/biblioteca").catch(() => null);
+  const r = await api("GET", `/api/desempenho?canal=${cid}`);
   tela.innerHTML = "";
   const atualizar = async () => { await tarefa(api("POST", "/api/desempenho/atualizar", { canal: cid }), "Atualizando os números do YouTube. Leva um minuto."); };
   tela.append(h("div", { class: "cabeca" },
@@ -1149,12 +1152,17 @@ async function telaPainel(espera = false) {
   if (r.vazio) { tela.append(h("div", { class: "vazio" }, h("h2", {}, "Buscando os números do canal"), h("p", {}, "A primeira leitura leva um minuto. A tela atualiza sozinha."))); if (!espera) setTimeout(() => location.hash === "" || location.hash === "#/" ? telaPainel(true) : null, 60000); return; }
 
   // KPIs
-  const pra = (bib || []).filter(i => i.canal === cid && !i.apagado && situacao(i) === "pra-postar");
+  const praV = h("span", { class: "v" }, "…"), praB = h("span", { class: "base" }, "lendo a Biblioteca");
+  bibP.then(bib => {
+    if (!bib) { praV.textContent = "—"; praB.textContent = "Biblioteca indisponível"; return; }
+    praV.textContent = bib.filter(i => i.canal === cid && !i.apagado && situacao(i) === "pra-postar").length;
+    praB.textContent = "prontos na Biblioteca";
+  });
   tela.append(h("div", { class: "kpis" },
     h("div", { class: "kpi" }, h("span", { class: "rot" }, "Inscritos", ic("tv")), h("span", { class: "v" }, fmtN(r.inscritos)), delta(r.inscritos_7d, "crescimento aparece com 7 dias de fotos")),
     h("div", { class: "kpi" }, h("span", { class: "rot" }, "Visualizações", ic("play")), h("span", { class: "v" }, curto(r.views_total)), delta(r.views_7d, `${fmtN(r.views_total)} somando os vídeos`)),
     h("div", { class: "kpi" }, h("span", { class: "rot" }, "Média por Short", ic("filme")), h("span", { class: "v" }, curto(r.media_short)), h("span", { class: "base" }, `vídeo longo: ${curto(r.media_longo)} · ${r.n_shorts} Shorts, ${r.n_videos - r.n_shorts} longos`)),
-    h("a", { class: `kpi ${pra.length ? "" : ""}`, href: "#/biblioteca" }, h("span", { class: "rot" }, "Pra postar", ic("enviado")), h("span", { class: "v" }, pra.length), h("span", { class: "base" }, "prontos na Biblioteca"))));
+    h("a", { class: "kpi", href: "#/biblioteca" }, h("span", { class: "rot" }, "Pra postar", ic("enviado")), praV, praB)));
 
   // gráfico: views por vídeo (ordem de publicação), o melhor aceso
   const vids = r.videos.slice().sort((a, b) => (a.data || "").localeCompare(b.data || "")).slice(-24);

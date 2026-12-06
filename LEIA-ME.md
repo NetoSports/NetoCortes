@@ -5,7 +5,14 @@ Entra uma live (link ou arquivo) e saem os melhores momentos em vertical (Shorts
 
 ## Abrir
 
-Dois cliques em **Abrir Estudio.bat**. O navegador abre em http://localhost:8765 (deixe a janela preta aberta).
+Dois cliques no ícone **Neto Cortes** da Área de Trabalho (ou em `Neto Cortes.vbs` nesta pasta). O estúdio liga
+escondido, sem janela preta, e abre numa janela própria do Chrome em http://localhost:8765. A primeira tela é o
+**Painel** (números do YouTube); a antiga tela inicial virou **Produção**.
+
+- **Reiniciar Neto Cortes** (atalho nesta pasta): desliga e liga de novo. Use depois de atualizar o estúdio.
+- **Desligar Neto Cortes**: fecha o servidor.
+- Só um estúdio roda por vez: abrir de novo só mostra o que já está aberto.
+- Se o estúdio não ligar, rode **Abrir Estudio.bat** pra ver o erro na janela preta.
 
 ## O caminho de uma live
 

@@ -110,6 +110,15 @@ Cada skill é um arquivo em `.claude/skills/<nome>/SKILL.md`. Abra e siga quando
   (corte longo com capítulos). Diga isso à pessoa quando ela for montar um canal só de cortes de terceiros.
 - Palavrão nos primeiros segundos e no título derruba anúncio: use `"bipar": true`.
 
+## Desempenho dos canais (tela Painel)
+
+O Painel é a primeira tela do estúdio. Os números públicos vêm do YouTube, sem login nem crédito:
+`py cortes.py desempenho atualizar [canal]` grava a foto do dia em `cache/desempenho/<canal>/`, e
+`py cortes.py desempenho ver [canal]` mostra um resumo. Só entra canal com o campo `"youtube"` no canal.json (hoje só
+o O Clássico 433). O vidIQ só é acessível pelo Claude numa sessão com o conector vidIQ: quando houver crédito, grave
+o que ele trouxer em `cache/desempenho/<canal>/vidiq.json` (inscritos, views_canal, videos, nota). O vidIQ cobra
+crédito por relatório; pergunte antes de gastar.
+
 ## Onde ficam as coisas
 
 ```
@@ -124,6 +133,7 @@ projetos/<p>/cortes.json   os cortes (formato no topo de motor/montar.py)
 projetos/<p>/saida/        os MP4, .srt, capítulos e folhas de quadros
 projetos/<p>/publicacao/   textos por plataforma (<corte>.json) e capas
 tendencias/                as buscas salvas do radar
+cache/desempenho/<canal>/  números do YouTube (fotos/<dia>.json, videos.json) e vidiq.json
 .env                       chaves (ElevenLabs etc.). Nunca mostre.
 ```
 
