@@ -520,3 +520,9 @@ dialog.detalhe.horizontal .detalhe-info { overflow: visible; }
   dialog.detalhe:not(.horizontal) .detalhe-video video { width: 100%; height: 100%; max-height: none; object-fit: contain; }
   dialog.detalhe:not(.horizontal) .detalhe-info { height: var(--alt); overflow-y: auto; overscroll-behavior: contain; }
 }
+
+/* ---------- capas no detalhe: botão "Melhorar com IA" e selo das versões feitas com IA */
+.detalhe-capas .capa-item { margin: 0; display: grid; gap: 6px; align-content: start; }
+.detalhe-capas .capa-item > a { position: relative; }
+.detalhe-capas .capa-item .btn { justify-content: center; width: 100%; font-size: 12px; padding-inline: 6px; white-space: normal; line-height: 1.2; text-align: center; }
+.detalhe-capas .selo-ia { position: absolute; top: 6px; left: 6px; background: var(--indigo); color: var(--lima); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }

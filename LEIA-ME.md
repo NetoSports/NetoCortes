@@ -55,6 +55,11 @@ Apache-2.0. O índice é `terceiros/acervo/indice.json`; depois de clonar uma co
 Aba **Biblioteca**: todos os vídeos prontos (cortes e do zero), com filtro vertical/horizontal. Clique num vídeo
 pra assistir e baixar o vídeo, a legenda `.srt`, as capas e copiar os textos de cada plataforma.
 
+**Melhorar** (embaixo de cada capa): manda a capa pro Nano Banana (Google) arrumar a foto: bordas do recorte, luz e
+nitidez, mantendo texto e layout. O primeiro clique mostra o preço (≈ US$ 0,10), o segundo confirma. A capa nova
+aparece ao lado com o selo IA, e a original fica. Precisa da `GEMINI_API_KEY` no `.env` com a cobrança ativada no
+AI Studio (o plano grátis do Google não gera imagem). O gasto entra na aba Custos.
+
 Motores instalados: **lemo-opuscar** (animação em código, voz offline em português), **reel-por-codigo**
 (HyperFrames, reels de tipografia e fotos com nota de movimento), **hypit** (clona o formato de vídeos virais
 em série; geração de imagem/vídeo por modelo é paga à parte, o resto roda local) e o **Neto Studio** (F:/NetoStudio, motion 3D).

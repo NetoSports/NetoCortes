@@ -109,6 +109,9 @@ Cada skill é um arquivo em `.claude/skills/<nome>/SKILL.md`. Abra e siga quando
   `quadro`, ou um vídeo de análise por cima dos trechos), contexto e tese na seleção, compilação com narrativa
   (corte longo com capítulos). Diga isso à pessoa quando ela for montar um canal só de cortes de terceiros.
 - Palavrão nos primeiros segundos e no título derruba anúncio: use `"bipar": true`.
+- Imagem com IA (Nano Banana, `py cortes.py imagem`, pago por imagem, ver skill `capas`): pode editar foto real
+  licenciada (recorte, luz, fundo, enquadramento) e criar fundo/objeto/ilustração; nunca inventa ou muda rosto,
+  corpo, camisa de pessoa real nem cria cena que não aconteceu. Recorte de fundo: `py cortes.py imagem recortar`.
 
 ## Desempenho dos canais (tela Painel)
 

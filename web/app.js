@@ -983,6 +983,40 @@ function detalheVideo(i) {
     try { const e = await api("PUT", "/api/biblioteca/estado", { id: i.id, ...mudanca }); i.estado = e; Object.assign(est, e); desenharEstado(); aviso("Salvo."); }
     catch (e) { aviso(e.message, 5000, true); }
   };
+  // capas: cada uma com "Melhorar com IA" (1º clique mostra o preço, 2º confirma); a nova aparece aqui quando fica pronta
+  const gradeCapas = h("div", { class: "detalhe-capas" });
+  const desenharCapas = () => {
+    gradeCapas.innerHTML = "";
+    for (const c of i.capas) {
+      const nome = c.split("/").pop(), ehIA = /-ia(-\d+)?\.jpg$/.test(nome);
+      const bt = h("button", { class: "btn mini leve", type: "button", title: "Manda a capa pro Nano Banana melhorar a foto (bordas do recorte, luz, nitidez) mantendo texto e layout. A original fica." }, ic("brilho", "p"), "Melhorar");
+      let armado = false;
+      bt.onclick = async () => {
+        if (!armado) { armado = true; bt.lastChild.textContent = "Confirmar US$ 0,10"; bt.classList.add("gravar"); setTimeout(() => { if (armado && !bt.disabled) { armado = false; bt.lastChild.textContent = "Melhorar"; bt.classList.remove("gravar"); } }, 6000); return; }
+        bt.disabled = true; bt.classList.remove("gravar"); bt.lastChild.textContent = "Melhorando…";
+        try {
+          const { tarefa: id } = await api("POST", "/api/imagem/capa", { arquivo: c });
+          estado.vistas.add(id);  // o aviso do fim é daqui (com o motivo), não o genérico da fila
+          atualizarFila();
+          for (;;) {
+            await new Promise(r => setTimeout(r, 3000));
+            const t = await api("GET", `/api/tarefas/${id}`).catch(() => null);
+            if (!t || ["rodando", "na fila"].includes(t.estado)) continue;
+            if (t.estado !== "pronto") { const erro = (t.log || []).slice().reverse().find(l => /ERRO/.test(l)); throw new Error((erro || "A capa com IA falhou. Veja a tarefa.").replace(/^ERRO:\s*/, "")); }
+            break;
+          }
+          const bib = await api("GET", "/api/biblioteca");
+          const novo = bib.find(x => x.id === i.id);
+          if (novo) { i.capas = novo.capas; desenharCapas(); }
+          aviso("Capa com IA pronta. A original continua lá.");
+        } catch (e) { aviso(e.message, 9000, true); bt.disabled = false; armado = false; bt.lastChild.textContent = "Melhorar"; }
+      };
+      gradeCapas.append(h("figure", { class: "capa-item" },
+        h("a", { href: urlR(c) + "?baixar=1", title: "Baixar " + nome }, h("img", { src: urlR(c) + (ehIA ? `?v=${Date.now()}` : ""), alt: nome }), ehIA ? h("span", { class: "selo-ia" }, "IA") : null),
+        ehIA ? null : bt));
+    }
+  };
+  desenharCapas();
   const boxEstado = h("div", { class: "estado-post" });
   const desenharEstado = () => {
     boxEstado.innerHTML = "";
@@ -1028,8 +1062,8 @@ function detalheVideo(i) {
         (i.pendencias || []).length ? h("div", { class: "chips-mini", style: "margin-top:10px" }, i.pendencias.map(p => h("span", { class: "etiqueta sinal" }, ic("alerta", "p"), p))) : null,
         h("div", { class: "detalhe-acoes" }, i.arquivos.map(a => baixar(a.url, a.rot)), i.origem === "Corte de live" ? h("a", { class: "btn mini leve", href: i.href, onclick: () => dlg.close() }, "Abrir a live") : null),
         boxEstado,
-        i.capas.length ? h("div", {}, h("h3", { style: "margin:18px 0 8px" }, "Capas"),
-          h("div", { class: "detalhe-capas" }, i.capas.map(c => h("a", { href: urlR(c) + "?baixar=1", title: "Baixar " + c.split("/").pop() }, h("img", { src: urlR(c), alt: c.split("/").pop() }))))) : null,
+        i.capas.length ? h("div", {}, h("div", { class: "bloco-titulo", style: "margin:18px 0 8px" }, h("h3", { style: "margin:0" }, "Capas"),
+          h("span", { class: "apagado", style: "font-size:12.5px" }, "Melhorar com IA: Nano Banana, ≈ US$ 0,10 por capa")), gradeCapas) : null,
         grupos.length ? h("div", { class: "textos-abas" }, h("h3", { style: "margin:0 0 10px" }, "Textos pra postar"), abas, conteudo) : h("p", { class: "apagado", style: "margin-top:16px" }, "Sem textos pra postar ainda."))));
   document.body.append(dlg); dlg.addEventListener("close", () => { dlg.remove(); if (location.hash.startsWith("#/biblioteca")) telaBiblioteca(); }); dlg.showModal();
 }

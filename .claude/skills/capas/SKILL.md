@@ -32,13 +32,30 @@ o que o vídeo entrega (veja `docs/guias-resumo.md`). Metade dos canais tem CTR 
 3. **Frame do próprio vídeo** (corte de live nossa, filme do zero): `ffmpeg -ss <t> -i video.mp4 -frames:v 1`.
 4. **Imagem do Google**: só pra referência visual. Foto de agência/clube encontrada no Google tem dono (Getty,
    AP, clubes); em capa de canal monetizado dá reivindicação. Use só se a pessoa disser que tem o direito.
-5. **Imagem gerada por IA** (skill `thumb-estilos`, com `GEMINI_API_KEY` no `.env`): só fundos, objetos,
-   cenários e ilustração. **Nunca** rosto de pessoa real gerado por IA.
+5. **Imagem com IA (Nano Banana)**: `py cortes.py imagem ia "<pedido>" --saida=<pasta>/capas/x.png
+   [--foto=a.png --foto=b.png] [--formato=16:9|9:16] [--tam=1K|2K] [--modelo=2|lite|pro]`. Pago, por imagem
+   (Nano Banana 2 ≈ US$ 0,07 em 1K e US$ 0,10 em 2K; lite ≈ US$ 0,034; pro ≈ US$ 0,13), anotado sozinho no
+   `custos.json` da pasta. Pode: fundo, cenário, objeto, ilustração, e **editar foto real licenciada** (limpar o
+   recorte, igualar luz e cor, estender o fundo pro formato, montar jogador + escudo + estádio a partir das fotos
+   dadas). **Nunca**: inventar ou mudar rosto, corpo, camisa ou patrocínio de pessoa real, nem criar uma cena que
+   não aconteceu. A foto de origem continua precisando de licença e crédito. Sem cota grátis: se o Google recusar
+   por cota, a cobrança da chave não está ativa; avise a pessoa e siga sem IA.
+   (A skill `thumb-estilos` cita modelos antigos e "cota grátis": prefira o comando acima.)
+
+### Recorte de fundo
+`py cortes.py imagem recortar <foto> [--modelo=general|portrait|rapido] [--aparar]` grava `<foto>-recorte.png`.
+BiRefNet no próprio PC, grátis, ~1 min por foto: `general` (padrão) pega corpo inteiro e objetos; `portrait`
+capricha no cabelo em rosto de perto; `rapido` é o u2net antigo (1 s, bordas piores, só pra rascunho).
 
 ## 4. Produzir 3 variações
 Use a skill `thumb-estilos` (11 estilos, composição em Pillow, gera o fundo por IA se houver chave) e/ou
 `thumb-ctr` (princípios e prompt). Pra corte de live, `py cortes.py publicar <p>` já gera a capa base com a
 fonte e a cor do canal (`publicacao/<corte>-capa-*.jpg`).
+
+**Texto, fonte, selo e cor sempre pelo código** (Pillow/HTML), pra série manter a cara. A IA entra só na parte de
+foto. Pra polir uma capa pronta: `py cortes.py imagem capa <capa.jpg>` (ou o botão "Melhorar" na Biblioteca) manda
+a capa pro Nano Banana arrumar bordas do recorte, luz e nitidez mantendo texto e layout, e salva `<nome>-ia.jpg` ao
+lado (≈ US$ 0,10). Confira se o texto saiu idêntico; se mudou uma letra, descarte a versão IA.
 
 **10 E FAIXA**: use `marca/10-e-faixa/capa.py` (padrão e pesquisa do nicho na seção Capas de `marca/10-e-faixa/MARCA.md`).
 

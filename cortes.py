@@ -19,6 +19,9 @@
     py cortes.py referencia profunda <nome>                          rea-video: como cada plano foi feito + plano de remake
     py cortes.py narrar <pasta>                                      narração ElevenLabs frase por frase (narracao.json)
     py cortes.py custo <pasta> [--sessao=<.jsonl> --de="<msg>" --ate="<msg>"]   custo estimado (tokens, US$, R$)
+    py cortes.py imagem recortar <foto> [--modelo=general|portrait|rapido]   recorte de fundo (BiRefNet, no PC)
+    py cortes.py imagem capa <capa.jpg> [--modelo=2|lite|pro]          melhora a foto da capa com o Nano Banana
+    py cortes.py imagem ia "<pedido>" --saida=x.png [--foto=a.png]     imagem com o Nano Banana (pago, por imagem)
     py cortes.py canais                                              lista os canais
     py cortes.py diretor "<mensagem>" [--projeto=<id>]               conversa com o Diretor (Claude)
 """
@@ -140,6 +143,9 @@ def main():
     if cmd == "escudo" and len(a) >= 2:
         from motor import escudos
         return escudos.baixar(a[1:], opcao("pais"), int(opcao("tam", 700)), opcao("pasta"))
+    if cmd == "imagem":
+        from motor import imagem
+        return imagem.main(sys.argv[2:])
     if cmd == "filme":
         from motor import filme
         return filme.main(a[1:], opcao)

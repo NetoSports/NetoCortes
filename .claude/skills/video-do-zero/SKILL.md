@@ -120,8 +120,9 @@ Passo a passo (de dentro da pasta do filme, com `PYTHONUTF8=1`):
     `--sessao=<.jsonl> --de="<1ª mensagem do pedido>"`.
 - Nomes em `saida/`: o que tiver `imagem`, `rascunho` ou `parcial` no nome **não** aparece na Biblioteca
   (use isso pros intermediários).
-- Imagens: Wikimedia Commons só CC BY / CC0 / domínio público (baixe com `curl`, devagar), recorte com rembg
-  (`.programas/rea-venv`, modelo `u2net_human_seg`, `U2NET_HOME=F:/NetoCortes/.programas/u2net/models`).
+- Imagens: Wikimedia Commons só CC BY / CC0 / domínio público (baixe com `curl`, devagar), recorte com
+  `py cortes.py imagem recortar <foto> --aparar` (BiRefNet, ~1 min por foto; `--modelo=portrait` pra cabelo em
+  rosto de perto). Polir foto/capa com IA: skill `capas` (`py cortes.py imagem ...`, pago por imagem).
   Imagem de jogo (UEFA/emissoras) só numa versão separada, com o aviso de risco de Content ID, e sem o áudio original.
 
 ## 4. Revisão antes de mostrar

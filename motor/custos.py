@@ -1,7 +1,7 @@
 """Custo estimado de cada vídeo: tokens do Claude, caracteres do ElevenLabs, em US$ e R$.
 
 Cada pasta de trabalho (projetos/<p>, filmes/<f>, referencias/<r>) guarda um custos.json com uma linha por gasto:
-    {"quando", "tipo": "claude"|"elevenlabs"|"outro", "descricao", "modelo", "tokens": {...}, "caracteres", "usd"}
+    {"quando", "tipo": "claude"|"elevenlabs"|"imagem"|"outro", "descricao", "modelo", "tokens": {...}, "caracteres", "usd"}
 
 Preços (conferidos em 2026-11, tabela oficial da Anthropic): US$ por milhão de tokens. No plano Pro/Max o Claude
 não cobra por token; o valor é o equivalente em API, bom pra comparar vídeos e saber quanto custaria fora do plano.
@@ -89,7 +89,7 @@ def cotacao():
 def resumo(pasta):
     itens = util.le_json(os.path.join(pasta, "custos.json"), []) or []
     tok = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0}
-    usd = {"claude": 0.0, "elevenlabs": 0.0, "outro": 0.0}
+    usd = {"claude": 0.0, "elevenlabs": 0.0, "imagem": 0.0, "outro": 0.0}
     chars = 0
     for i in itens:
         for k in tok:
@@ -113,7 +113,7 @@ def texto(r):
     return (f"{br(r['tokens_total'], 0)} tokens (entrada {br(t['input'], 0)} · saída {br(t['output'], 0)} · cache lido "
             f"{br(t['cache_read'], 0)} · cache gravado {br(t['cache_write'], 0)}) · {br(r['caracteres'], 0)} letras de voz\n"
             f"US$ {br(r['usd_total'])} (Claude {br(r['usd']['claude'])} + ElevenLabs {br(r['usd']['elevenlabs'])}"
-            f" + outros {br(r['usd']['outro'])}) · R$ {br(r['brl_total'])} "
+            f" + imagens {br(r['usd']['imagem'])} + outros {br(r['usd']['outro'])}) · R$ {br(r['brl_total'])} "
             f"(dólar a R$ {br(r['cotacao']['usd_brl'], 4)}, {r['cotacao']['fonte']}, {r['cotacao']['data']})")
 
 

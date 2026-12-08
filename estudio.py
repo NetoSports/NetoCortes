@@ -422,10 +422,27 @@ class Estudio(BaseHTTPRequestHandler):
         q = urllib.parse.parse_qs(u.query)
         try:
             if partes[:3] == ["api", "desempenho", "atualizar"]:
-                cid = d.get("canal") or "classico-433"
+                cid = self._corpo().get("canal") or "classico-433"
                 if not util.nome_valido(cid):
                     return self._erro("canal inválido")
                 job = nova_tarefa("desempenho", ["desempenho", "atualizar", cid], None, "Atualizando números do YouTube")
+                return self._json({"tarefa": job.id})
+            if partes[:3] == ["api", "imagem", "capa"]:
+                # melhora uma capa pronta com o Nano Banana; a nova vai ao lado da original (<nome>-ia.jpg)
+                d = self._corpo()
+                rel = (d.get("arquivo") or "").replace("\\", "/").lstrip("/")
+                cam = os.path.realpath(os.path.join(RAIZ, rel))
+                base = os.path.realpath(RAIZ)
+                if not (cam.startswith(os.path.join(base, "filmes") + os.sep) or cam.startswith(os.path.join(base, "projetos") + os.sep)) \
+                        or not cam.lower().endswith((".jpg", ".jpeg", ".png")) or not os.path.isfile(cam):
+                    return self._erro("capa não encontrada")
+                if not util.env().get("GEMINI_API_KEY"):
+                    return self._erro("Falta a GEMINI_API_KEY no .env")
+                modelo = d.get("modelo") if d.get("modelo") in ("2", "lite", "pro") else "2"
+                args = ["imagem", "capa", os.path.relpath(cam, RAIZ), f"--modelo={modelo}"]
+                if (d.get("pedido") or "").strip():
+                    args.append(f"--pedido={d['pedido'].strip()[:600]}")
+                job = nova_tarefa("imagem", args, None, f"Capa com IA: {os.path.basename(cam)}")
                 return self._json({"tarefa": job.id})
             if partes[:2] == ["api", "material"]:
                 return self._material(q.get("pasta", [""])[0], q.get("nome", ["arquivo"])[0])
