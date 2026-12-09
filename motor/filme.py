@@ -5,7 +5,7 @@
     py cortes.py filme quadros <pasta> 1 5.5 10 ... [--q=real=1]  quadros soltos + quadros/folha.jpg (uma imagem só)
     py cortes.py filme render <pasta> [--q=...] [--saida=imagem.mp4]
     py cortes.py filme som <pasta>                              trilha + efeitos sintetizados + voz -> saida/mix.wav
-    py cortes.py filme final <pasta>                            loudnorm -14 em 2 passadas -> saida/<nome>.mp4 (cada versão)
+    py cortes.py filme final <pasta> [--sem-abertura]           abertura da marca + loudnorm -14 -> saida/<nome>.mp4
     py cortes.py filme capas <pasta>                            capas A/B (vertical e 1280x720) a partir do filme.json
     py cortes.py filme tudo <pasta>                             preparar + render(versões) + som + final + capas + custo
 
@@ -66,6 +66,8 @@ def preparar(p):
     shutil.copy(os.path.join(RAIZ, "marca", F.get("marca", "433"), "tema.js"), os.path.join(P, "tema.js"))
     os.makedirs(os.path.join(P, "fontes"), exist_ok=True)
     for f in os.listdir(os.path.join(KIT, "fontes")):
+        if os.path.isdir(os.path.join(KIT, "fontes", f)):
+            continue
         shutil.copy(os.path.join(KIT, "fontes", f), os.path.join(P, "fontes", f))
     if not os.path.isfile(os.path.join(P, "cenas.js")):
         open(os.path.join(P, "cenas.js"), "w", encoding="utf-8").write("// cenas próprias deste filme: K.cena(\"nome\", async (t, cena) => { ... });\n")
@@ -136,6 +138,13 @@ def timeline(P, F):
                     "palavras": [{"t0": w[0], "t1": w[1], "txt": w[2], "cor": cor(w[2])} for w in b]})
     A = {"dur": round(tempos["duracao"] + X.get("folga_fim", 0.9), 3),
          "linhas": {f["id"]: [f["inicio"], f["fim"]] for f in tempos["falas"]}}
+    vertical = int(F.get("tamanho", "1080x1920").split("x")[0]) < int(F.get("tamanho", "1080x1920").split("x")[1])
+    from . import abertura
+    C = abertura.config(F.get("marca"))
+    if C and vertical and (C.get("vertical") or {}).get("esconde_legenda"):
+        t = abertura.tempos(P, F, C, F.get("fps", 30), A["linhas"])
+        if t:  # a legenda some enquanto o overlay de inscrição está na tela (o kit lê sem_legenda)
+            A["sem_legenda"] = [[round(t[1], 3), round(t[1] + util.duracao(C["vertical"]["overlay"]), 3)]]
     for nome, spec in X.get("ancoras", {}).items():
         m = re.match(r"(.+?)@(\w+)(?:>(\w+))?$", spec)
         if not m:
@@ -385,12 +394,17 @@ def som(p):
 
 
 # ---------------------------------------------------------------- final (loudnorm 2 passadas) e capas
-def final(p, video=None, nome=None):
+def final(p, video=None, nome=None, mix=None, abertura=True):
     P = pasta(p)
-    F = cfg(P)
+    F = util.le_json(os.path.join(P, "filme.json"), {}) or {}
     nome = nome or nome_saida(P, F)
     video = video or os.path.join(P, "saida", "imagem.mp4")
-    mix = os.path.join(P, "saida", "mix.wav")
+    mix = mix or os.path.join(P, "saida", "mix.wav")
+    if abertura:  # vinheta / overlay de inscrição da marca (marca/<marca>/abertura/abertura.json)
+        from . import abertura as ab
+        r = ab.aplicar(P, F, F.get("marca"), video, mix, os.path.join(P, "saida", nome + ".srt"))
+        if r:
+            video, mix = r[0], r[1]
     r = subprocess.run([util.ffmpeg(), "-hide_banner", "-i", mix, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     m = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
@@ -508,7 +522,7 @@ def main(args, opcao):
     if cmd == "som":
         return som(resto[0])
     if cmd == "final":
-        return final(resto[0], opcao("video"), opcao("nome"))
+        return final(resto[0], opcao("video"), opcao("nome"), abertura="--sem-abertura" not in sys.argv)
     if cmd == "capas":
         return capas(resto[0])
     if cmd == "tudo":

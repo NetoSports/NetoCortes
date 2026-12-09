@@ -36,3 +36,15 @@ Dois formatos, com kit e modelos em `estilos/` (leia `estilos/README.md` antes d
 1. **433 TELESTRATOR**: lances com imagem real enviada pelo usuário, congela e desenha em cima.
 2. **433 DADOS**: infográfico narrado num estádio desenhado em código, com telão de LED que reage ao vídeo.
 Voz dos dois: Will - Dynamic Voiceover (ElevenLabs). Escudos: originais.
+
+## Abertura padrão: vinheta e pedido de inscrição (desde 09/12/2026)
+Arquivos prontos em `marca/433/abertura/` (fonte editável em `filmes/2026-12-09-vinheta-overlay-433-youtube/`).
+- **Vídeo longo 16:9 (YouTube):** gancho → **vinheta** (`vinheta-433-16x9-imagem.mp4` + `vinheta-433-16x9-som.wav`, 7,4 s)
+  → fala de **pedido de inscrição** com o **overlay** (`overlay-inscreva-se-16x9-transparente.mov`, 5,6 s, ProRes 4444 com alfa,
+  som em `overlay-inscreva-se-som.wav`) → resto do vídeo. Montagem de exemplo: `filmes/2026-12-09-selecao-brasileirao-2026-433-dados/juntar_longo.py`.
+- **Shorts/Reels/TikTok 9:16:** **sem vinheta**. Gancho → fala curta de pedido de inscrição com o overlay vertical
+  (`overlay-inscreva-se-9x16-transparente.mov`) → resto. A legenda some enquanto o overlay está na tela.
+- O pedido é direto, sem bordão. Modelo de fala: "Se você curte futebol explicado com número, se inscreve no canal,
+  ativa o sininho e deixa o like." No fim, repetir de leve ("comenta / curte / segue o 433").
+- **Automático:** o `py cortes.py filme final` (kit) aplica isso sozinho, achando a fala com "inscreve"; montagem própria
+  roda `py cortes.py abertura <pasta>` no fim. Config em `marca/433/abertura/abertura.json`.

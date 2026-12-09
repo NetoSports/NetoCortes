@@ -88,6 +88,14 @@ fica como referência de como as peças funcionam por dentro.
 **Canal 433: siga `marca/433/MARCA.md`** (paleta Midnight Slate / Warm Titanium / Ultra Lime 60/30/10, fundo com
 textura `tema.js`, nunca tela preta chapada). Os dois filmes abaixo são anteriores a essa paleta: copie a estrutura,
 não as cores.
+**Abertura padrão da 433 (sempre, sem a pessoa pedir; `marca/433/MARCA.md`, "Abertura padrão"):** o roteiro tem,
+logo depois do gancho, uma fala curta de pedido de inscrição, direta, sem bordão (ex.: "Se você curte futebol
+explicado com número, se inscreve no canal, ativa o sininho e deixa o like."). O motor acha essa fala sozinho (palavra
+"inscreve") e, no `filme final`/`filme tudo`: 16:9 põe a vinheta no respiro antes dela e o overlay de inscrição por
+cima (a .srt anda junto); 9:16 só o overlay, sem vinheta, e o kit esconde a legenda enquanto ele aparece. Filme com
+montagem própria (index.html sem kit): no fim rode `py cortes.py abertura <pasta>` em vez de juntar na mão, e a
+legenda desenhada precisa respeitar `ancoras.sem_legenda` do timeline.json. Pra desligar num vídeo: `"abertura": false`
+no filme.json; pra apontar a fala: `"abertura": {"pedido": "03"}`.
 Usado nos dois filmes prontos; copie a pasta mais parecida e adapte em vez de começar do nada:
 - `filmes/2026-11-26-endrick-dois-fios/`: colagem editorial (receita da referência `reel-dfhfu9`).
 - `filmes/2026-11-27-bellingham-trivela-psv/`: **Sports Telestrator** vertical. Lance reconstituído em código

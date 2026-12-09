@@ -198,6 +198,7 @@
   };
   // legenda palavra a palavra; cores das palavras vêm do timeline ("amarelo"/"destaque" = cor de destaque, "ciano"/"apoio" = apoio)
   K.legenda = function (t, y = 1470) {
+    if ((A.sem_legenda || []).some(([a, b]) => t >= a && t < b)) return;  // ex.: overlay de inscrição da abertura da marca
     const b = LEG.find(x => t >= x.t0 - .02 && t < x.t1); if (!b) return;
     g.save(); g.font = 'italic 900 70px "BC"'; g.textBaseline = "middle";
     const ws = b.palavras.map(p => p.txt.toUpperCase()), larg = ws.map(w => g.measureText(w).width), esp = 18;

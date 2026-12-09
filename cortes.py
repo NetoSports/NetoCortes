@@ -22,6 +22,7 @@
     py cortes.py imagem recortar <foto> [--modelo=general|portrait|rapido]   recorte de fundo (BiRefNet, no PC)
     py cortes.py imagem capa <capa.jpg> [--modelo=2|lite|pro]          melhora a foto da capa com o Nano Banana
     py cortes.py imagem ia "<pedido>" --saida=x.png [--foto=a.png]     imagem com o Nano Banana (pago, por imagem)
+    py cortes.py abertura <pasta> [--marca=433] [--video=..] [--pedido=03] vinheta + overlay de inscrição da marca
     py cortes.py canais                                              lista os canais
     py cortes.py diretor "<mensagem>" [--projeto=<id>]               conversa com o Diretor (Claude)
 """
@@ -143,6 +144,9 @@ def main():
     if cmd == "escudo" and len(a) >= 2:
         from motor import escudos
         return escudos.baixar(a[1:], opcao("pais"), int(opcao("tam", 700)), opcao("pasta"))
+    if cmd == "abertura" and len(a) >= 2:
+        from motor import abertura
+        return abertura.main(a[1:], opcao)
     if cmd == "imagem":
         from motor import imagem
         return imagem.main(sys.argv[2:])

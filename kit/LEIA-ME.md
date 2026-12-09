@@ -11,7 +11,9 @@ py cortes.py filme preparar <pasta>     # kit + marca + fontes + timeline.json +
 py cortes.py filme quadros <pasta> 1 5 12 30 [--q=real=1]   # UMA imagem: quadros/folha.jpg
 py cortes.py filme tudo <pasta>         # som + render (cada versão) + final -14 LUFS + capas + custo
 ```
-Etapas soltas: `render`, `som`, `final`, `capas`. Escudos: `py cortes.py escudo <clube...> --pasta=<pasta>` (vira `escudo-<slug>.png`; use em `imagens` do filme.json). Quadros de filmagem: `<pasta>/<cam>/0001.jpg...` (30 fps,
+Etapas soltas: `render`, `som`, `final` (`--sem-abertura` pra pular), `capas`. **Marca com abertura** (hoje a 433,
+`marca/433/abertura/abertura.json`): o `final` põe sozinho a vinheta (16:9) e o overlay de inscrição na fala que tem
+"inscreve" (ou `"abertura": {"pedido": "03"}`; `"abertura": false` desliga); no 9:16 o kit some com a legenda nesse trecho. Escudos: `py cortes.py escudo <clube...> --pasta=<pasta>` (vira `escudo-<slug>.png`; use em `imagens` do filme.json). Quadros de filmagem: `<pasta>/<cam>/0001.jpg...` (30 fps,
 1080x1920): `ffmpeg -i video.mp4 -t 10 -vf fps=30,scale=1080:1920 -q:v 3 <cam>/%04d.jpg`.
 
 ## Economia (por que o kit existe)

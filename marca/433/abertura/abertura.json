@@ -1,0 +1,19 @@
+{
+  "_leia": "Abertura padrão da marca (motor/abertura.py, aplicada sozinha no `py cortes.py filme final` e no `py cortes.py abertura`). Regra em marca/433/MARCA.md, seção Abertura padrão.",
+  "horizontal": {
+    "vinheta_imagem": "vinheta-433-16x9-imagem.mp4",
+    "vinheta_som": "vinheta-433-16x9-som.wav",
+    "overlay": "overlay-inscreva-se-16x9-transparente.mov",
+    "overlay_som": "overlay-inscreva-se-som.wav"
+  },
+  "vertical": {
+    "vinheta_imagem": null,
+    "vinheta_som": null,
+    "overlay": "overlay-inscreva-se-9x16-transparente.mov",
+    "overlay_som": "overlay-inscreva-se-som.wav",
+    "esconde_legenda": true
+  },
+  "volume": {"vinheta": 0.8, "overlay": 0.55},
+  "overlay_atraso": 0.2,
+  "pedido_palavras": ["inscrev"]
+}

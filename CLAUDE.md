@@ -40,6 +40,7 @@ link ou arquivo → transcrição → momentos (som + chat + frases) → escolha
 |---|---|
 | "Como esse vídeo foi feito?", "quero um igual", link de referência | `engenharia-reversa` (usa `py cortes.py referencia ...` e o `rea-video`) |
 | Identidade visual do canal 433 (cores, fundos, legenda, capa) | `marca/433/MARCA.md` + `marca/433/tema.js` (vale pra todo vídeo da 433) |
+| Abertura da 433 (vinheta + inscreva-se), sempre | roteiro com fala de pedido de inscrição logo após o gancho; `filme final` aplica sozinho; montagem própria: `py cortes.py abertura <pasta>` |
 | Identidade visual da loja Neto Sports (vídeos de produto/loja) | `marca/neto-sports/MARCA.md` + `marca/neto-sports/tema.js` (paleta índigo/lilás/lima desde 05/12/2026; a antiga em `v1-menta/`) |
 | Identidade visual do canal de cortes 10 E FAIXA (cortes, capas, legenda) | `marca/10-e-faixa/MARCA.md` + `marca/10-e-faixa/tema.js` (grafite/sálvia/lima; logo em `marca/10-e-faixa/logo.png`) |
 | Escudo de clube/seleção/liga (PNG transparente 700 px) | `py cortes.py escudo vasco "atletico mineiro" italy/juventus --pasta=filmes/<pasta>/material` (football-logos.cc; só uso editorial; crédito "Fonte dos escudos: football-logos.cc" no post) |
