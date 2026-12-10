@@ -109,6 +109,8 @@ What transfers is the **mechanism**: opening a loop, staking a disputable claim,
 
 Write 3 hook options per script. They should differ in **mechanism**, not in wording; three phrasings of the same idea is one option.
 
+**Canal O CLÁSSICO 433** (`marca/433/MARCA.md`, seção "Roteiro, título e publicação"): the 3 options come from its four mechanisms: belief overturned ("todo mundo diz X; os números dizem Y"), before vs now ("em março era o último; hoje é o terceiro"), a scene with time and place, or what is at stake. Hook within 15 s; by 30 s a **promise as a list** ("neste vídeo: A, B e a pergunta C") plus an **open loop** that only closes at the end; speak to the team's fan at least once ("se você é vascaíno..."); date every number and name its source ("tabela da 33ª rodada"); each chapter pulls into the next; end on a **two-sided question** for the comments. Right after the hook comes the short subscribe line (the studio adds the vinheta and overlay by itself).
+
 ## Multiple scripts
 
 When asked for several (a week of content, variations on a theme), vary the *shape*, not just the topic. Five scripts with the same structure read as five copies of one video, and the account starts to look like a template. Mix a demo, a mistake, a comparison, a story.

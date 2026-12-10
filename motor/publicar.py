@@ -103,12 +103,12 @@ def _e433(can):
 
 def limpa_tags(tags, can=None, maximo=None):
     """Tags do YouTube: da mais específica pra mais ampla, sem repetidas (caixa/acento), sem genéricas
-    ("youtube shorts", "shorts", "<time> ao vivo", "<time> tv") e sem o próprio nome/@ do canal; no máximo 12."""
+    ("youtube shorts", "shorts", "<time> ao vivo", "<time> tv"); na 433 também sem o nome/@ do canal e no máximo 12."""
     if isinstance(tags, str):
         tags = tags.split(",")
     can = can or {}
     marca = {_sem_acento(x).lstrip("@#") for x in [can.get("nome", ""), can.get("arroba", ""),
-                                                  *can.get("hashtags", [])[1:]] if x}
+                                                  *can.get("hashtags", [])[1:]] if x} if _e433(can) else set()
     marca |= {re.sub(r"[^a-z0-9]", "", m) for m in marca}
     nome = _sem_acento(can.get("nome", ""))
     marca |= {w for w in re.findall(r"[a-z0-9]+", nome) if w.isdigit()}  # "433"

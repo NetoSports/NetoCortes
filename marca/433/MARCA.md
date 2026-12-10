@@ -48,3 +48,38 @@ Arquivos prontos em `marca/433/abertura/` (fonte editável em `filmes/2026-12-09
   ativa o sininho e deixa o like." No fim, repetir de leve ("comenta / curte / segue o 433").
 - **Automático:** o `py cortes.py filme final` (kit) aplica isso sozinho, achando a fala com "inscreve"; montagem própria
   roda `py cortes.py abertura <pasta>` no fim. Config em `marca/433/abertura/abertura.json`.
+
+## Roteiro, título e publicação (desde 10/12/2026)
+Base: análise de 4 canais (five.futebol, Santuário Futebolístico, Foot Splaining, Posse de Dados) e 6 perfis de Instagram,
+em `marca/433/analise-referencias-2026-12-10.md`.
+
+**Pauta**
+- Evento grande sai **antes** do jogo (1 a 3 dias). Formatos que mais rendem: raio-x do adversário ("Conheça o ___"),
+  "a conta" (chances, pontos, dinheiro), comparação 1 x 1 de jogadores do mesmo clube, polêmica provada com número.
+- Longo 16:9: **8 a 12 min** quando o tema aguentar (dossiê, ranking, conta); 4 a 5 min só para notícia quente.
+- Instagram/Shorts: preferir **série fixa com episódio numerado** (capa com o mesmo molde e "EP. N").
+
+**Roteiro**
+1. **Gancho (até 15 s)**, um destes quatro: crença derrubada ("todo mundo diz X; os números dizem Y"),
+   antes x agora ("em março era o último; hoje é o terceiro"), cena com hora e lugar, ou o que está em jogo.
+2. **Até 30 s:** promessa em lista ("neste vídeo: A, B e a pergunta C") e um **laço aberto** que só fecha no fim.
+3. Falar com o torcedor do time pelo menos uma vez ("se você é vascaíno...").
+4. Datar os números ("status de 10/12", "tabela da 33ª rodada") e citar a fonte.
+5. Cada capítulo termina puxando o próximo. Fim com **pergunta de dois lados** para os comentários.
+
+**Título**
+- Time ou jogador no começo, 1 ou 2 palavras em CAIXA ALTA (REAL, CONTA, DETALHE, ERROU), promessa ou pergunta, até ~70 caracteres.
+- **Vídeo longo nunca leva `#shorts`** (nem hashtag nenhuma) no título. `#shorts` só em vertical, e é opcional.
+
+**Descrição**
+- 1ª linha = o gancho com o termo de busca. Depois "Neste vídeo:" com 3 tópicos, capítulos, fontes com data, créditos
+  ("Fonte dos escudos: football-logos.cc") e no máximo 3 hashtags no fim.
+
+**Tags**
+- De 8 a 12, da mais específica para a mais ampla, com variações de busca ("vasco reforços 2027", "contratações do vasco").
+- Nunca: "youtube shorts", "433", "<time> ao vivo", "<time> tv", nem a mesma tag repetida com outra caixa.
+
+**Shorts e longo juntos**
+- O Shorts sai antes ou junto com o longo e liga o longo em "Vídeo relacionado"; o comentário fixado do longo cita o Shorts.
+
+**vidIQ** (já conectado ao canal): antes de publicar, pontuar o título ("score title") e pesquisar a palavra-chave, quando houver créditos.

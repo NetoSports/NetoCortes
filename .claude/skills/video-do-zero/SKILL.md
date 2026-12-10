@@ -13,6 +13,12 @@ Tema, canal (`canais/<id>/canal.json`; o `perfil.md` tem público e tom), format
 
 Cada vídeo mora em `filmes/<data>-<slug>/` (caminho curto, sem acento, sem `#` nem `?`).
 
+**Pauta da 433** (`marca/433/MARCA.md`, seção "Roteiro, título e publicação"): evento grande sai **antes** do jogo (1 a 3 dias). Formatos que mais rendem: raio-x do
+adversário ("Conheça o ___"), "a conta" (chances, pontos, dinheiro), 1 x 1 de jogadores do mesmo clube, polêmica
+provada com número. Longo 16:9 de **8 a 12 min** quando o tema aguenta (dossiê, ranking, conta); 4 a 5 min só pra
+notícia quente. Instagram/Shorts: série fixa com **episódio numerado** (capa no mesmo molde com "EP. N").
+Roteiro da 433: os 4 ganchos, promessa em lista até 30 s, laço aberto e pergunta de dois lados (skill `ganchos-e-retencao`).
+
 ## 2. Roteiro (para antes de gravar voz)
 
 Use a skill `content-script-writer` (lê o `perfil.md`) ou escreva seguindo `ganchos-e-retencao`:

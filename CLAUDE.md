@@ -40,6 +40,7 @@ link ou arquivo → transcrição → momentos (som + chat + frases) → escolha
 |---|---|
 | "Como esse vídeo foi feito?", "quero um igual", link de referência | `engenharia-reversa` (usa `py cortes.py referencia ...` e o `rea-video`) |
 | Identidade visual do canal 433 (cores, fundos, legenda, capa) | `marca/433/MARCA.md` + `marca/433/tema.js` (vale pra todo vídeo da 433) |
+| Roteiro, título, descrição e tags da 433 (os 4 ganchos, promessa até 30 s, pauta, checklist de publicação) | `marca/433/MARCA.md`, seção "Roteiro, título e publicação" |
 | Abertura da 433 (vinheta + inscreva-se), sempre | roteiro com fala de pedido de inscrição logo após o gancho; `filme final` aplica sozinho; montagem própria: `py cortes.py abertura <pasta>` |
 | Identidade visual da loja Neto Sports (vídeos de produto/loja) | `marca/neto-sports/MARCA.md` + `marca/neto-sports/tema.js` (paleta índigo/lilás/lima desde 05/12/2026; a antiga em `v1-menta/`) |
 | Identidade visual do canal de cortes 10 E FAIXA (cortes, capas, legenda) | `marca/10-e-faixa/MARCA.md` + `marca/10-e-faixa/tema.js` (grafite/sálvia/lima; logo em `marca/10-e-faixa/logo.png`) |
@@ -98,6 +99,9 @@ Cada skill é um arquivo em `.claude/skills/<nome>/SKILL.md`. Abra e siga quando
 7. **Vertical: 20 a 60 s** (o ideal fica em 25 a 45). **Horizontal**: o mesmo corte serve pro YouTube, e o corte
    longo (8 a 15 min) é a peça que mais gera receita.
 8. **Verdade no gancho.** Gancho forte, nunca falso. Prometeu, o corte entrega.
+9. **Vídeo narrado da 433:** gancho de um dos 4 tipos (crença derrubada, antes x agora, cena com hora e lugar, o que
+   está em jogo), promessa em lista e laço aberto até 30 s, pergunta de dois lados no fim. Título do longo nunca leva
+   hashtag. Detalhes em `marca/433/MARCA.md`.
 
 ## Direitos, crédito e monetização
 

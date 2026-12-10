@@ -28,6 +28,16 @@ Regras:
 - Nunca entrega o desfecho. Nunca mente.
 - Evite palavrão e termos que tiram anúncio ("morte", "arma", drogas) no gancho e no título.
 
+## Canal 433: os 4 ganchos e os primeiros 30 s (`marca/433/MARCA.md`, seção "Roteiro, título e publicação")
+Vídeo narrado da 433 abre com um destes quatro (até 15 s), escrito pra esse vídeo, nunca um molde pronto:
+1. **Crença derrubada**: "todo mundo diz X; os números dizem Y".
+2. **Antes x agora**: "em março era o último; hoje é o terceiro".
+3. **Cena com hora e lugar**: o lance, o vestiário, a coletiva, com quando e onde.
+4. **O que está em jogo**: o título, a vaga, o dinheiro, o emprego de alguém.
+Até 30 s: **promessa em lista** ("neste vídeo: A, B e a pergunta C") e um **laço aberto** que só fecha no fim.
+Fale com o torcedor do time pelo menos uma vez ("se você é vascaíno..."). Cada capítulo puxa o próximo, e o fim é
+uma **pergunta de dois lados** para os comentários. Logo depois do gancho vem a fala do pedido de inscrição (abertura padrão).
+
 ## Abertura
 
 - `"abertura": "flash"` (padrão): 1,5 a 3 s do auge, piscar, e o corte começa. O melhor pra reação.

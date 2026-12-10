@@ -60,6 +60,19 @@ canal. Tags: até 500 caracteres, da mais específica pra mais ampla, com varia�
   normais ("Cherki", "panelinha"); a legenda queimada no vídeo continua em caixa alta.
 - Exemplo completo: `projetos/charla-jeffinho-cherki/publicacao/*.json`.
 
+## 2c. Canal 433: checklist antes de publicar (`marca/433/MARCA.md`, seção "Roteiro, título e publicação")
+Vale por cima do 2b quando o canal é a 433:
+- **Título do longo sem hashtag nenhuma** (nunca `#shorts`): time ou jogador no começo, 1 ou 2 palavras em CAIXA
+  ALTA (REAL, CONTA, DETALHE, ERROU), promessa ou pergunta, até ~70 caracteres. `#shorts` só no vertical, opcional.
+- **Descrição do longo**: 1ª linha = o gancho com o termo de busca; "Neste vídeo:" com 3 tópicos; capítulos; fontes
+  com data; créditos ("Fonte dos escudos: football-logos.cc"); no máximo 3 hashtags no fim.
+- **Tags: 8 a 12**, da mais específica à mais ampla, com variações de busca. Nunca "youtube shorts", "433",
+  "<time> ao vivo", "<time> tv" nem a mesma tag com outra caixa.
+- **Shorts ligado ao longo**: o Shorts sai antes ou junto e aponta o longo em "Vídeo relacionado"; o comentário
+  fixado do longo cita o Shorts.
+- **vidIQ**: `vidiq_score_title` e `vidiq_keyword_research` quando houver créditos.
+- O `py cortes.py publicar` confere sozinho: tira hashtag do título do longo e limpa as tags; o resto vira aviso.
+
 ## 3. Crédito e direitos (sempre)
 
 - Corte de live de terceiro: "Corte da live de <autor>: <link>" em todas as plataformas. O autor e o link estão no
