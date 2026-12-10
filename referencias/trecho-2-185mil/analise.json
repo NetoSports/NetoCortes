@@ -1,0 +1,135 @@
+{
+  "fonte": {
+    "link": "https://www.instagram.com/reel/DgnVeZbOHJa/",
+    "titulo": "Video by trechodefutebol",
+    "autor": "Trecho de Futebol",
+    "views": null,
+    "curtidas": 16858,
+    "comentarios": 189,
+    "publicado": "20261206"
+  },
+  "ficha": {
+    "duracao": 62.4,
+    "largura": 1080,
+    "altura": 1920,
+    "fps": 30.0,
+    "formato": "vertical"
+  },
+  "ritmo": {
+    "planos": 2,
+    "plano_medio_s": 31.2,
+    "plano_mediano_s": 31.2,
+    "cortes_por_minuto": 1.0,
+    "primeiro_corte_s": 57.4,
+    "planos_ate_3s": 1
+  },
+  "fala": {
+    "idioma": "pt",
+    "palavras": 204,
+    "palavras_por_minuto": 226.0,
+    "cobertura": 0.87,
+    "primeira_palavra_s": 0.0,
+    "gancho_falado": "Se o seu time jogasse na Europa, quem ele seria? Nessa série juntamos torcida,"
+  },
+  "som": {
+    "volume_medio_db": -17.9,
+    "volume_sem_fala_db": -25.4,
+    "provavel_trilha": true
+  },
+  "planos": [
+    {
+      "de": 0.0,
+      "ate": 57.4,
+      "dur": 57.4,
+      "fala": "Se o seu time jogasse na Europa, quem ele seria? Nessa série juntamos torcida, títulos e histórias. Hoje é a vez do São Paulo, e na Europa ele seria o Milan. Pra começar, os dois têm um captão que vestiu uma camisa só, Rogério Sene, com 1 .237 jogos e 131 gols, e Maldini com 902 jogos pelo Milan. Os dois também tiveram um técnico que virou lenda nos anos 90, Telessantana no Morumbi e Sack em Milão. E os dois são os mais vencedores lá fora na São Paulo, é tricampeão da Libertadores e do Mundial. E o Milan tem 7 Champions e 4 Mundiais, o último em 2007, um cacá, Cria do São Paulo, que naquele ano ainda ganhou a bola de ouro. E os dois já se enfrentaram numa final, no Mundial de 93 em Tóquio, o São Paulo de Telé venceu o Milan por 3 a 2, com o gol da vitória do Miller, no fim do jogo. Mas os dois também sabem o que é a fila, o São Paulo passou 8 anos sem título até 2021, e o Milan 11 anos sem o italiano até 2022, captão de uma camisa só, técnico lendário e taça pelo mundo todo."
+    },
+    {
+      "de": 57.4,
+      "ate": 62.4,
+      "dur": 5.0,
+      "fala": ""
+    }
+  ],
+  "falas": [
+    [
+      0.0,
+      1.86,
+      "Se o seu time jogasse na Europa, quem ele seria?"
+    ],
+    [
+      2.24,
+      4.48,
+      "Nessa série juntamos torcida, títulos e histórias."
+    ],
+    [
+      4.76,
+      7.1,
+      "Hoje é a vez do São Paulo, e na Europa ele seria o Milan."
+    ],
+    [
+      7.48,
+      12.72,
+      "Pra começar, os dois têm um captão que vestiu uma camisa só, Rogério Sene, com 1.237"
+    ],
+    [
+      12.72,
+      16.36,
+      "jogos e 131 gols, e Maldini com 902 jogos pelo Milan."
+    ],
+    [
+      16.68,
+      20.76,
+      "Os dois também tiveram um técnico que virou lenda nos anos 90, Telessantana no Morumbi"
+    ],
+    [
+      20.76,
+      21.52,
+      "e Sack em Milão."
+    ],
+    [
+      21.7,
+      25.1,
+      "E os dois são os mais vencedores lá fora na São Paulo, é tricampeão da Libertadores"
+    ],
+    [
+      25.1,
+      25.58,
+      "e do Mundial."
+    ],
+    [
+      25.58,
+      30.9,
+      "E o Milan tem 7 Champions e 4 Mundiais, o último em 2007, um cacá, Cria do São Paulo, que na"
+    ],
+    [
+      30.9,
+      32.58,
+      "quele ano ainda ganhou a bola de ouro."
+    ],
+    [
+      32.58,
+      36.32,
+      "E os dois já se enfrentaram numa final, no Mundial de 93 em Tóquio, o São Paulo de"
+    ],
+    [
+      36.32,
+      46.4,
+      "Telé venceu o Milan por 3 a 2, com o gol da vitória do Miller, no fim do jogo."
+    ],
+    [
+      46.4,
+      50.08,
+      "Mas os dois também sabem o que é a fila, o São Paulo passou 8 anos sem título"
+    ],
+    [
+      50.34,
+      55.02,
+      "até 2021, e o Milan 11 anos sem o italiano até 2022, captão de uma camisa só, técnico"
+    ],
+    [
+      55.02,
+      55.92,
+      "lendário e taça pelo mundo todo."
+    ]
+  ]
+}

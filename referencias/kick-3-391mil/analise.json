@@ -1,0 +1,355 @@
+{
+  "fonte": {
+    "link": "https://www.instagram.com/reel/Dge0ld9P0B4/",
+    "titulo": "Video by kickonomics_",
+    "autor": "Kickonomics",
+    "views": null,
+    "curtidas": 37097,
+    "comentarios": 83,
+    "publicado": "20261203"
+  },
+  "ficha": {
+    "duracao": 103.3,
+    "largura": 1080,
+    "altura": 1920,
+    "fps": 30.0,
+    "formato": "vertical"
+  },
+  "ritmo": {
+    "planos": 17,
+    "plano_medio_s": 6.07,
+    "plano_mediano_s": 3.9,
+    "cortes_por_minuto": 9.9,
+    "primeiro_corte_s": 3.1,
+    "planos_ate_3s": 1
+  },
+  "fala": {
+    "idioma": "en",
+    "palavras": 328,
+    "palavras_por_minuto": 225.0,
+    "cobertura": 0.85,
+    "primeira_palavra_s": 0.0,
+    "gancho_falado": "Flick just outclassed Simeone at his own game. Four"
+  },
+  "som": {
+    "volume_medio_db": -17.2,
+    "volume_sem_fala_db": -22.5,
+    "provavel_trilha": true
+  },
+  "planos": [
+    {
+      "de": 0.0,
+      "ate": 3.1,
+      "dur": 3.1,
+      "fala": "Flick just outclassed Simeone at his own game. Four"
+    },
+    {
+      "de": 3.1,
+      "ate": 3.17,
+      "dur": 0.07,
+      "fala": ""
+    },
+    {
+      "de": 3.17,
+      "ate": 6.13,
+      "dur": 2.96,
+      "fala": "center backs, and Atletico's attack couldn't beat it."
+    },
+    {
+      "de": 6.13,
+      "ate": 6.23,
+      "dur": 0.1,
+      "fala": ""
+    },
+    {
+      "de": 6.23,
+      "ate": 10.27,
+      "dur": 4.04,
+      "fala": "But that was only half the plan, and you can probably guess the other half."
+    },
+    {
+      "de": 10.27,
+      "ate": 25.33,
+      "dur": 15.06,
+      "fala": "See, last month Atletico scored by running in behind Barca's right back, and that's how they keep hurting Flick's Barca. So this time, his back four were all center backs, Cunde, Cubarsi, Eric Garcia, and Gerard Martín, with Rodri and Pedri in front."
+    },
+    {
+      "de": 25.33,
+      "ate": 33.93,
+      "dur": 8.6,
+      "fala": "Hold last month's heat map up against this one. Then the right back hugged the touchline. This time, Cunde tucked inside and didn't cross once."
+    },
+    {
+      "de": 33.93,
+      "ate": 53.37,
+      "dur": 19.44,
+      "fala": "Even Simeone admitted it afterwards. With four center backs, Barca just give you less. The numbers show it. Atletico got into Barca's box 21 times, exactly as often as Barca, and made one big chance. And in front of that back four, Pedri ran the midfield. 91 touches, tackled just once, and 10 balls one back. But"
+    },
+    {
+      "de": 53.37,
+      "ate": 55.0,
+      "dur": 1.63,
+      "fala": "But the other half of the plan was"
+    },
+    {
+      "de": 55.03,
+      "ate": 55.1,
+      "dur": 0.07,
+      "fala": "Yamal."
+    },
+    {
+      "de": 55.1,
+      "ate": 56.07,
+      "dur": 0.97,
+      "fala": "Yamal. Flick"
+    },
+    {
+      "de": 56.07,
+      "ate": 64.63,
+      "dur": 8.56,
+      "fala": "kept him high and wide on the right, so Grimaldo kept ending up alone with him. Step up to Yamal, and he's in behind you. But wait, and he has time to beat you."
+    },
+    {
+      "de": 64.63,
+      "ate": 68.53,
+      "dur": 3.9,
+      "fala": "He tried 14 dribbles in an hour, and half of them came off. Midway"
+    },
+    {
+      "de": 68.53,
+      "ate": 78.23,
+      "dur": 9.7,
+      "fala": "Midway through the first half, he drove into the box, Coque fouled him, and Rafinha scored the penalty. Then, just after the break, Olmo found him on the counter, and he cut inside and scored."
+    },
+    {
+      "de": 78.23,
+      "ate": 87.17,
+      "dur": 8.94,
+      "fala": "But there's a catch. Barca made six big chances and only scored the penalty. And Atletico only scored once, Gunde went off injured, and a fullback came on."
+    },
+    {
+      "de": 87.17,
+      "ate": 90.27,
+      "dur": 3.1,
+      "fala": "Jonathan David, from a one in 20 chance."
+    },
+    {
+      "de": 90.27,
+      "ate": 103.3,
+      "dur": 13.03,
+      "fala": "Simeone's game is closing the gaps, but this time, Flick closed them first, and Yamal found his own. So you tell me, was it the four center backs, or was it just Yamal? Make sure you drop me a follow for more football analysis."
+    }
+  ],
+  "falas": [
+    [
+      0.0,
+      2.56,
+      "Flick just outclassed Simeone at his own game."
+    ],
+    [
+      2.98,
+      5.88,
+      "Four center backs, and Atletico's attack couldn't beat it."
+    ],
+    [
+      6.26,
+      7.82,
+      "But that was only half the plan,"
+    ],
+    [
+      8.08,
+      9.84,
+      "and you can probably guess the other half."
+    ],
+    [
+      10.3,
+      12.38,
+      "See, last month Atletico scored"
+    ],
+    [
+      12.38,
+      14.42,
+      "by running in behind Barca's right back,"
+    ],
+    [
+      14.68,
+      16.84,
+      "and that's how they keep hurting Flick's Barca."
+    ],
+    [
+      17.34,
+      19.9,
+      "So this time, his back four were all center backs,"
+    ],
+    [
+      20.38,
+      23.1,
+      "Cunde, Cubarsi, Eric Garcia, and Gerard Martín,"
+    ],
+    [
+      23.42,
+      24.72,
+      "with Rodri and Pedri in front."
+    ],
+    [
+      25.34,
+      27.5,
+      "Hold last month's heat map up against this one."
+    ],
+    [
+      27.5,
+      29.84,
+      "Then the right back hugged the touchline."
+    ],
+    [
+      30.38,
+      33.42,
+      "This time, Cunde tucked inside and didn't cross once."
+    ],
+    [
+      33.98,
+      35.54,
+      "Even Simeone admitted it afterwards."
+    ],
+    [
+      36.1,
+      38.48,
+      "With four center backs, Barca just give you less."
+    ],
+    [
+      39.06,
+      39.82,
+      "The numbers show it."
+    ],
+    [
+      40.12,
+      42.62,
+      "Atletico got into Barca's box 21 times,"
+    ],
+    [
+      42.82,
+      46.0,
+      "exactly as often as Barca, and made one big chance."
+    ],
+    [
+      46.46,
+      48.92,
+      "And in front of that back four, Pedri ran the midfield."
+    ],
+    [
+      49.34,
+      53.06,
+      "91 touches, tackled just once, and 10 balls one back."
+    ],
+    [
+      53.34,
+      55.5,
+      "But the other half of the plan was Yamal."
+    ],
+    [
+      55.5,
+      57.82,
+      "Flick kept him high and wide on the right,"
+    ],
+    [
+      58.04,
+      59.82,
+      "so Grimaldo kept ending up alone with him."
+    ],
+    [
+      60.22,
+      62.06,
+      "Step up to Yamal, and he's in behind you."
+    ],
+    [
+      62.38,
+      64.26,
+      "But wait, and he has time to beat you."
+    ],
+    [
+      64.7,
+      68.08,
+      "He tried 14 dribbles in an hour, and half of them came off."
+    ],
+    [
+      68.52,
+      70.76,
+      "Midway through the first half, he drove into the box,"
+    ],
+    [
+      71.06,
+      73.2,
+      "Coque fouled him, and Rafinha scored the penalty."
+    ],
+    [
+      73.7,
+      74.92,
+      "Then, just after the break,"
+    ],
+    [
+      75.2,
+      76.32,
+      "Olmo found him on the counter,"
+    ],
+    [
+      76.56,
+      77.8,
+      "and he cut inside and scored."
+    ],
+    [
+      78.3,
+      79.1,
+      "But there's a catch."
+    ],
+    [
+      79.66,
+      82.72,
+      "Barca made six big chances and only scored the penalty."
+    ],
+    [
+      82.72,
+      84.7,
+      "And Atletico only scored once,"
+    ],
+    [
+      84.86,
+      86.78,
+      "Gunde went off injured, and a fullback came on."
+    ],
+    [
+      87.18,
+      89.72,
+      "Jonathan David, from a one in 20 chance."
+    ],
+    [
+      90.34,
+      92.04,
+      "Simeone's game is closing the gaps,"
+    ],
+    [
+      92.44,
+      94.28,
+      "but this time, Flick closed them first,"
+    ],
+    [
+      94.6,
+      95.7,
+      "and Yamal found his own."
+    ],
+    [
+      96.18,
+      98.12,
+      "So you tell me, was it the four center backs,"
+    ],
+    [
+      98.52,
+      99.62,
+      "or was it just Yamal?"
+    ],
+    [
+      100.02,
+      102.4,
+      "Make sure you drop me a follow for more football analysis."
+    ]
+  ]
+}

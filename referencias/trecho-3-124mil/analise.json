@@ -1,0 +1,165 @@
+{
+  "fonte": {
+    "link": "https://www.instagram.com/reel/DgtLuEBulJg/",
+    "titulo": "Video by trechodefutebol",
+    "autor": "Trecho de Futebol",
+    "views": null,
+    "curtidas": 11907,
+    "comentarios": 268,
+    "publicado": "20261208"
+  },
+  "ficha": {
+    "duracao": 60.27,
+    "largura": 1080,
+    "altura": 1920,
+    "fps": 30.0,
+    "formato": "vertical"
+  },
+  "ritmo": {
+    "planos": 2,
+    "plano_medio_s": 30.14,
+    "plano_mediano_s": 30.14,
+    "cortes_por_minuto": 1.0,
+    "primeiro_corte_s": 55.27,
+    "planos_ate_3s": 1
+  },
+  "fala": {
+    "idioma": "pt",
+    "palavras": 196,
+    "palavras_por_minuto": 256.0,
+    "cobertura": 0.76,
+    "primeira_palavra_s": 0.0,
+    "gancho_falado": "Se o seu time jogasse na Europa, quem ele seria? Nessa série juntamos torcida,"
+  },
+  "som": {
+    "volume_medio_db": -18.1,
+    "volume_sem_fala_db": -25.4,
+    "provavel_trilha": true
+  },
+  "planos": [
+    {
+      "de": 0.0,
+      "ate": 55.27,
+      "dur": 55.27,
+      "fala": "Se o seu time jogasse na Europa, quem ele seria? Nessa série juntamos torcida, títulos e histórias. Hoje é a vez do Corinthians, e na Europa ele seria o Manchester e o United. Pra começar, os dois tiveram um crack rebelde. Sócrates, o doutor da democracia corentiana. E Cantona, o rei de Old Trafford. E os dois deixaram o clube com 30 anos. Os dois também tiveram um técnico que quase foi demitido e virou lenda. Titi, campeão da Libertadores e do Mundial. E Ferguson, que ficou 26 anos e ganhou 38 títulos. E tem um ídolo que vestiu as duas camisas. Deves foi campeão brasileiro pelo Corinthians em 2005 e campeão da Champions pelo United em 2008. Na Arquibancada, o Corinthians tem a segunda maior torcida do Brasil. E o United tem a maior torcida da Inglaterra. E os dois são campeões do mundo. O Corinthians tem dois mundiais e uma Libertadores. E o United tem dois mundiais e três Champions. Mas os dois também já caíram. O United foi rebaixado em 74 e o Corinthians em 2007. E os dois voltaram logo no ano seguinte. Torcida gigante, ídolo rebelde e camisa campeã do mundo."
+    },
+    {
+      "de": 55.27,
+      "ate": 60.27,
+      "dur": 5.0,
+      "fala": ""
+    }
+  ],
+  "falas": [
+    [
+      0.0,
+      1.68,
+      "Se o seu time jogasse na Europa, quem ele seria?"
+    ],
+    [
+      2.12,
+      4.62,
+      "Nessa série juntamos torcida, títulos e histórias."
+    ],
+    [
+      4.92,
+      8.5,
+      "Hoje é a vez do Corinthians, e na Europa ele seria o Manchester e o United."
+    ],
+    [
+      9.32,
+      11.64,
+      "Pra começar, os dois tiveram um crack rebelde."
+    ],
+    [
+      11.78,
+      13.78,
+      "Sócrates, o doutor da democracia corentiana."
+    ],
+    [
+      14.06,
+      15.66,
+      "E Cantona, o rei de Old Trafford."
+    ],
+    [
+      15.96,
+      17.76,
+      "E os dois deixaram o clube com 30 anos."
+    ],
+    [
+      18.12,
+      20.74,
+      "Os dois também tiveram um técnico que quase foi demitido e virou lenda."
+    ],
+    [
+      20.94,
+      22.6,
+      "Titi, campeão da Libertadores e do Mundial."
+    ],
+    [
+      22.96,
+      25.78,
+      "E Ferguson, que ficou 26 anos e ganhou 38 títulos."
+    ],
+    [
+      26.12,
+      27.46,
+      "E tem um ídolo que vestiu as duas camisas."
+    ],
+    [
+      27.46,
+      30.12,
+      "Deves foi campeão brasileiro pelo Corinthians em 2005"
+    ],
+    [
+      30.12,
+      32.6,
+      "e campeão da Champions pelo United em 2008."
+    ],
+    [
+      32.96,
+      35.52,
+      "Na Arquibancada, o Corinthians tem a segunda maior torcida do Brasil."
+    ],
+    [
+      35.84,
+      37.82,
+      "E o United tem a maior torcida da Inglaterra."
+    ],
+    [
+      38.08,
+      39.04,
+      "E os dois são campeões do mundo."
+    ],
+    [
+      39.3,
+      41.16,
+      "O Corinthians tem dois mundiais e uma Libertadores."
+    ],
+    [
+      41.46,
+      43.36,
+      "E o United tem dois mundiais e três Champions."
+    ],
+    [
+      43.74,
+      44.58,
+      "Mas os dois também já caíram."
+    ],
+    [
+      44.74,
+      47.54,
+      "O United foi rebaixado em 74 e o Corinthians em 2007."
+    ],
+    [
+      47.74,
+      49.02,
+      "E os dois voltaram logo no ano seguinte."
+    ],
+    [
+      49.4,
+      52.02,
+      "Torcida gigante, ídolo rebelde e camisa campeã do mundo."
+    ]
+  ]
+}

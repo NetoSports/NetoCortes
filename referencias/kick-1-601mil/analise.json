@@ -1,0 +1,399 @@
+{
+  "fonte": {
+    "link": "https://www.instagram.com/reel/Dfj2jZ6J4Sl/",
+    "titulo": "Video by kickonomics_",
+    "autor": "Kickonomics",
+    "views": null,
+    "curtidas": 48161,
+    "comentarios": 260,
+    "publicado": "20261110"
+  },
+  "ficha": {
+    "duracao": 149.5,
+    "largura": 1080,
+    "altura": 1920,
+    "fps": 30.0,
+    "formato": "vertical"
+  },
+  "ritmo": {
+    "planos": 1,
+    "plano_medio_s": 149.5,
+    "plano_mediano_s": 149.5,
+    "cortes_por_minuto": 0.0,
+    "primeiro_corte_s": null,
+    "planos_ate_3s": 1
+  },
+  "fala": {
+    "idioma": "en",
+    "palavras": 460,
+    "palavras_por_minuto": 220.0,
+    "cobertura": 0.84,
+    "primeira_palavra_s": 0.0,
+    "gancho_falado": "Who is Peddi's statistical twin? We ran every midfield"
+  },
+  "som": {
+    "volume_medio_db": -15.4,
+    "volume_sem_fala_db": -17.5,
+    "provavel_trilha": true
+  },
+  "planos": [
+    {
+      "de": 0.0,
+      "ate": 149.5,
+      "dur": 149.5,
+      "fala": "Who is Peddi's statistical twin? We ran every midfield season in Europe's top five leagues since 2019 through a nearest neighbor model to find out. Step one, the inputs. 19 stats, each measured against midfielders from the same league and season. We used his best season, 2024 to 25, three trophies, and 11th in the Ballon d 'Or. Peddi ranked second among La Liga midfielders for passes, for touches, and for passes into the final third, where chances are made. And first for ball recoveries, nobody won the ball back more often. The surprise? Headers. One aerial duel every two and a half games. 127th out of 131. And then there's La Pausa, how he slows a game down. No season stats season. We'll get there. Step two, the model. We measure every season's distance from Peddi across all 19 stats in eight groups. 4 ,202 midfield seasons, from 2019 to last season. Step three, the map. Ball winners at the bottom, chance makers at the top, and the more of the ball you get, the further right. Peddi sits in the far corner, right next to his teammate De Jong. But a flat map hides 19 dimensions. So we put Peddi at the center and measure the real distance. Fifth, Frankie De Jong. Fourth, Vitigna. Third, Thiago. Second, Cruz. And the closest of all, Kimmich. 2022 to 23. Of 4 ,000 other seasons, that's the nearest. A typical one is four times further away. And it works both ways. Kimmich's closest match is a Peddi season two. Look at the fingerprint. That season, Kimmich ranked first among Bundesliga midfielders for passes, touches, and passes into the final third. Peddi, second, second, second. And both win the ball back. Peddi first in Spain, Kimmich fifth in Germany. The real gap is up front. Peddi plays almost nine more passes into the final third every game. Now, La Pausa. For that, we needed event data. Almost every Barça League match from 2010 to 11 and from Peddi's first season. Under pressure, Iniesta held the ball for a full second before letting it go. 18 -year -old Peddi, a third of a second. La Pausa is still Iniesta's. But changing gears? Peddi's fastest carries hit about 26 kilometers an hour, quicker than Xavi, Iniesta, Busquets, or De Jong. And before you ask, we also ran every season back to 2009 without XG or recoveries. The closest there? Atay, Modric, 2011 -12 at Tottenham, and Iniesta, 2015 -16. Think of it as a neighborhood. Within a distance of 2 .6, a typical midfield season has about 35 neighbors. Peddi has two. Both are Kimmich. The model says Kimmich, but the eye test will say Iniesta. Who's next? Drop a name in the comments."
+    }
+  ],
+  "falas": [
+    [
+      0.0,
+      1.68,
+      "Who is Peddi's statistical twin?"
+    ],
+    [
+      2.1,
+      5.64,
+      "We ran every midfield season in Europe's top five leagues since 2019"
+    ],
+    [
+      5.64,
+      7.68,
+      "through a nearest neighbor model to find out."
+    ],
+    [
+      8.32,
+      9.36,
+      "Step one, the inputs."
+    ],
+    [
+      9.88,
+      13.38,
+      "19 stats, each measured against midfielders from the same league and season."
+    ],
+    [
+      13.7,
+      18.26,
+      "We used his best season, 2024 to 25, three trophies, and 11th in the Ballon d'Or."
+    ],
+    [
+      18.58,
+      21.86,
+      "Peddi ranked second among La Liga midfielders for passes, for touches,"
+    ],
+    [
+      22.14,
+      24.54,
+      "and for passes into the final third, where chances are made."
+    ],
+    [
+      24.82,
+      28.08,
+      "And first for ball recoveries, nobody won the ball back more often."
+    ],
+    [
+      28.08,
+      28.76,
+      "The surprise?"
+    ],
+    [
+      29.26,
+      29.72,
+      "Headers."
+    ],
+    [
+      30.04,
+      32.04,
+      "One aerial duel every two and a half games."
+    ],
+    [
+      32.98,
+      34.46,
+      "127th out of 131."
+    ],
+    [
+      34.78,
+      37.5,
+      "And then there's La Pausa, how he slows a game down."
+    ],
+    [
+      37.94,
+      39.04,
+      "No season stats season."
+    ],
+    [
+      39.38,
+      39.84,
+      "We'll get there."
+    ],
+    [
+      40.2,
+      41.18,
+      "Step two, the model."
+    ],
+    [
+      41.56,
+      45.64,
+      "We measure every season's distance from Peddi across all 19 stats in eight groups."
+    ],
+    [
+      46.08,
+      49.9,
+      "4,202 midfield seasons, from 2019 to last season."
+    ],
+    [
+      50.32,
+      51.28,
+      "Step three, the map."
+    ],
+    [
+      51.7,
+      53.82,
+      "Ball winners at the bottom, chance makers at the top,"
+    ],
+    [
+      54.1,
+      55.86,
+      "and the more of the ball you get, the further right."
+    ],
+    [
+      56.04,
+      57.46,
+      "Peddi sits in the far corner,"
+    ],
+    [
+      57.46,
+      58.84,
+      "right next to his teammate De Jong."
+    ],
+    [
+      59.16,
+      61.28,
+      "But a flat map hides 19 dimensions."
+    ],
+    [
+      61.66,
+      64.14,
+      "So we put Peddi at the center and measure the real distance."
+    ],
+    [
+      64.78,
+      65.68,
+      "Fifth, Frankie De Jong."
+    ],
+    [
+      66.0,
+      66.96,
+      "Fourth, Vitigna."
+    ],
+    [
+      67.3,
+      68.16,
+      "Third, Thiago."
+    ],
+    [
+      68.52,
+      69.32,
+      "Second, Cruz."
+    ],
+    [
+      69.82,
+      72.08,
+      "And the closest of all, Kimmich."
+    ],
+    [
+      72.34,
+      73.58,
+      "2022 to 23."
+    ],
+    [
+      73.94,
+      76.36,
+      "Of 4,000 other seasons, that's the nearest."
+    ],
+    [
+      76.78,
+      78.74,
+      "A typical one is four times further away."
+    ],
+    [
+      79.08,
+      79.86,
+      "And it works both ways."
+    ],
+    [
+      80.2,
+      82.22,
+      "Kimmich's closest match is a Peddi season two."
+    ],
+    [
+      82.56,
+      83.24,
+      "Look at the fingerprint."
+    ],
+    [
+      83.78,
+      86.48,
+      "That season, Kimmich ranked first among Bundesliga midfielders"
+    ],
+    [
+      86.48,
+      88.88,
+      "for passes, touches, and passes into the final third."
+    ],
+    [
+      89.26,
+      91.18,
+      "Peddi, second, second, second."
+    ],
+    [
+      91.58,
+      92.66,
+      "And both win the ball back."
+    ],
+    [
+      92.96,
+      95.28,
+      "Peddi first in Spain, Kimmich fifth in Germany."
+    ],
+    [
+      95.64,
+      96.78,
+      "The real gap is up front."
+    ],
+    [
+      97.1,
+      98.84,
+      "Peddi plays almost nine more passes"
+    ],
+    [
+      98.84,
+      100.4,
+      "into the final third every game."
+    ],
+    [
+      100.78,
+      101.6,
+      "Now, La Pausa."
+    ],
+    [
+      102.0,
+      103.24,
+      "For that, we needed event data."
+    ],
+    [
+      103.56,
+      105.98,
+      "Almost every Barça League match from 2010 to 11"
+    ],
+    [
+      105.98,
+      107.38,
+      "and from Peddi's first season."
+    ],
+    [
+      107.74,
+      109.3,
+      "Under pressure, Iniesta held the ball"
+    ],
+    [
+      109.3,
+      111.0,
+      "for a full second before letting it go."
+    ],
+    [
+      111.32,
+      113.24,
+      "18-year-old Peddi, a third of a second."
+    ],
+    [
+      113.56,
+      115.3,
+      "La Pausa is still Iniesta's."
+    ],
+    [
+      115.3,
+      116.32,
+      "But changing gears?"
+    ],
+    [
+      116.74,
+      119.5,
+      "Peddi's fastest carries hit about 26 kilometers an hour,"
+    ],
+    [
+      119.72,
+      122.28,
+      "quicker than Xavi, Iniesta, Busquets, or De Jong."
+    ],
+    [
+      122.62,
+      125.82,
+      "And before you ask, we also ran every season back to 2009"
+    ],
+    [
+      125.82,
+      127.62,
+      "without XG or recoveries."
+    ],
+    [
+      127.84,
+      128.44,
+      "The closest there?"
+    ],
+    [
+      128.78,
+      131.82,
+      "Atay, Modric, 2011-12 at Tottenham,"
+    ],
+    [
+      132.04,
+      133.88,
+      "and Iniesta, 2015-16."
+    ],
+    [
+      134.34,
+      135.46,
+      "Think of it as a neighborhood."
+    ],
+    [
+      135.98,
+      137.34,
+      "Within a distance of 2.6,"
+    ],
+    [
+      137.56,
+      140.02,
+      "a typical midfield season has about 35 neighbors."
+    ],
+    [
+      140.54,
+      141.5,
+      "Peddi has two."
+    ],
+    [
+      142.08,
+      142.94,
+      "Both are Kimmich."
+    ],
+    [
+      143.36,
+      144.52,
+      "The model says Kimmich,"
+    ],
+    [
+      144.52,
+      146.16,
+      "but the eye test will say Iniesta."
+    ],
+    [
+      146.64,
+      147.12,
+      "Who's next?"
+    ],
+    [
+      147.54,
+      148.34,
+      "Drop a name in the comments."
+    ]
+  ]
+}

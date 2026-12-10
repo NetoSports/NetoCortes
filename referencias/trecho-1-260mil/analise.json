@@ -1,0 +1,120 @@
+{
+  "fonte": {
+    "link": "https://www.instagram.com/reel/DgafWOOOFUa/",
+    "titulo": "Video by trechodefutebol",
+    "autor": "Trecho de Futebol",
+    "views": null,
+    "curtidas": 14138,
+    "comentarios": 359,
+    "publicado": "20261201"
+  },
+  "ficha": {
+    "duracao": 56.98,
+    "largura": 1080,
+    "altura": 1920,
+    "fps": 30.0,
+    "formato": "vertical"
+  },
+  "ritmo": {
+    "planos": 2,
+    "plano_medio_s": 28.49,
+    "plano_mediano_s": 28.49,
+    "cortes_por_minuto": 1.1,
+    "primeiro_corte_s": 51.97,
+    "planos_ate_3s": 1
+  },
+  "fala": {
+    "idioma": "pt",
+    "palavras": 160,
+    "palavras_por_minuto": 210.0,
+    "cobertura": 0.8,
+    "primeira_palavra_s": 0.0,
+    "gancho_falado": "Se o seu time jogasse na Europa, quem ele seria? Nessa"
+  },
+  "som": {
+    "volume_medio_db": -16.8,
+    "volume_sem_fala_db": -23.7,
+    "provavel_trilha": true
+  },
+  "planos": [
+    {
+      "de": 0.0,
+      "ate": 51.97,
+      "dur": 51.97,
+      "fala": "Se o seu time jogasse na Europa, quem ele seria? Nessa série juntamos torcida, títulos e histórias. Hoje é a vez do Botafogo, e na Europa ele seria a Napoli. Pra começar, os dois têm um ídolo eterno, Maradona lá e Garrincha aqui, o 10 e o 7 que a torcida canta até hoje. Os dois também passaram anos vendo os rivais ricos ganhar em tudo, a Napoli com Juventus, Milan e Inter, e o Botafogo com Flamengo, Fluminense e Vasco. E os dois sabem bem o que a bater na traga. Em 2018 a Napoli fez 91 pontos e ficou com vici, e em 2023 o Botafogo tinha 13 de vantagem e deixou o título escapar, mas a virada veio pros dois. A Napoli foi campeã italiana em 2023 depois de 33 anos, e no ano seguinte o fogão levou Brasileirão e Libertadores, acabando com 29 anos de jejum, muito sofrimento, muita festa e uma torcida que nunca abandona."
+    },
+    {
+      "de": 51.97,
+      "ate": 56.98,
+      "dur": 5.01,
+      "fala": ""
+    }
+  ],
+  "falas": [
+    [
+      0.0,
+      2.46,
+      "Se o seu time jogasse na Europa, quem ele seria?"
+    ],
+    [
+      2.98,
+      5.9,
+      "Nessa série juntamos torcida, títulos e histórias."
+    ],
+    [
+      6.32,
+      9.4,
+      "Hoje é a vez do Botafogo, e na Europa ele seria a Napoli."
+    ],
+    [
+      10.2,
+      15.52,
+      "Pra começar, os dois têm um ídolo eterno, Maradona lá e Garrincha aqui, o 10 e o 7 que"
+    ],
+    [
+      15.52,
+      16.74,
+      "a torcida canta até hoje."
+    ],
+    [
+      17.12,
+      21.7,
+      "Os dois também passaram anos vendo os rivais ricos ganhar em tudo, a Napoli com Juventus,"
+    ],
+    [
+      21.8,
+      25.14,
+      "Milan e Inter, e o Botafogo com Flamengo, Fluminense e Vasco."
+    ],
+    [
+      25.14,
+      27.32,
+      "E os dois sabem bem o que a bater na traga."
+    ],
+    [
+      27.66,
+      34.06,
+      "Em 2018 a Napoli fez 91 pontos e ficou com vici, e em 2023 o Botafogo tinha 13 de vantagem"
+    ],
+    [
+      34.06,
+      36.66,
+      "e deixou o título escapar, mas a virada veio pros dois."
+    ],
+    [
+      37.04,
+      42.14,
+      "A Napoli foi campeã italiana em 2023 depois de 33 anos, e no ano seguinte o fogão levou"
+    ],
+    [
+      42.14,
+      46.88,
+      "Brasileirão e Libertadores, acabando com 29 anos de jejum, muito sofrimento, muita"
+    ],
+    [
+      46.88,
+      48.68,
+      "festa e uma torcida que nunca abandona."
+    ]
+  ]
+}
