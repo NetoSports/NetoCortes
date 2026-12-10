@@ -72,6 +72,10 @@ Vale por cima do 2b quando o canal é a 433:
   fixado do longo cita o Shorts.
 - **vidIQ**: `vidiq_score_title` e `vidiq_keyword_research` quando houver créditos.
 - O `py cortes.py publicar` confere sozinho: tira hashtag do título do longo e limpa as tags; o resto vira aviso.
+- **Filmes (vídeo do zero):** no fim rode `py cortes.py publicacao filmes/<pasta>`. Ele confere o `publicacao.md` e o
+  `publicacao.json` pelo checklist acima, nos dois formatos (seções "## Títulos / ## Descrição / ## Tags" ou
+  "## YouTube" com **Título:**/**Descrição:**/**Tags:**). `--consertar` tira hashtag do título do longo, limpa as tags,
+  deixa até 3 hashtags no fim e um `#shorts` só; "Neste vídeo:", capítulos e fontes você escreve. O `filme tudo` já roda isso.
 
 ## 3. Crédito e direitos (sempre)
 

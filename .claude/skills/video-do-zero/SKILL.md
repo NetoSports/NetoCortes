@@ -171,3 +171,5 @@ O MP4 (e o segundo formato), a capa, o `.srt` e os textos (skill `publicar`, sal
 Tudo que for entregue aparece sozinho na aba **Biblioteca** do estúdio (vídeo, `.srt`, capas em `capas/`, `publicacao.md`/`.json`,
 `CREDITOS.md`, `roteiro.md`), então use esses nomes.
 Se o vídeo tem cena realista gerada por IA de pessoa/evento real, avise que precisa marcar "Uso de IA" no YouTube.
+**Vídeo da 433:** antes de entregar rode `py cortes.py publicacao filmes/<pasta>` (checklist 2c da skill `publicar`),
+corrija o que ele apontar e só então mostre os textos.

@@ -3,6 +3,7 @@
 Com o Diretor (Claude) ligado, as skills `cortes-virais` e `publicar` escrevem estes mesmos arquivos com muito mais
 critério. Isto aqui é o plano B: funciona sempre, sem custo, e serve de ponto de partida.
 """
+import io
 import os
 import re
 import unicodedata
@@ -111,7 +112,8 @@ def limpa_tags(tags, can=None, maximo=None):
                                                   *can.get("hashtags", [])[1:]] if x} if _e433(can) else set()
     marca |= {re.sub(r"[^a-z0-9]", "", m) for m in marca}
     nome = _sem_acento(can.get("nome", ""))
-    marca |= {w for w in re.findall(r"[a-z0-9]+", nome) if w.isdigit()}  # "433"
+    num = {w for w in re.findall(r"[a-z0-9]+", nome) if w.isdigit()} if _e433(can) else set()  # "433"
+    marca |= num
     vistos, out = set(), []
     for t in tags:
         t = re.sub(r"\s+", " ", str(t).strip().lstrip("#")).strip()
@@ -119,7 +121,8 @@ def limpa_tags(tags, can=None, maximo=None):
         if not k or k in vistos:
             continue
         if k in ("youtube shorts", "shorts", "short", "youtube", "fyp", "viral") or k in marca \
-                or re.sub(r"[^a-z0-9]", "", k) in marca or re.search(r"\s(ao vivo|tv)$", k):
+                or re.sub(r"[^a-z0-9]", "", k) in marca or re.search(r"\s(ao vivo|tv)$", k) \
+                or num & set(re.findall(r"[a-z0-9]+", k)):
             continue
         vistos.add(k)
         out.append(t)
@@ -275,3 +278,141 @@ def publicar(nome, so=None):
         capa(src, t, g, cor, os.path.join(pasta, f"{c['nome']}-capa-horizontal.jpg"), False)
         feitos += 1
     print(f"PRONTO. Textos e capas de {feitos} corte(s) em publicacao/.")
+
+
+# ---------------------------------------------------------------- publicacao.md dos filmes (vídeo do zero)
+ROTULO = re.compile(r"^\*\*([^*]+?):\*\*\s*")
+
+
+def _secoes(linhas):
+    """[(nome normalizado, início, fim)] das seções "## ..." do publicacao.md."""
+    idx = [i for i, l in enumerate(linhas) if l.startswith("## ")] + [len(linhas)]
+    return [(_sem_acento(linhas[a][3:]), a + 1, b) for a, b in zip(idx, idx[1:])]
+
+
+def _campos(L, a, b):
+    """Campos "**Rótulo:** texto" de uma seção: {rótulo: (linha inicial, fim, prefixo)}."""
+    marcas = [(i, ROTULO.match(L[i])) for i in range(a, b) if ROTULO.match(L[i])]
+    out = {}
+    for k, (i, m) in enumerate(marcas):
+        fim = marcas[k + 1][0] if k + 1 < len(marcas) else b
+        out[_sem_acento(m.group(1))] = (i, fim, m.group(0))
+    return out
+
+
+def _pecas(L, vertical):
+    """Acha título(s), descrição e tags do longo e do Shorts nos dois formatos de publicacao.md:
+    seções "## Títulos / ## Descrição / ## Tags" ou "## YouTube" e "## YouTube Shorts" com campos **Rótulo:**."""
+    sec = _secoes(L)
+    longo, shorts = {}, {}
+    for nome, a, b in sec:
+        if nome in ("youtube", "youtube shorts"):
+            c, alvo = _campos(L, a, b), (shorts if nome == "youtube shorts" else longo)
+            for rot, chave in (("titulo", "titulos"), ("descricao", "desc"), ("tags", "tags")):
+                if rot in c:
+                    i, fim, pre = c[rot]
+                    alvo[chave] = [(i, pre)] if chave == "titulos" else (i, fim, pre)
+    if not longo and not shorts:
+        alvo = shorts if vertical else longo
+        for nome, a, b in sec:
+            if nome.startswith("titulo") and "titulos" not in alvo:
+                alvo["titulos"] = [(i, "") for i in range(a, b) if L[i].strip()]
+            elif nome.startswith("descricao") and "desc" not in alvo:
+                alvo["desc"] = (a, b, "")
+            elif nome.startswith("tags") and "tags" not in alvo:
+                alvo["tags"] = (a, b, "")
+    return longo, shorts
+
+
+def conferir_md(pasta, consertar=False):
+    """Confere a publicação de um filme da 433 (publicacao.md e publicacao.json) pelo checklist 2c da skill
+    `publicar`. Devolve os avisos; com consertar=True tira hashtag dos títulos do longo, limpa as tags e deixa até
+    3 hashtags no fim da descrição (o resto o Diretor ajusta)."""
+    from . import filme
+    P = filme.pasta(pasta)
+    F = util.le_json(os.path.join(P, "filme.json"), {}) or {}
+    if str(F.get("marca", "")) != "433" and "433" not in os.path.basename(P):
+        return []  # o checklist é da 433
+    can = util.canal("classico-433")
+    avisos = []
+    js = os.path.join(P, "publicacao.json")
+    if os.path.isfile(js):
+        d = util.le_json(js, {}) or {}
+        avisos += [f"publicacao.json: {a}" for a in revisar(d, can)]
+        if consertar:
+            util.grava_json(js, d)
+    arq = os.path.join(P, "publicacao.md")
+    if not os.path.isfile(arq):
+        return avisos or [f"sem publicacao.md em {util.relativo(P)}"]
+    bruto = io.open(arq, encoding="utf-8", newline="").read()
+    nl = "\r\n" if "\r\n" in bruto else "\n"
+    L = bruto.split(nl)
+    m = re.search(r"(\d{3,4})x(\d{3,4})", bruto)
+    vertical = (int(m.group(1)) < int(m.group(2))) if m else ("shorts" in os.path.basename(P))
+    longo, shorts = _pecas(L, vertical)
+    if not re.search(r"(?i)v[ií]deo relacionado", bruto):
+        avisos.append("não diz pra ligar Shorts e longo em \"Vídeo relacionado\"")
+    if not longo.get("titulos") and not shorts.get("titulos"):
+        avisos.append("não achei o título (\"## Título\" ou \"**Título:**\" em \"## YouTube\")")
+    for i, pre in shorts.get("titulos", []):
+        if len(re.findall(r"(?i)#shorts\b", L[i])) > 1:
+            avisos.append(f"#shorts repetido no título do Shorts: {L[i][len(pre):].strip()}")
+            if consertar:
+                L[i] = re.sub(r"\s*#shorts\b", "", L[i], flags=re.I).rstrip() + " #shorts"
+    for i, pre in longo.get("titulos", []):
+        t = re.sub(r"^\s*\d+[.)]\s*", "", L[i][len(pre):]).strip()
+        if re.search(r"(^|\s)#\w+", t):
+            avisos.append(f"título do longo com hashtag: {t}")
+            if consertar:
+                L[i] = L[i].replace(t, sem_hashtag(t))
+                t = sem_hashtag(t)
+        if len(t) > 70:
+            avisos.append(f"título com {len(t)} caracteres (até ~70): {t}")
+    if longo or not vertical:
+        if "desc" not in longo:
+            avisos.append("não achei a descrição do longo")
+        else:
+            a, b, pre = longo["desc"]
+            desc = nl.join(L[a:b])
+            for rot, rx in (("Neste vídeo:", r"(?i)neste v[ií]deo"), ("capítulos", r"(?i)cap[ií]tulos"), ("fontes", r"(?i)fonte")):
+                if not re.search(rx, desc):
+                    avisos.append(f"descrição do longo sem {rot}")
+            ult = max((i for i in range(a, b) if L[i].strip()), default=None)
+            hs = re.findall(r"#\w+", L[ult]) if ult is not None else []
+            if len(hs) > 3:
+                avisos.append(f"{len(hs)} hashtags no fim da descrição (até 3)")
+                if consertar:
+                    bons = [h for h in hs if limpa_tags([h], can)][:3]
+                    L[ult] = (re.sub(r"\s*#\w+", "", L[ult]).rstrip() + " " + " ".join(bons)).strip()
+        if "tags" not in longo:
+            avisos.append("não achei as tags do longo")
+        else:
+            a, b, pre = longo["tags"]
+            linhas = [i for i in range(a, b) if L[i].strip()]
+            antes = [x.strip() for x in " ".join(L[i] for i in linhas)[len(pre):].split(",") if x.strip()]
+            validas = limpa_tags(antes, can, maximo=999)
+            depois = validas[:12]
+            fora = [t for t in antes if _sem_acento(t) not in {_sem_acento(x) for x in validas}]
+            if fora:
+                avisos.append("tags fora da regra (genérica, repetida ou da marca): " + ", ".join(fora))
+            if len(validas) > 12:
+                avisos.append(f"{len(validas)} tags (até 12): saem as mais amplas, do fim: " + ", ".join(validas[12:]))
+            elif len(validas) < 8:
+                avisos.append(f"só {len(validas)} tags (o certo é 8 a 12)")
+            if consertar and depois != antes and linhas:
+                L[linhas[0]] = pre + ", ".join(depois)
+                for i in reversed(linhas[1:]):
+                    del L[i]
+    if consertar:
+        novo = nl.join(L)
+        if novo != bruto:
+            io.open(arq, "w", encoding="utf-8", newline="").write(novo)
+    return avisos
+
+
+def conferir(pastas, consertar=False):
+    for p in pastas:
+        av = conferir_md(p, consertar)
+        print(f"{os.path.basename(os.path.normpath(p))}: " + ("ok, segue o checklist da 433" if not av else ""))
+        for a in av:
+            print(f"  - {a}")

@@ -10,6 +10,7 @@
     py cortes.py montar <projeto> [corte ...] [--rascunho]           monta os cortes (vertical e/ou horizontal)
     py cortes.py quadros <projeto> <corte>                           folha de quadros do corte pronto
     py cortes.py publicar <projeto> [corte ...]                      textos por plataforma e capas
+    py cortes.py publicacao <pasta do filme ...> [--consertar]       confere o publicacao.md (checklist da 433)
     py cortes.py trecho <projeto> <de> <ate>                         o que foi dito num trecho (com horários)
     py cortes.py tendencias google [--geo=BR]
     py cortes.py tendencias youtube "<termo>" [--periodo=hoje|semana|mes]
@@ -99,6 +100,9 @@ def main():
     if cmd == "quadros" and len(a) >= 3:
         from motor import montar
         return montar.folha_quadros(a[1], a[2])
+    if cmd == "publicacao" and len(a) >= 2:
+        from motor import publicar
+        return publicar.conferir(a[1:], consertar="--consertar" in sys.argv)
     if cmd == "publicar" and len(a) >= 2:
         from motor import publicar
         return publicar.publicar(a[1], a[2:])

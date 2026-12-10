@@ -498,6 +498,9 @@ def tudo(p):
         img = render(p, q)
         final(p, img, v["nome"])
     capas(p)
+    if os.path.isfile(os.path.join(P, "publicacao.md")):
+        from . import publicar
+        publicar.conferir([P])
     try:
         from . import custos
         r = custos.resumo(P)
