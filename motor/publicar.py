@@ -83,15 +83,79 @@ def sugerir(nome, quantos=6):
 
 # ---------------------------------------------------------------- textos por plataforma
 
-def palavras_chave(texto, n=8):
+def palavras_chave(texto, n=8, minimo=1):
     ws = [w for w in re.findall(r"[a-zà-ÿ0-9]{4,}", texto.lower()) if w not in PARADAS]
-    return [w for w, _ in Counter(ws).most_common(n)]
+    return [w for w, k in Counter(ws).most_common(n) if k >= minimo]
 
 
-def textos(proj, can, c, texto):
+def _sem_acento(t):
+    return unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower().strip()
+
+
+def sem_hashtag(t):
+    """Título do YouTube longo: nunca leva #shorts nem outra hashtag (derrubava o alcance dos longos)."""
+    return re.sub(r"\s{2,}", " ", re.sub(r"(^|\s)#\w+", " ", t or "")).strip(" -|·")
+
+
+def _e433(can):
+    return "433" in str((can or {}).get("marca", ""))
+
+
+def limpa_tags(tags, can=None, maximo=None):
+    """Tags do YouTube: da mais específica pra mais ampla, sem repetidas (caixa/acento), sem genéricas
+    ("youtube shorts", "shorts", "<time> ao vivo", "<time> tv") e sem o próprio nome/@ do canal; no máximo 12."""
+    if isinstance(tags, str):
+        tags = tags.split(",")
+    can = can or {}
+    marca = {_sem_acento(x).lstrip("@#") for x in [can.get("nome", ""), can.get("arroba", ""),
+                                                  *can.get("hashtags", [])[1:]] if x}
+    marca |= {re.sub(r"[^a-z0-9]", "", m) for m in marca}
+    nome = _sem_acento(can.get("nome", ""))
+    marca |= {w for w in re.findall(r"[a-z0-9]+", nome) if w.isdigit()}  # "433"
+    vistos, out = set(), []
+    for t in tags:
+        t = re.sub(r"\s+", " ", str(t).strip().lstrip("#")).strip()
+        k = _sem_acento(t)
+        if not k or k in vistos:
+            continue
+        if k in ("youtube shorts", "shorts", "short", "youtube", "fyp", "viral") or k in marca \
+                or re.sub(r"[^a-z0-9]", "", k) in marca or re.search(r"\s(ao vivo|tv)$", k):
+            continue
+        vistos.add(k)
+        out.append(t)
+    return out[:maximo or (12 if _e433(can) else 30)]
+
+
+def revisar(pub, can=None):
+    """Confere o pacote de publicação (do Diretor ou automático): conserta o que dá e devolve os avisos."""
+    avisos = []
+    yt = pub.get("youtube") or {}
+    if yt.get("titulo") and re.search(r"(^|\s)#\w+", yt["titulo"]):
+        yt["titulo"] = sem_hashtag(yt["titulo"])
+        avisos.append("tirei a hashtag do título do YouTube longo")
+    if yt.get("tags"):
+        antes = [x.strip() for x in yt["tags"].split(",") if x.strip()]
+        depois = limpa_tags(antes, can)
+        if depois != antes:
+            avisos.append(f"tags: {len(antes)} → {len(depois)} (tirei genéricas, repetidas, o nome do canal e o excesso)")
+        yt["tags"] = ", ".join(depois)
+        if len(depois) < 8 and _e433(can):
+            avisos.append(f"só {len(depois)} tags no YouTube longo (o ideal é 8 a 12)")
+    d = yt.get("descricao", "")
+    if d:
+        if "Neste vídeo:" not in d and _e433(can):
+            avisos.append("descrição do longo sem \"Neste vídeo:\"")
+        fim = d.strip().splitlines()[-1] if d.strip() else ""
+        if len(re.findall(r"#\w+", fim)) > 3:
+            avisos.append("mais de 3 hashtags no fim da descrição")
+    return avisos
+
+
+def textos(proj, can, c, texto, capitulos=""):
     limpo = re.sub(r"\s+", " ", c.get("gancho", "").replace("*", "").replace("|", " ")).strip()
     titulo = c.get("titulo_post") or (limpo.capitalize() if limpo else "Olha isso")
-    kws = palavras_chave(texto)
+    titulo_longo = sem_hashtag(c.get("titulo_longo") or titulo) or "Olha isso"
+    kws = palavras_chave(texto, 14, minimo=2)
     fixas = [h if h.startswith("#") else "#" + h for h in can.get("hashtags", [])]
     tags_kw = ["#" + re.sub(r"\W", "", k) for k in kws[:4]]
     credito = ""
@@ -99,18 +163,34 @@ def textos(proj, can, c, texto):
         credito = f"Corte da live de {proj['autor_original']}"
         if proj.get("link"):
             credito += f": {proj['link']}"
-    yt_tags = []
-    for t in kws + [w.strip("#") for w in fixas] + ["cortes", "melhores momentos", "live"]:
-        if t not in yt_tags and len(", ".join(yt_tags + [t])) <= 480:
-            yt_tags.append(t)
+    # tags: o termo do título primeiro (mais específico), depois as palavras da fala, depois as amplas
+    termo = " ".join(re.findall(r"[a-zà-ÿ0-9]+", titulo_longo.lower())[:6])
+    yt_tags = [t for t in limpa_tags([termo, *(c.get("tags") or []), *kws, *[w.strip("#") for w in fixas],
+                                      "cortes de futebol", "futebol"], can)
+               if len(t) <= 60]
+    while len(", ".join(yt_tags)) > 480:
+        yt_tags.pop()
+    # descrição do longo: gancho com o termo de busca, "Neste vídeo:", capítulos, fontes com data, créditos, ≤3 hashtags
+    caps = [re.sub(r"^\S+\s+", "", x).strip() for x in capitulos.splitlines() if x.strip()]
+    topicos = c.get("topicos") or [x for x in caps if not re.match(r"(?i)abertura|in[ií]cio|intro", x)][:3]
+    fontes = list(c.get("fontes") or [])
+    if credito:
+        fontes.append(credito + (f" (live de {proj['data_live']})" if proj.get("data_live") else ""))
+    desc_longo = [c.get("descricao_gancho") or titulo_longo, ""]
+    if topicos:
+        desc_longo += ["Neste vídeo:", *[f"- {t}" for t in topicos[:3]], ""]
+    if capitulos.strip():
+        desc_longo += ["Capítulos:", capitulos.strip(), ""]
+    if fontes:
+        desc_longo += ["Fontes:", *fontes, ""]
+    desc_longo += [*(c.get("creditos") or []), f"Inscreva-se: {can.get('arroba', '')}", "",
+                   " ".join((fixas + tags_kw)[:3])]
     out = {
-        "youtube-shorts": {"titulo": f"{titulo[:90]} #shorts", "descricao": "\n".join(x for x in [
+        "youtube-shorts": {"titulo": f"{sem_hashtag(titulo)[:90]} #shorts", "descricao": "\n".join(x for x in [
             titulo, credito, " ".join(fixas[:3] + tags_kw[:2])] if x)},
         "tiktok": {"legenda": " ".join(x for x in [titulo, *fixas[:3], *tags_kw[:2], "#fyp"] if x)[:2200]},
         "reels": {"legenda": "\n\n".join(x for x in [titulo, credito, " ".join(fixas[:3] + tags_kw[:2])] if x)},
-        "youtube": {"titulo": titulo[:95], "descricao": "\n".join(x for x in [
-            titulo, "", credito, "", f"Inscreva-se: {can.get('arroba', '')}", "", " ".join(fixas[:3])] if x is not None),
-            "tags": ", ".join(yt_tags)},
+        "youtube": {"titulo": titulo_longo[:95], "descricao": "\n".join(desc_longo), "tags": ", ".join(yt_tags)},
         "origem": "automatico",
     }
     for d in out.values():
@@ -177,11 +257,17 @@ def publicar(nome, so=None):
         arq = os.path.join(pasta, f"{c['nome']}.json")
         atual = util.le_json(arq)
         if atual and atual.get("origem") != "automatico" and not so:
-            continue  # já escrito pelo Diretor: não sobrescreve
-        pub = textos(proj, can, c, texto)
+            avisos = revisar(atual, can)  # já escrito pelo Diretor: não reescreve, só conserta título/tags
+            if avisos:
+                util.grava_json(arq, atual)
+                print(f"  {c['nome']}: " + "; ".join(avisos))
+            continue
         caps = os.path.join(P, "saida", f"{c['nome']}-capitulos.txt")
-        if os.path.isfile(caps):  # corte longo: os capítulos vão pra descrição do YouTube
-            pub["youtube"]["descricao"] += "\n\nCapítulos:\n" + open(caps, encoding="utf-8").read().strip()
+        capitulos = open(caps, encoding="utf-8").read() if os.path.isfile(caps) else ""  # corte longo
+        pub = textos(proj, can, c, texto, capitulos)
+        avisos = revisar(pub, can)
+        if avisos:
+            print(f"  {c['nome']}: " + "; ".join(avisos))
         util.grava_json(arq, pub)
         t = util.seg(c.get("zoom", [de + (ate - de) / 2])[0]) if c.get("zoom") else de + (ate - de) / 2
         g = c.get("texto_capa") or c.get("gancho") or ""
