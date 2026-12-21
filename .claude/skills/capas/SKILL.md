@@ -14,6 +14,11 @@ o que o vídeo entrega (veja `docs/guias-resumo.md`). Metade dos canais tem CTR 
   `vidiq_title_thumbnail_wins`; sem ele, `py cortes.py tendencias youtube "<termo>"` e olhe as miniaturas dos
   outliers (`https://i.ytimg.com/vi/<id>/hqdefault.jpg`).
 
+- **Canal 433: nota do vidIQ obrigatória.** Depois de desenhar, `py cortes.py vidiq nota-capa filmes/<pasta>
+  capas/<arquivo> --titulo="<título>"` em cada variação. Ajuste pelo que vier em "melhorar" (seta, foco, espaço,
+  contraste), pontue de novo e fique com a maior nota como capa A. Gerar capa por IA no vidIQ só para fundo ou
+  ilustração, nunca rosto, corpo ou camisa de pessoa real.
+
 ## 2. Regras de CTR
 - **Um assunto só**, grande (40 a 60% da área): rosto com emoção forte, ou o objeto da história.
 - **No máximo 4 palavras**, fonte pesada (Anton, Montserrat Black), legível a 160 px de largura. Uma palavra na cor

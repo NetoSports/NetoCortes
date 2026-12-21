@@ -11,6 +11,7 @@
     py cortes.py quadros <projeto> <corte>                           folha de quadros do corte pronto
     py cortes.py publicar <projeto> [corte ...]                      textos por plataforma e capas
     py cortes.py publicacao <pasta do filme ...> [--consertar]       confere o publicacao.md (checklist da 433)
+    py cortes.py vidiq saldo | palavra | titulos | nota-titulo | nota-capa   título, SEO e capa com nota do vidIQ (433)
     py cortes.py trecho <projeto> <de> <ate>                         o que foi dito num trecho (com horários)
     py cortes.py tendencias google [--geo=BR]
     py cortes.py tendencias youtube "<termo>" [--periodo=hoje|semana|mes]
@@ -103,6 +104,9 @@ def main():
     if cmd == "publicacao" and len(a) >= 2:
         from motor import publicar
         return publicar.conferir(a[1:], consertar="--consertar" in sys.argv)
+    if cmd == "vidiq":
+        from motor import vidiq
+        return vidiq.main(a[1:], opcao)
     if cmd == "publicar" and len(a) >= 2:
         from motor import publicar
         return publicar.publicar(a[1], a[2:])

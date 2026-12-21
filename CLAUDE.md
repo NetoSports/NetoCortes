@@ -41,6 +41,7 @@ link ou arquivo → transcrição → momentos (som + chat + frases) → escolha
 | "Como esse vídeo foi feito?", "quero um igual", link de referência | `engenharia-reversa` (usa `py cortes.py referencia ...` e o `rea-video`) |
 | Identidade visual do canal 433 (cores, fundos, legenda, capa) | `marca/433/MARCA.md` + `marca/433/tema.js` (vale pra todo vídeo da 433) |
 | Roteiro, título, descrição e tags da 433 (os 4 ganchos, promessa até 30 s, pauta, checklist de publicação) | `marca/433/MARCA.md`, seção "Roteiro, título e publicação"; conferir a publicação de um filme: `py cortes.py publicacao filmes/<pasta> [--consertar]` |
+| Título, descrição/SEO, tags e capa da 433 com o vidIQ (obrigatório, maior nota) | `py cortes.py vidiq palavra/titulos/nota-titulo/nota-capa <pasta>` grava em `<pasta>/vidiq.json`; o `publicacao` confere. Nas sessões o servidor MCP `vidiq-433` faz o mesmo |
 | Abertura da 433 (vinheta + inscreva-se), sempre | roteiro com fala de pedido de inscrição logo após o gancho; `filme final` aplica sozinho; montagem própria: `py cortes.py abertura <pasta>` |
 | Identidade visual da loja Neto Sports (vídeos de produto/loja) | `marca/neto-sports/MARCA.md` + `marca/neto-sports/tema.js` (paleta índigo/lilás/lima desde 05/12/2026; a antiga em `v1-menta/`) |
 | Identidade visual do canal de cortes 10 E FAIXA (cortes, capas, legenda) | `marca/10-e-faixa/MARCA.md` + `marca/10-e-faixa/tema.js` (grafite/sálvia/lima; logo em `marca/10-e-faixa/logo.png`) |
@@ -102,6 +103,12 @@ Cada skill é um arquivo em `.claude/skills/<nome>/SKILL.md`. Abra e siga quando
 9. **Vídeo narrado da 433:** gancho de um dos 4 tipos (crença derrubada, antes x agora, cena com hora e lugar, o que
    está em jogo), promessa em lista e laço aberto até 30 s, pergunta de dois lados no fim. Título do longo nunca leva
    hashtag. Detalhes em `marca/433/MARCA.md`.
+10. **vidIQ em todo vídeo da 433 (desde 21/12/2026):** título, descrição/SEO, tags e capa saem com a ajuda do vidIQ e
+   ficam com a maior nota. Ordem: `vidiq palavra` (o termo mais buscado abre o título e guia descrição e tags),
+   `vidiq titulos` (gera e pontua) + `vidiq nota-titulo` (os nossos), `vidiq nota-capa` em cada capa de `capas/`
+   (refaça a capa seguindo os comentários até não subir mais). Um título de nota alta que erra o fato ou entrega a
+   resposta do mistério não vale: `vidiq descartar` com o motivo. Cada nota custa 5 créditos (`vidiq saldo`); a capa
+   do vidIQ por IA (22 créditos) só para fundo ou ilustração, nunca rosto, corpo ou camisa de pessoa real.
 
 ## Direitos, crédito e monetização
 
@@ -123,9 +130,10 @@ Cada skill é um arquivo em `.claude/skills/<nome>/SKILL.md`. Abra e siga quando
 O Painel é a primeira tela do estúdio. Os números públicos vêm do YouTube, sem login nem crédito:
 `py cortes.py desempenho atualizar [canal]` grava a foto do dia em `cache/desempenho/<canal>/`, e
 `py cortes.py desempenho ver [canal]` mostra um resumo. Só entra canal com o campo `"youtube"` no canal.json (hoje só
-o O Clássico 433). O vidIQ só é acessível pelo Claude numa sessão com o conector vidIQ: quando houver crédito, grave
-o que ele trouxer em `cache/desempenho/<canal>/vidiq.json` (inscritos, views_canal, videos, nota). O vidIQ cobra
-crédito por relatório; pergunte antes de gastar.
+o O Clássico 433). O vidIQ da 433 está ligado por chave (VIDIQ_API_KEY no .env, servidor MCP `vidiq-433` e
+`py cortes.py vidiq`): o que ele trouxer de canal vai em `cache/desempenho/<canal>/vidiq.json` (inscritos, views_canal,
+videos, nota). Relatório de canal cobra crédito: pergunte antes de gastar. As notas de título e capa de cada vídeo
+(regra 10) não precisam de pergunta.
 
 ## Onde ficam as coisas
 

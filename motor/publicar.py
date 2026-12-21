@@ -403,6 +403,9 @@ def conferir_md(pasta, consertar=False):
                 L[linhas[0]] = pre + ", ".join(depois)
                 for i in reversed(linhas[1:]):
                     del L[i]
+    from . import vidiq
+    escolhidos = [re.sub(r"^\s*\d+[.)]\s*", "", L[i][len(pre):]).strip() for i, pre in longo.get("titulos", []) + shorts.get("titulos", [])]
+    avisos += vidiq.conferir(P, escolhidos, os.path.basename(os.path.normpath(P)))
     if consertar:
         novo = nl.join(L)
         if novo != bruto:

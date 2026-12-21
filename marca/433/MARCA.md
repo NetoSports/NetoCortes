@@ -82,4 +82,9 @@ em `marca/433/analise-referencias-2026-12-10.md`.
 **Shorts e longo juntos**
 - O Shorts sai antes ou junto com o longo e liga o longo em "Vídeo relacionado"; o comentário fixado do longo cita o Shorts.
 
-**vidIQ** (já conectado ao canal): antes de publicar, pontuar o título ("score title") e pesquisar a palavra-chave, quando houver créditos.
+**vidIQ (obrigatório desde 21/12/2026, maior nota possível)**
+- Palavra-chave: `py cortes.py vidiq palavra "<termo>" --pasta=filmes/<pasta>`. O termo de maior volume com concorrência que dá pra disputar abre o título, entra nos primeiros 150 caracteres da descrição e puxa as tags.
+- Título: `py cortes.py vidiq titulos filmes/<pasta> "<ideia>" --tipo=short|long` (gera e pontua) e `vidiq nota-titulo` nos nossos. Fica o de maior nota que respeita as regras acima (fato certo, sem entregar a resposta do mistério, sem hashtag no longo); o que não serve vai pra `vidiq descartar` com o motivo.
+- Capa: `py cortes.py vidiq nota-capa filmes/<pasta> capas/<arquivo> --titulo="<título>"` em cada capa. Ajuste pelos comentários ("melhorar") e pontue de novo até parar de subir; a de maior nota é a capa A.
+- Tudo fica em `filmes/<pasta>/vidiq.json`, e o `py cortes.py publicacao` avisa se faltar nota ou se houver título melhor.
+- Créditos: 5 por nota (`py cortes.py vidiq saldo`). A capa gerada por IA do vidIQ (22) só para fundo ou ilustração; nunca rosto, corpo ou camisa de pessoa real.
