@@ -74,6 +74,8 @@ Vale por cima do 2b quando o canal é a 433:
   + `vidiq nota-titulo` (título), `vidiq nota-capa` (cada capa, refeita pelos comentários até parar de subir).
   Fica o título e a capa de maior nota que respeitam o checklist; título que erra o fato ou entrega o mistério vai
   pra `vidiq descartar` com o motivo. Tudo em `<pasta>/vidiq.json`; o `publicacao` cobra. 5 créditos por nota.
+  Vídeo de mistério ("Quem é?"): o nome do jogador ou do clube fica só nas tags; título, descrição e capa usam o
+  termo sem o nome ("atacante", "mercado da bola").
 - O `py cortes.py publicar` confere sozinho: tira hashtag do título do longo e limpa as tags; o resto vira aviso.
 - **Filmes (vídeo do zero):** no fim rode `py cortes.py publicacao filmes/<pasta>`. Ele confere o `publicacao.md` e o
   `publicacao.json` pelo checklist acima, nos dois formatos (seções "## Títulos / ## Descrição / ## Tags" ou

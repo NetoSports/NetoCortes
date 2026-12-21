@@ -107,7 +107,8 @@ Cada skill é um arquivo em `.claude/skills/<nome>/SKILL.md`. Abra e siga quando
    ficam com a maior nota. Ordem: `vidiq palavra` (o termo mais buscado abre o título e guia descrição e tags),
    `vidiq titulos` (gera e pontua) + `vidiq nota-titulo` (os nossos), `vidiq nota-capa` em cada capa de `capas/`
    (refaça a capa seguindo os comentários até não subir mais). Um título de nota alta que erra o fato ou entrega a
-   resposta do mistério não vale: `vidiq descartar` com o motivo. Cada nota custa 5 créditos (`vidiq saldo`); a capa
+   resposta do mistério não vale: `vidiq descartar` com o motivo. Vídeo de mistério ("Quem é?", resposta só no
+   fim): o nome do jogador ou do clube fica só nas tags; título, descrição e capa usam o termo sem o nome. Cada nota custa 5 créditos (`vidiq saldo`); a capa
    do vidIQ por IA (22 créditos) só para fundo ou ilustração, nunca rosto, corpo ou camisa de pessoa real.
 
 ## Direitos, crédito e monetização

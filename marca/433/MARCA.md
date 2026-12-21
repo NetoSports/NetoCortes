@@ -84,6 +84,7 @@ em `marca/433/analise-referencias-2026-12-10.md`.
 
 **vidIQ (obrigatório desde 21/12/2026, maior nota possível)**
 - Palavra-chave: `py cortes.py vidiq palavra "<termo>" --pasta=filmes/<pasta>`. O termo de maior volume com concorrência que dá pra disputar abre o título, entra nos primeiros 150 caracteres da descrição e puxa as tags.
+  **Vídeo de mistério** ("Quem é?", a resposta só no fim): o nome do jogador ou do clube nunca vai no título, na descrição nem na capa. Ele entra só nas tags; título e descrição usam o termo sem o nome ("atacante", "mercado da bola", "Série A").
 - Título: `py cortes.py vidiq titulos filmes/<pasta> "<ideia>" --tipo=short|long` (gera e pontua) e `vidiq nota-titulo` nos nossos. Fica o de maior nota que respeita as regras acima (fato certo, sem entregar a resposta do mistério, sem hashtag no longo); o que não serve vai pra `vidiq descartar` com o motivo.
 - Capa: `py cortes.py vidiq nota-capa filmes/<pasta> capas/<arquivo> --titulo="<título>"` em cada capa. Ajuste pelos comentários ("melhorar") e pontue de novo até parar de subir; a de maior nota é a capa A.
 - Tudo fica em `filmes/<pasta>/vidiq.json`, e o `py cortes.py publicacao` avisa se faltar nota ou se houver título melhor.
