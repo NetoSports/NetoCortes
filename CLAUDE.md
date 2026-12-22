@@ -58,6 +58,7 @@ link ou arquivo → transcrição → momentos (som + chat + frases) → escolha
 | Roteiro palavra por palavra de um reel/short | `content-script-writer` (lê `perfil.md`) |
 | O que está bombando no nicho, desmontar um post viral | `viral-brand-analyst` (lê `perfil.md`) |
 | Animação/edição com vocabulário de editor | `olho-de-artista` |
+| Como está o canal, por que um vídeo não foi, crescer, métricas, monetizar, revisão da semana | `gestor-youtube` (guia em `docs/youtube-gestor.md`, retratos em `docs/canais/`, plano em `canais/<id>/planejamento.json` = aba Planejamento) |
 | Capa, thumbnail, miniatura, CTR | `capas` (usa `thumb-estilos`, `thumb-ctr` e o vidIQ) |
 | Melhorar a tela do estúdio (web/), auditoria de UX, acessibilidade | `impeccable` (modo Operate) e `ui-ux-pro-max` (catálogo de padrões) |
 

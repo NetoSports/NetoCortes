@@ -35,6 +35,24 @@ _ids = itertools.count(1)
 _trava = threading.Lock()
 
 
+def planejamento(cid):
+    """Plano do canal (canais/<id>/planejamento.json), o que já foi marcado, o guia e o retrato em texto."""
+    base = os.path.join(util.CANAIS, cid)
+    plano = util.le_json(os.path.join(base, "planejamento.json"))
+    if not plano:
+        return {"vazio": True}
+    docs = os.path.realpath(os.path.join(RAIZ, "docs"))
+
+    def texto(rel):
+        cam = os.path.realpath(os.path.join(RAIZ, rel or ""))
+        if not cam.startswith(docs + os.sep) or not cam.endswith(".md") or not os.path.isfile(cam):
+            return None
+        with open(cam, encoding="utf-8") as f:
+            return f.read()
+    return {"plano": plano, "estado": util.le_json(os.path.join(base, "planejamento-estado.json"), {}) or {},
+            "guia": texto(plano.get("guia")), "retrato": texto(plano.get("retrato"))}
+
+
 # ---------------------------------------------------------------- tarefas
 
 class Job:
@@ -376,6 +394,11 @@ class Estudio(BaseHTTPRequestHandler):
                         nova_tarefa("desempenho", ["desempenho", "atualizar", cid], None, "Atualizando números do YouTube")
                         r["atualizando"] = True
                 return self._json(r)
+            if partes[:2] == ["api", "planejamento"]:
+                cid = q.get("canal", ["classico-433"])[0]
+                if not util.nome_valido(cid):
+                    return self._erro("canal inválido")
+                return self._json(planejamento(cid))
             if partes[:2] == ["api", "custos"]:
                 return self._json(todos_custos())
             if partes[:2] == ["api", "biblioteca"]:
@@ -558,6 +581,20 @@ class Estudio(BaseHTTPRequestHandler):
                 d["origem"] = d.get("origem") if d.get("origem") != "automatico" else "editado"
                 util.grava_json(os.path.join(P, "publicacao", f"{partes[4]}.json"), d)
                 return self._json({"ok": True})
+            if partes[:3] == ["api", "planejamento", "estado"]:
+                cid, chave, valor = d.get("canal") or "", str(d.get("chave") or ""), str(d.get("valor") or "")
+                if not util.nome_valido(cid) or not os.path.isfile(os.path.join(util.CANAIS, cid, "planejamento.json")):
+                    return self._erro("canal sem planejamento")
+                if not re.fullmatch(r"[a-z0-9-]{1,20}", chave) or valor not in ("", "roteiro", "pronto", "publicado", "feito"):
+                    return self._erro("marcação inválida")
+                arq = os.path.join(util.CANAIS, cid, "planejamento-estado.json")
+                with _trava:
+                    est = util.le_json(arq, {}) or {}
+                    est.pop(chave, None)
+                    if valor:
+                        est[chave] = valor
+                    util.grava_json(arq, est)
+                return self._json(est)
             if partes[:3] == ["api", "biblioteca", "estado"]:
                 from motor import biblioteca
                 return self._json(biblioteca.gravar_estado(d.get("id", ""), d))

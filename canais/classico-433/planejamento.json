@@ -1,0 +1,594 @@
+{
+ "canal": "classico-433",
+ "atualizado": "2026-12-22",
+ "periodo": "28/12/2026 a 28/03/2027",
+ "guia": "docs/youtube-gestor.md",
+ "retrato": "docs/canais/433-2026-12-22.md",
+ "frase": "As histórias e os números do futebol, de qualquer lugar do mundo.",
+ "resumo": [
+  "O canal se organiza por tipo de história, não por clube. O torcedor de qualquer time precisa ter motivo para clicar.",
+  "Futebol do mundo entra sempre com uma ponte: um brasileiro na história, uma comparação com o nosso futebol, ou um drama humano que dispensa conhecer o time.",
+  "O Vasco vira um assunto entre outros. Ele provou que panorama com número funciona; agora o mesmo molde vai para outros clubes e países."
+ ],
+ "publico": "Brasileiro que gosta de futebol, não só do próprio time. Hoje 68% têm 35 anos ou mais e metade do tempo é assistida na TV.",
+ "provas": [
+  {
+   "canal": "Futebol sem Filtro",
+   "insc": 1580,
+   "titulo": "10 Times que Sumiram do Futebol Brasileiro",
+   "views": 1022005,
+   "id": "YDo_kWmZK9o",
+   "licao": "Lista de história: serve para toda torcida."
+  },
+  {
+   "canal": "Fut 90",
+   "insc": 1480,
+   "titulo": "Jogadores de Futebol que Sobreviveram a Infâncias IMPOSSÍVEIS",
+   "views": 748046,
+   "id": "jHC0eOMDkU8",
+   "licao": "Drama humano, jogadores do mundo todo."
+  },
+  {
+   "canal": "Foot Splaining",
+   "insc": 3090,
+   "titulo": "CONHEÇA O MAMELODI: ADVERSÁRIO DO PALMEIRAS NO MUNDIAL",
+   "views": 548484,
+   "id": "nLr9_ncbkyk",
+   "licao": "Clube estrangeiro com ponte brasileira, antes do jogo."
+  },
+  {
+   "canal": "Tempo de Bola",
+   "insc": 816,
+   "titulo": "10 brasileiros perdidos pelo mundo que eu traria pro Brasileirão em 2027",
+   "views": 291654,
+   "id": "BZ0upyud1vM",
+   "licao": "O mundo contado pelo brasileiro que está lá."
+  },
+  {
+   "canal": "Santuário Futebolístico",
+   "insc": 1780,
+   "titulo": "A FIFA Não QUER um Brasileiro Campeão do Mundo",
+   "views": 248221,
+   "id": "tr5xCwvMWiI",
+   "licao": "Tese forte sobre o assunto da semana."
+  },
+  {
+   "canal": "Fut 90",
+   "insc": 1480,
+   "titulo": "Jogadores que TRAÍRAM seus Países e se Arrependeram",
+   "views": 240475,
+   "id": "4jq10uYzBug",
+   "licao": "Conflito que qualquer pessoa entende."
+  }
+ ],
+ "provas_nota": "Views e inscritos lidos na página de cada vídeo em 22/12/2026. São os acertos desses canais: no Futebol sem Filtro o vídeo típico faz 425 views, e no Tempo de Bola, 2 mil. O formato abre a porta; não garante o resultado.",
+ "nossos": {
+  "linhas": [
+   [
+    "História e curiosidade",
+    7,
+    "1.402",
+    "62%",
+    "55%",
+    "1,8"
+   ],
+   [
+    "Vasco",
+    5,
+    "1.282",
+    "56%",
+    "57%",
+    "4,0"
+   ],
+   [
+    "Outros clubes do Brasil",
+    16,
+    "1.238",
+    "55%",
+    "52%",
+    "1,9"
+   ],
+   [
+    "Mundo e Seleção",
+    9,
+    "1.196",
+    "48%",
+    "47%",
+    "1,0"
+   ],
+   [
+    "Flamengo",
+    7,
+    "1.188",
+    "58%",
+    "55%",
+    "2,1"
+   ]
+  ],
+  "leitura": "No nosso canal, história é o que mais segura as pessoas (62%). Notícia seca de fora é o que menos segura (48%). Por isso o mundo entra como história, não como boletim. São poucos vídeos por grupo: é um sinal, não uma regra."
+ },
+ "mistura": [
+  {
+   "nome": "Mundo e história do futebol",
+   "pct": 60,
+   "oque": "Listas, dramas, clubes e craques de qualquer país. Não envelhece."
+  },
+  {
+   "nome": "Brasileiros lá fora e Seleção",
+   "pct": 20,
+   "oque": "A ponte natural entre o mundo e o nosso público."
+  },
+  {
+   "nome": "Clubes brasileiros",
+   "pct": 20,
+   "oque": "Só quando for o assunto da semana. O mesmo clube não repete em semanas seguidas."
+  }
+ ],
+ "series": [
+  {
+   "id": "historias",
+   "nome": "Os 10 do Mundo",
+   "dia": "quinta",
+   "formato": "longo, 10 a 12 min",
+   "oque": "Lista ou história com gente e lugares do mundo todo. É a âncora do canal e continua rendendo meses depois.",
+   "estilo": "433 DOSSIÊ ou FICHA"
+  },
+  {
+   "id": "quente",
+   "nome": "A Conta da Semana",
+   "dia": "domingo",
+   "formato": "longo, 6 a 10 min",
+   "oque": "O maior assunto do futebol na semana, de qualquer país, explicado com os nossos números.",
+   "estilo": "433 DADOS"
+  },
+  {
+   "id": "raiox",
+   "nome": "Conheça o ___",
+   "dia": "1 a 3 dias antes do jogo",
+   "formato": "longo, 7 a 10 min",
+   "oque": "Raio-x de um clube, seleção ou jogador antes de jogo grande. Substitui A Conta da Semana quando há decisão.",
+   "estilo": "433 TELESTRATOR"
+  },
+  {
+   "id": "shorts",
+   "nome": "433 em 1 minuto",
+   "dia": "4 por semana, em dias separados",
+   "formato": "Short de 40 a 60 s",
+   "oque": "2 tirados de Os 10 do Mundo, 1 do outro longo e 1 teste. Todo Short aponta para um longo no campo Vídeo relacionado.",
+   "estilo": "o mesmo do longo"
+  }
+ ],
+ "semanas": [
+  {
+   "n": 1,
+   "de": "2026-12-28",
+   "ate": "2027-01-03",
+   "evento": "A janela europeia abre em 1/1",
+   "longos": [
+    {
+     "id": "s1-h",
+     "serie": "historias",
+     "titulo": "Os rebaixamentos mais absurdos dos gigantes (Brasil e mundo)",
+     "tema": "historia"
+    },
+    {
+     "id": "s1-q",
+     "serie": "quente",
+     "titulo": "O que está acontecendo com o Manchester City",
+     "tema": "mundo"
+    }
+   ],
+   "shorts": "1 rebaixamento, 1 gigante europeu que caiu, 1 do City, 1 teste"
+  },
+  {
+   "n": 2,
+   "de": "2027-01-04",
+   "ate": "2027-01-10",
+   "evento": "A janela do Brasil abre em 4/1; Copa do Brasil começa em 6/1",
+   "longos": [
+    {
+     "id": "s2-h",
+     "serie": "historias",
+     "titulo": "10 brasileiros que viraram ídolos onde ninguém imagina",
+     "tema": "brasileiros"
+    },
+    {
+     "id": "s2-q",
+     "serie": "quente",
+     "titulo": "Mercado 2027: quem ganhou a janela até agora",
+     "tema": "brasil"
+    }
+   ],
+   "shorts": "2 brasileiros lá fora, 1 clube que surpreendeu, 1 teste"
+  },
+  {
+   "n": 3,
+   "de": "2027-01-11",
+   "ate": "2027-01-17",
+   "evento": "Os estaduais começam a partir de 10/1",
+   "longos": [
+    {
+     "id": "s3-h",
+     "serie": "historias",
+     "titulo": "Brilharam por uma temporada e sumiram: 6 casos pelo mundo",
+     "tema": "historia"
+    },
+    {
+     "id": "s3-q",
+     "serie": "quente",
+     "titulo": "O gigante europeu que mais decepciona na temporada, em números",
+     "tema": "mundo"
+    }
+   ],
+   "shorts": "2 craques que sumiram, 1 número do gigante, 1 teste"
+  },
+  {
+   "n": 4,
+   "de": "2027-01-18",
+   "ate": "2027-01-24",
+   "evento": "Supercopa do Brasil em 24/1",
+   "longos": [
+    {
+     "id": "s4-h",
+     "serie": "historias",
+     "titulo": "Clubes que valiam fortunas e desapareceram do mapa",
+     "tema": "mundo"
+    },
+    {
+     "id": "s4-q",
+     "serie": "raiox",
+     "titulo": "Conheça os dois da Supercopa: onde cada um sangra",
+     "tema": "brasil"
+    }
+   ],
+   "shorts": "2 clubes que sumiram, 1 duelo da Supercopa, 1 teste"
+  },
+  {
+   "n": 5,
+   "de": "2027-01-25",
+   "ate": "2027-01-31",
+   "evento": "O Brasileirão começa em 27/1",
+   "longos": [
+    {
+     "id": "s5-h",
+     "serie": "historias",
+     "titulo": "A infância que quase tirou esses craques do futebol",
+     "tema": "historia"
+    },
+    {
+     "id": "s5-q",
+     "serie": "quente",
+     "titulo": "A conta do Brasileirão 2027: o que cada time precisa fazer",
+     "tema": "brasil"
+    }
+   ],
+   "shorts": "2 histórias de infância, 1 conta do Brasileirão, 1 teste"
+  },
+  {
+   "n": 6,
+   "de": "2027-02-01",
+   "ate": "2027-02-07",
+   "evento": "A janela fecha na Inglaterra em 1/2 e na Espanha em 2/2",
+   "longos": [
+    {
+     "id": "s6-h",
+     "serie": "historias",
+     "titulo": "Os negócios mais malucos do último dia de janela",
+     "tema": "mundo"
+    },
+    {
+     "id": "s6-q",
+     "serie": "quente",
+     "titulo": "Brasileiros que trocaram de clube na Europa: quem acertou",
+     "tema": "brasileiros"
+    }
+   ],
+   "shorts": "2 negócios malucos, 1 brasileiro, 1 teste"
+  },
+  {
+   "n": 7,
+   "de": "2027-02-08",
+   "ate": "2027-02-14",
+   "evento": "Playoffs da Champions na semana seguinte",
+   "longos": [
+    {
+     "id": "s7-h",
+     "serie": "historias",
+     "titulo": "10 jogadores que defenderam mais de uma seleção",
+     "tema": "mundo"
+    },
+    {
+     "id": "s7-q",
+     "serie": "raiox",
+     "titulo": "Conheça o azarão dos playoffs da Champions",
+     "tema": "mundo"
+    }
+   ],
+   "shorts": "2 casos de seleção, 1 raio-x do azarão, 1 teste"
+  },
+  {
+   "n": 8,
+   "de": "2027-02-15",
+   "ate": "2027-02-21",
+   "evento": "Playoffs da Champions em 16 e 17/2; Recopa em 17/2",
+   "longos": [
+    {
+     "id": "s8-h",
+     "serie": "historias",
+     "titulo": "As maiores viradas da história da Champions",
+     "tema": "mundo"
+    },
+    {
+     "id": "s8-q",
+     "serie": "quente",
+     "titulo": "Quem são os brasileiros que decidem a Champions",
+     "tema": "brasileiros"
+    }
+   ],
+   "shorts": "2 viradas, 1 brasileiro decisivo, 1 teste"
+  },
+  {
+   "n": 9,
+   "de": "2027-02-22",
+   "ate": "2027-02-28",
+   "evento": "Volta dos playoffs em 23 e 24/2; Recopa em 24/2",
+   "longos": [
+    {
+     "id": "s9-h",
+     "serie": "historias",
+     "titulo": "Os países minúsculos que assustaram gigantes",
+     "tema": "mundo"
+    },
+    {
+     "id": "s9-q",
+     "serie": "quente",
+     "titulo": "O caminho até a final em Madri: a chance de cada time",
+     "tema": "mundo"
+    }
+   ],
+   "shorts": "2 zebras, 1 conta da Champions, 1 teste"
+  },
+  {
+   "n": 10,
+   "de": "2027-03-01",
+   "ate": "2027-03-07",
+   "evento": "A janela do Brasil fecha em 2/3; estaduais vão até 7/3",
+   "longos": [
+    {
+     "id": "s10-h",
+     "serie": "historias",
+     "titulo": "As promessas que valiam milhões e pararam cedo",
+     "tema": "historia"
+    },
+    {
+     "id": "s10-q",
+     "serie": "quente",
+     "titulo": "Ranking final da janela: quem contratou melhor no Brasil",
+     "tema": "brasil"
+    }
+   ],
+   "shorts": "2 promessas, 1 ranking da janela, 1 teste"
+  },
+  {
+   "n": 11,
+   "de": "2027-03-08",
+   "ate": "2027-03-14",
+   "evento": "Oitavas da Champions em 9 e 10/3",
+   "longos": [
+    {
+     "id": "s11-h",
+     "serie": "historias",
+     "titulo": "Os técnicos mais estranhos e geniais do futebol",
+     "tema": "mundo"
+    },
+    {
+     "id": "s11-q",
+     "serie": "raiox",
+     "titulo": "Conheça o confronto mais pesado das oitavas",
+     "tema": "mundo"
+    }
+   ],
+   "shorts": "2 técnicos, 1 raio-x das oitavas, 1 teste"
+  },
+  {
+   "n": 12,
+   "de": "2027-03-15",
+   "ate": "2027-03-21",
+   "evento": "Volta das oitavas em 16 e 17/3; sorteio da Libertadores em 17/3",
+   "longos": [
+    {
+     "id": "s12-h",
+     "serie": "historias",
+     "titulo": "As torcidas e os estádios mais intimidadores do mundo",
+     "tema": "mundo"
+    },
+    {
+     "id": "s12-q",
+     "serie": "quente",
+     "titulo": "O grupo da morte da Libertadores, em números",
+     "tema": "brasil"
+    }
+   ],
+   "shorts": "2 estádios, 1 grupo da Libertadores, 1 teste"
+  },
+  {
+   "n": 13,
+   "de": "2027-03-22",
+   "ate": "2027-03-28",
+   "evento": "Data Fifa de 22 a 30/3, com a Seleção em campo",
+   "longos": [
+    {
+     "id": "s13-h",
+     "serie": "historias",
+     "titulo": "O melhor capítulo da série até aqui, parte 2",
+     "tema": "historia"
+    },
+    {
+     "id": "s13-q",
+     "serie": "raiox",
+     "titulo": "Conheça o adversário da Seleção",
+     "tema": "brasileiros"
+    }
+   ],
+   "shorts": "2 da parte 2, 1 da Seleção, 1 teste"
+  }
+ ],
+ "calendario_nota": "São pautas, não roteiros. Cada tema passa por checagem de fonte antes de virar fala. Datas de Champions, Data Fifa e sorteio da Libertadores podem mudar: confira na semana anterior. Se surgir um assunto muito maior, ele toma o lugar do vídeo de domingo.",
+ "horizonte": [
+  [
+   "Abril",
+   "Quartas da Champions (6 a 14/4) e início dos grupos da Libertadores (6 a 8/4). Repetir as duas séries que mais renderam."
+  ],
+  [
+   "Maio e junho",
+   "Semifinais e final da Champions (5/6, em Madri). Começar a série de histórias da Copa Feminina."
+  ],
+  [
+   "24/6 a 25/7",
+   "Copa do Mundo Feminina no Brasil. É o maior evento do ano para falar do mundo todo com o público daqui. O Brasileirão para."
+  ]
+ ],
+ "alcance": [
+  {
+   "id": "a1",
+   "titulo": "Capa e título que qualquer torcedor entende",
+   "texto": "Teste: quem torce para outro time clicaria? Se só o torcedor daquele clube entende, reescreva."
+  },
+  {
+   "id": "a2",
+   "titulo": "Uma série puxa a outra",
+   "texto": "Playlist por série, tela final com o próximo da mesma série e capa com o mesmo molde. É o que transforma visita em público fixo."
+  },
+  {
+   "id": "a3",
+   "titulo": "Usar a onda do Vasco sem ficar preso nela",
+   "texto": "O longo do Vasco ainda sobe. Coloque na tela final dele o próximo vídeo de história, não outro do Vasco."
+  },
+  {
+   "id": "a4",
+   "titulo": "Dublagem automática em inglês e espanhol",
+   "texto": "O YouTube dubla vídeos em português para esses dois idiomas. Ligue com revisão manual e comece pela série de histórias. A dublagem costuma errar nomes próprios, então ouça antes de publicar."
+  },
+  {
+   "id": "a5",
+   "titulo": "Pensar na TV",
+   "texto": "Letra grande, poucos elementos por tela e legenda legível de longe."
+  }
+ ],
+ "checklist": [
+  {
+   "id": "c1",
+   "texto": "Trocar a descrição e o banner do canal para a nova frase"
+  },
+  {
+   "id": "c2",
+   "texto": "Criar as playlists Os 10 do Mundo, A Conta da Semana e Conheça o ___"
+  },
+  {
+   "id": "c3",
+   "texto": "Colocar a tela final do longo do Vasco apontando para o próximo vídeo de história"
+  },
+  {
+   "id": "c4",
+   "texto": "Preencher o Vídeo relacionado nos Shorts que ainda não têm"
+  },
+  {
+   "id": "c5",
+   "texto": "Conferir se a dublagem automática está disponível no canal (Studio, Configurações) e ligar com publicação manual"
+  },
+  {
+   "id": "c6",
+   "texto": "Definir o idioma do canal como português"
+  },
+  {
+   "id": "c7",
+   "texto": "Conferir a verificação em 2 etapas e os recursos avançados (liberam teste A/B)"
+  }
+ ],
+ "metas": [
+  [
+   "Continuaram assistindo (Short típico)",
+   "56%",
+   "60%",
+   "65%"
+  ],
+  [
+   "Vídeo assistido (Short típico)",
+   "54%",
+   "60%",
+   "65%"
+  ],
+  [
+   "CTR da capa dos longos",
+   "4,2%",
+   "5%",
+   "5,5%"
+  ],
+  [
+   "Público que volta",
+   "0,9%",
+   "2,5%",
+   "5%"
+  ],
+  [
+   "Views de longo por semana, sem contar o maior vídeo",
+   "cerca de 1.500",
+   "3.000",
+   "5.000"
+  ],
+  [
+   "Views vindas do vídeo mais visto do mês",
+   "73% dos longos",
+   "50%",
+   "35%"
+  ],
+  [
+   "Inscritos",
+   "298",
+   "550",
+   "1.000"
+  ]
+ ],
+ "metas_nota": "Metas escolhidas por nós, ambiciosas de propósito. Não são previsão.",
+ "decisoes": [
+  [
+   "24/01, fim da semana 4",
+   "Comparar os temas pela mediana. O que passar de 2 vezes o normal em 2 vídeos ganha mais espaço."
+  ],
+  [
+   "21/02, fim da semana 8",
+   "Cortar o tema que ficou abaixo da metade do normal em 3 vídeos. Escolher qual série dublar."
+  ],
+  [
+   "28/03, fim da semana 13",
+   "Fechar o balanço, fixar as duas melhores séries e planejar abril a julho com a Copa Feminina."
+  ]
+ ],
+ "risco": "Ao abrir o tema, parte de quem veio pelo Vasco pode não acompanhar e as views podem cair nas primeiras semanas. Isso é esperado. Só julgue depois de 4 semanas, a menos que um vídeo mostre um erro claro de capa ou abertura.",
+ "fontes": [
+  [
+   "Calendário da CBF 2027",
+   "https://gazetaesportiva.com/campeonatos/brasileiro-serie-a/calendario-futebol-brasileiro-2027-cbf-datas-mudancas/"
+  ],
+  [
+   "Champions 2026/27, datas",
+   "https://www.flashscore.com.br/noticias/champions-league-2026-27-calendario-sorteios-datas-e-tudo-sobre-a-competicao/4j0JKZhl/"
+  ],
+  [
+   "Libertadores e Recopa 2027",
+   "https://www.flashscore.com.br/noticias/futebol-copa-libertadores-conmebol-define-calendario-de-2027-veja-datas-de-libertadores-sul-americana-e-recopa/l0LRmIiL/"
+  ],
+  [
+   "Data Fifa de março",
+   "https://www.flashscore.com.br/noticias/proximos-amistosos-do-brasil-cbf-negocia-com-6-selecoes-europeias/naejijce/"
+  ],
+  [
+   "Janela europeia de janeiro",
+   "https://www.footballtransfers.com/us/transfer-news/uk-premier-league/2026/11/when-does-the-2027-january-transfer-window-open-and-close"
+  ],
+  [
+   "Dublagem automática do YouTube",
+   "https://support.google.com/youtube/answer/15569972?hl=pt-BR"
+  ]
+ ]
+}

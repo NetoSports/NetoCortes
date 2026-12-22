@@ -163,6 +163,7 @@ function rota() {
   if (r[0] === "custos") { marcar("custos"); return telaCustos(); }
   if (r[0] === "biblioteca") { marcar("biblioteca"); return telaBiblioteca(); }
   if (r[0] === "acervo") { marcar("acervo"); return telaAcervo(); }
+  if (r[0] === "planejamento") { marcar("planejamento"); return telaPlanejamento(r[1]); }
   if (r[0] === "producao") { marcar("producao"); return telaInicio(); }
   marcar("inicio"); telaPainel();
 }
@@ -1256,6 +1257,131 @@ async function telaPainel(espera = false) {
       h("div", { class: "pr falta" }, ic("alerta"), h("div", {}, h("b", {}, "Retenção, tráfego e receita"), h("span", {}, vq.nota || "Peça ao Diretor: \"atualiza o desempenho com o vidIQ\".")))) : h("p", { class: "apagado" }, "Peça ao Diretor: \"atualiza o desempenho com o vidIQ\".")));
   grade.append(esq, dir); tela.append(grade);
   if (r.atualizando) setTimeout(() => { if (location.hash === "" || location.hash === "#/") telaPainel(true); }, 70000);
+}
+
+// ------------------------------------------------------------ planejamento (plano do canal, guia do YouTube e retrato)
+// markdown simples dos nossos docs: títulos, listas, tabelas, negrito, código e link
+function md(txt) {
+  const rico = (s) => {
+    const e = document.createElement("span");
+    s.split(/(\*\*.+?\*\*|`[^`]+`|\[[^\]]+\]\(https?:[^)]+\))/).forEach(p => {
+      if (!p) return;
+      const l = p.match(/^\[([^\]]+)\]\((https?:[^)]+)\)$/);
+      if (l) e.append(h("a", { href: l[2], target: "_blank", rel: "noopener" }, l[1]));
+      else if (p.startsWith("**")) e.append(h("b", {}, p.slice(2, -2)));
+      else if (p.startsWith("`")) e.append(h("code", {}, p.slice(1, -1)));
+      else e.append(p);
+    });
+    return e;
+  };
+  const fora = h("div", { class: "doc" }), L = String(txt || "").replace(/\r/g, "").split("\n");
+  const cel = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+  const item = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
+  for (let i = 0; i < L.length;) {
+    const l = L[i];
+    if (!l.trim()) { i++; continue; }
+    const t = l.match(/^(#{1,4})\s+(.*)$/);
+    if (t) { fora.append(h("h" + Math.min(4, t[1].length + 1), {}, rico(t[2]))); i++; continue; }
+    if (l.trim().startsWith("|")) {
+      const linhas = []; while (i < L.length && L[i].trim().startsWith("|")) linhas.push(cel(L[i++]));
+      const cab = linhas[0], corpo = linhas.slice(1).filter(r => !r.every(c => /^:?-+:?$/.test(c)));
+      fora.append(h("div", { class: "tabela-rolagem" }, h("table", { class: "tabela plana" },
+        cab.some(Boolean) ? h("thead", {}, h("tr", {}, cab.map(c => h("th", {}, rico(c))))) : null,
+        h("tbody", {}, corpo.map(r => h("tr", {}, r.map(c => h("td", {}, rico(c)))))))));
+      continue;
+    }
+    if (item.test(l)) {
+      const ord = /^\s*\d+\./.test(l), lista = h(ord ? "ol" : "ul"); let ult = null, sub = null;
+      while (i < L.length && L[i].trim()) {
+        const m = L[i].match(item);
+        if (m && m[1].length >= 2 && ult) { sub = sub || ult.appendChild(h("ul")); sub.append(h("li", {}, rico(m[3]))); }
+        else if (m) { sub = null; ult = h("li"); ult.dataset.t = m[3]; lista.append(ult); }
+        else if (ult) { const alvo = sub ? null : ult; if (alvo) alvo.dataset.t += " " + L[i].trim(); else sub.lastChild.append(" ", rico(L[i].trim())); }
+        i++;
+      }
+      [...lista.children].forEach(li => { li.prepend(rico(li.dataset.t)); delete li.dataset.t; });
+      fora.append(lista); continue;
+    }
+    const par = []; while (i < L.length && L[i].trim() && !/^#{1,4}\s|^\s*\|/.test(L[i]) && !(par.length && item.test(L[i]))) par.push(L[i++].trim());
+    fora.append(h("p", {}, rico(par.join(" "))));
+  }
+  return fora;
+}
+const TEMAS_P = { mundo: "Mundo", historia: "História", brasileiros: "Brasileiros e Seleção", brasil: "Clubes do Brasil" };
+const PASSOS_P = [["", "A fazer"], ["roteiro", "No roteiro"], ["pronto", "Pronto"], ["publicado", "Publicado"]];
+async function telaPlanejamento(aba) {
+  aba = ["guia", "retrato"].includes(aba) ? aba : "plano";
+  const cid = estado.canal && estado.canal !== "todos" ? estado.canal : "classico-433";
+  let d;
+  try { d = await api("GET", `/api/planejamento?canal=${encodeURIComponent(cid)}`); }
+  catch { tela.innerHTML = ""; tela.append(h("div", { class: "vazio" }, h("h2", {}, "Falta reiniciar o estúdio"), h("p", {}, "Esta aba é nova. Feche o estúdio e abra de novo para ela funcionar."))); return; }
+  if (!location.hash.startsWith("#/planejamento")) return;
+  tela.innerHTML = "";
+  if (d.vazio) { tela.append(h("div", { class: "vazio" }, h("h2", {}, `${nomeCanal(cid)} ainda não tem planejamento`), h("p", {}, "O primeiro é o do O Clássico 433. Peça ao Diretor: \"monta o planejamento deste canal com a skill gestor-youtube\"."))); return; }
+  const P = d.plano, est = d.estado;
+  const dm = (x) => `${x.slice(8, 10)}/${x.slice(5, 7)}`;
+  const hoje = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const marcar = async (chave, valor) => { try { Object.keys(est).forEach(k => delete est[k]); Object.assign(est, await api("PUT", "/api/planejamento/estado", { canal: cid, chave, valor })); andamento(); aviso("Salvo."); return true; } catch (e) { aviso(e.message, 6000); return false; } };
+  const titulo = (t, s) => h("div", { class: "plano-tit" }, h("h2", {}, t), s ? h("p", { class: "apagado" }, s) : null);
+  const bloco = (cls, ...f) => h("section", { class: "painel " + cls }, f);
+
+  tela.append(h("div", { class: "cabeca" },
+    h("div", {}, h("h1", {}, "Planejamento"), h("p", { class: "sub" }, `${nomeCanal(cid)} · ${P.periodo}`)),
+    h("div", { class: "acoes-cabeca" }, h("button", { class: "btn", onclick: () => window.print() }, ic("arquivo", "p"), "Salvar em PDF"))));
+  tela.append(h("div", { class: "filtros plano-abas", role: "tablist", "aria-label": "Partes do planejamento" },
+    [["plano", "O plano"], ["guia", "Como o YouTube funciona"], ["retrato", "Retrato do canal"]].map(([k, n]) =>
+      h("button", { type: "button", role: "tab", "aria-selected": k === aba ? "true" : "false", onclick: () => { location.hash = k === "plano" ? "#/planejamento" : "#/planejamento/" + k; } }, n))));
+
+  // --- o plano
+  const plano = h("div", { class: "plano-parte", hidden: aba !== "plano" });
+  plano.append(h("section", { class: "cartao-escuro plano-frase" }, h("p", { class: "f" }, P.frase), h("ul", {}, P.resumo.map(r => h("li", {}, r))), h("p", { class: "quem" }, h("b", {}, "Para quem: "), P.publico)));
+  const contagem = h("span", { class: "etiqueta" });
+  const andamento = () => { const t = P.semanas.flatMap(s => s.longos); contagem.textContent = `${t.filter(l => est[l.id] === "publicado").length} de ${t.length} longos publicados`; };
+  andamento();
+
+  plano.append(bloco("", titulo("Como falar do mundo todo e crescer", "Canais brasileiros pequenos que fizeram isso nas últimas semanas."),
+    h("div", { class: "tabela-rolagem" }, h("table", { class: "tabela plana" }, h("thead", {}, h("tr", {}, h("th", {}, "Vídeo"), h("th", { class: "num" }, "Inscritos"), h("th", { class: "num" }, "Views"), h("th", {}, "O que aprender"))),
+      h("tbody", {}, P.provas.map(v => h("tr", {}, h("td", {}, h("a", { href: `https://www.youtube.com/watch?v=${v.id}`, target: "_blank", rel: "noopener" }, h("b", {}, v.titulo)), h("small", { class: "bloco-p apagado" }, v.canal)),
+        h("td", { class: "num" }, fmtN(v.insc)), h("td", { class: "num" }, h("b", {}, curto(v.views))), h("td", {}, v.licao)))))),
+    h("p", { class: "plano-nota" }, P.provas_nota)));
+
+  plano.append(bloco("", titulo("O que o nosso canal já mostrou", "Os nossos Shorts, por assunto."),
+    h("div", { class: "tabela-rolagem" }, h("table", { class: "tabela plana" }, h("thead", {}, h("tr", {}, ["Assunto", "Shorts", "Views do vídeo típico", "Continuaram", "Assistido", "Inscritos por mil views"].map((x, i) => h("th", { class: i ? "num" : null }, x)))),
+      h("tbody", {}, P.nossos.linhas.map(l => h("tr", {}, l.map((c, i) => h("td", { class: i ? "num" : null }, i ? String(c) : h("b", {}, c)))))))),
+    h("p", { class: "plano-nota" }, P.nossos.leitura)));
+
+  plano.append(bloco("", titulo("A mistura de assuntos", "Vale para os vídeos longos. O teste livre fica em 1 Short por semana."),
+    h("div", { class: "mistura-barra", "aria-hidden": "true" }, P.mistura.map((m, i) => h("i", { class: "m" + i, style: `width:${m.pct}%` }, `${m.pct}%`))),
+    h("div", { class: "plano-cols" }, P.mistura.map((m, i) => h("div", {}, h("h3", {}, h("i", { class: "q-m m" + i }), `${m.nome}, ${m.pct}%`), h("p", { class: "apagado" }, m.oque))))));
+
+  plano.append(bloco("", titulo("As séries", "Mesmo molde de capa e título, para a pessoa reconhecer e voltar."),
+    h("div", { class: "plano-series" }, P.series.map(s => h("div", {}, h("h3", {}, s.nome), h("p", { class: "quando" }, `${s.formato}, ${s.dia}`), h("p", {}, s.oque), h("p", { class: "apagado" }, "Estilo: ", s.estilo))))));
+
+  const nomeSerie = Object.fromEntries(P.series.map(s => [s.id, s.nome]));
+  plano.append(bloco("plano-cal", h("div", { class: "bloco-titulo" }, titulo("Calendário, semana a semana", "2 longos e 4 Shorts. Marque o andamento de cada longo."), contagem),
+    P.semanas.map(s => h("article", { class: "semana" + (s.de <= hoje && hoje <= s.ate ? " agora" : "") },
+      h("div", { class: "quando-s" }, h("b", {}, `Semana ${s.n}`), h("span", {}, `${dm(s.de)} a ${dm(s.ate)}`), s.de <= hoje && hoje <= s.ate ? h("span", { class: "etiqueta lima" }, "agora") : null),
+      h("div", { class: "oque-s" }, h("p", { class: "evento" }, s.evento),
+        s.longos.map(l => { const sel = h("select", { "aria-label": `Andamento: ${l.titulo}` }, PASSOS_P.map(([v, n]) => h("option", { value: v, selected: (est[l.id] || "") === v }, n)));
+          const linha = h("div", { class: "longo-s", "data-passo": est[l.id] || "" }, h("div", {}, h("b", {}, l.titulo), h("small", {}, `${nomeSerie[l.serie]} · ${TEMAS_P[l.tema]}`)), sel);
+          sel.addEventListener("change", async () => { const antes = linha.dataset.passo; if (await marcar(l.id, sel.value)) linha.dataset.passo = sel.value; else sel.value = antes; }); return linha; }),
+        h("p", { class: "shorts-s" }, h("b", {}, "Shorts: "), s.shorts)))),
+    h("p", { class: "plano-nota" }, P.calendario_nota)));
+
+  plano.append(bloco("", titulo("Depois de março"), h("div", { class: "plano-cols" }, P.horizonte.map(([q, t]) => h("div", {}, h("h3", {}, q), h("p", { class: "apagado" }, t))))));
+  plano.append(bloco("", titulo("Como aumentar o alcance"), h("ol", { class: "plano-lista" }, P.alcance.map(a => h("li", {}, h("b", {}, a.titulo), h("p", { class: "apagado" }, a.texto))))));
+  plano.append(bloco("", titulo("Arrumar uma vez só", "Ajustes no canal, feitos no YouTube Studio."), h("div", { class: "plano-check" }, P.checklist.map(c => {
+    const cx = h("input", { type: "checkbox", checked: est[c.id] === "feito" }); cx.addEventListener("change", async () => { if (!await marcar(c.id, cx.checked ? "feito" : "")) cx.checked = !cx.checked; });
+    return h("label", {}, cx, h("span", {}, c.texto)); }))));
+  plano.append(bloco("", titulo("Metas"), h("div", { class: "tabela-rolagem" }, h("table", { class: "tabela plana" }, h("thead", {}, h("tr", {}, ["O que medir", "Hoje", "Semana 6", "Semana 13"].map((x, i) => h("th", { class: i ? "num" : null }, x)))),
+    h("tbody", {}, P.metas.map(l => h("tr", {}, l.map((c, i) => h("td", { class: i ? "num" : null }, i ? c : h("b", {}, c)))))))), h("p", { class: "plano-nota" }, P.metas_nota)));
+  plano.append(bloco("", titulo("Quando decidir"), h("div", { class: "plano-cols" }, P.decisoes.map(([q, t]) => h("div", {}, h("h3", {}, q), h("p", { class: "apagado" }, t)))), h("p", { class: "plano-nota atencao" }, h("b", {}, "O risco: "), P.risco)));
+  plano.append(h("p", { class: "plano-fontes apagado" }, "Fontes: ", P.fontes.map(([n, u], i) => [i ? ", " : "", h("a", { href: u, target: "_blank", rel: "noopener" }, n)]), "."));
+
+  // --- guia e retrato (na tela, uma parte por vez; no PDF saem as três)
+  tela.append(plano,
+    h("div", { class: "plano-parte", hidden: aba !== "guia" }, bloco("", d.guia ? md(d.guia) : h("p", {}, "Guia não encontrado."))),
+    h("div", { class: "plano-parte", hidden: aba !== "retrato" }, bloco("", d.retrato ? md(d.retrato) : h("p", {}, "Retrato não encontrado."))));
 }
 
 // ------------------------------------------------------------ início (produção)

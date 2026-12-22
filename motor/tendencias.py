@@ -6,6 +6,7 @@
 
 Com o vidIQ conectado no Claude, a skill `tendencias` vai além (outliers por nicho, TikTok/Instagram, palavras-chave).
 """
+import concurrent.futures
 import datetime
 import os
 import re
@@ -48,14 +49,14 @@ def google(geo="BR"):
     return dados
 
 
-def _flat(url, n):
+def _flat(url, n, lang="pt"):
     try:
         import yt_dlp
     except ImportError:
         util.falha("Falta o yt-dlp. Instale com: py -m pip install --user yt-dlp")
     with yt_dlp.YoutubeDL({"quiet": True, "extract_flat": "in_playlist", "playlistend": n, "skip_download": True,
-                           "noprogress": True, "http_headers": {"Accept-Language": "pt-BR,pt;q=0.9"},
-                           "extractor_args": {"youtube": {"lang": ["pt"]}}}) as y:
+                           "noprogress": True, "http_headers": {"Accept-Language": "pt-BR,pt;q=0.9" if lang == "pt" else "en-US,en;q=0.9"},
+                           "extractor_args": {"youtube": {"lang": [lang]}}}) as y:
         info = y.extract_info(url, download=False)
     return info.get("entries") or []
 
@@ -80,6 +81,17 @@ def youtube(termo, periodo="semana", n=40):
     return dados
 
 
+def _flat_canal(url, n):
+    """Lista de um canal: título em português, views pela lista em inglês.
+    Em português o yt-dlp lê "99 mil visualizações" como 99; em inglês "99K" vira 99000."""
+    with concurrent.futures.ThreadPoolExecutor(2) as ex:
+        pt, en = ex.submit(_flat, url, n), ex.submit(_flat, url, n, "en")
+        pt, views = pt.result(), {e.get("id"): e.get("view_count") for e in en.result()}
+    for e in pt:
+        e["view_count"] = views.get(e.get("id"))
+    return pt
+
+
 def canal(url, n=60):
     url = url.rstrip("/")
     if not re.search(r"/(videos|shorts|streams)$", url):
@@ -89,7 +101,7 @@ def canal(url, n=60):
     vids = []
     for a in abas:
         try:
-            vids += [_video(e) for e in _flat(a, n)]
+            vids += [_video(e) for e in _flat_canal(a, n)]
         except Exception as ex:  # noqa: BLE001
             print(f"  (não consegui ler {a}: {ex})", file=sys.stderr)
     for grupo in (True, False):
